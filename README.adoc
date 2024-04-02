@@ -1,0 +1,24 @@
+
+
+= TUT
+
+A web platform to analyze datasets of verbatim through embeddings and visual exploration.
+
+== Partners 
+
+- https://willandagency.com/[Will&Agency] 
+- https://vbn.aau.dk/en/organisations/masshine[MaSSHine Aalborg university]
+- https://www.dtu.dk/english/[Technical University of Denmark]
+- https://agora.as/en/home/[Agora]
+
+== How to use?
+
+_Deployment instructions to be written._
+
+== Data model
+
+include::{docdir}/doc/data_model.adoc[]
+
+== Infrastructure
+
+image::{docdir}/doc/import-workflow.svg[Import workflow]

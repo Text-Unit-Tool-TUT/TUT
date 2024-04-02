@@ -1,0 +1,84 @@
+
+These specifications are provisional. It might change in near future.
+
+Version: 2014-03-22
+
+=== Five concepts, five CSV files
+
+The dataset is structured with five main concepts:
+
+- collection: set of documents
+- document: set of text units, the context in which text contents were produced
+- text unit: textual content to analyse
+- source: text content producer
+- media: image, audio, video the text are transcribed from or were taken in the same context
+
+For each concept, one CSV file describing corresponding data with mandatory columns and optional ones (metadata).
+
+=== Mandatory metadata
+
+
+TextUnit:
+
+- id: string
+- label: string
+- content: string
+- tags: string[]
+- media: FK(Media)[]
+- documentId: FK(Document)
+- indexInDocument: number
+- sourceId: FK(Source)
+- parentId: FK(TextUnit)
+
+Media:
+
+- id: string
+- label: string
+- alt: string
+- filepath: string
+- type: video|audio|sound|image
+
+Document:
+
+- id: string
+- label: string
+- media: FK(Media)[]
+
+Collection: 
+
+- id: string
+- label: string
+- media: FK(Media)[]
+
+Source:
+
+- id: string
+- label: string
+- media: FK(Media)[]
+
+NOTE: FK: Foreign Key
+
+image::doc/data-model.svg[title="Data model schema"]
+
+=== Optional metadata
+
+Optional column should include a type tag in format `column name:${type}([])?`.
+The order of the columns will be used for ordering filters in the search User interface.
+The type of the columns will be used for filtering customization.
+A couple of squared brackets `[]` can be added to indicate that this column stores multiple values.
+The multivalue separator must always be the same in the dataset and must be set in the server settings (| by default).
+
+Metadata possible types:
+
+- text: filterable values by select and exact match
+- number: filterable values by range filtering
+- date: filterable values by range filtering
+- datetime: filterable values by range filtering
+- content: text content searchable as text but not filterable
+- url: will be rendered as links, are searchable but not filterable
+
+
+If the column is date or datetime, the format in the CSV must follow the **ISO 8601** format.
+Exemple: 2024-03-08, 2024-03-08T13:26:44Z
+
+
