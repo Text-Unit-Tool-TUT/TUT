@@ -8,11 +8,14 @@
 import { config } from '@keystone-6/core';
 
 // to keep this file tidy, we define our schema in a different file
+import type { Context } from ".keystone/types";
 import { lists } from './schema';
 
 // authentication is configured separately here too, but you might move this elsewhere
 // when you write your list-level access control functions, as they typically rely on session data
 import { session, withAuth } from './auth';
+import { importOriginalData } from './rest/import';
+
 
 export default withAuth(
   config({
@@ -36,6 +39,21 @@ export default withAuth(
         },
       }
       //TODO: storage for media files
+    },
+    server: {
+      extendExpressApp: (app, commonContext) => {
+        app.use("/rest", async (req, res, next) => {
+          /*
+            WARNING: normally if you're adding custom properties to an
+            express request type, you might extend the global Express namespace...
+            ... we're not doing that here because we're in a Typescript monorepo
+            so we're casting the request instead :)
+          */
+          (req as typeof req & { context: Context }).context = await commonContext.withRequest(req, res);
+          next();
+        });
+        app.get('/rest/import/:dataSetId', importOriginalData);
+      },
     }
   })
 );

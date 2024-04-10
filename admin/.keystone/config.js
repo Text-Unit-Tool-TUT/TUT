@@ -1,7 +1,9 @@
 "use strict";
+var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __export = (target, all) => {
   for (var name in all)
@@ -15,6 +17,14 @@ var __copyProps = (to, from, except, desc) => {
   }
   return to;
 };
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  mod
+));
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
 // keystone.ts
@@ -43,7 +53,7 @@ var { withAuth } = (0, import_auth.createAuth)({
   // this is a GraphQL query fragment for fetching what data will be attached to a context.session
   //   this can be helpful for when you are writing your access control functions
   //   you can find out more at https://keystonejs.com/docs/guides/auth-and-access-control
-  sessionData: "id name role datasets{slug} createdAt",
+  sessionData: "id name role datasets{slug id} createdAt",
   secretField: "password",
   // WARNING: remove initFirstItem functionality in production
   //   see https://keystonejs.com/docs/config/auth#init-first-item for more
@@ -247,6 +257,57 @@ var lists = {
   ...dataSetsSchemas()
 };
 
+// rest/import.ts
+var import_apollo = require("@keystone-6/core/admin-ui/apollo");
+var import_node_path = __toESM(require("node:path"));
+var import_xlsx = require("xlsx");
+var import_lodash3 = require("lodash");
+async function importOriginalData(req, res) {
+  try {
+    const { context } = req;
+    const { dataSetId } = req.params;
+    if (serverAdminOnly(context.session) || context.session.data.role === "datasetAdmin" && context.session.data.datasets.find((d) => d.id === dataSetId)) {
+      const data = await context.graphql.run({
+        query: import_apollo.gql`query DataSetToImport($where: DataSetWhereUniqueInput!) {
+      dataSet(where: $where) {
+        originalData {
+          filename
+          url
+        }
+        name
+        slug
+        id
+      }
+    }`,
+        variables: { where: { id: dataSetId } }
+      });
+      if (data && data.dataSet) {
+        const { dataSet } = data;
+        if (dataSet.originalData && keystone_default.storage?.originalData && keystone_default.storage?.originalData.kind === "local") {
+          const dataFilePath = import_node_path.default.join(keystone_default.storage.originalData.storagePath, dataSet.originalData.filename);
+          const ext = (0, import_lodash3.last)(dataSet.originalData.filename.split("."));
+          switch (ext) {
+            case "zip":
+              res.send(501);
+            case "xlsx":
+            case "ods":
+              const data2 = (0, import_xlsx.readFile)(dataFilePath);
+              console.log(data2.Workbook?.Sheets);
+          }
+          res.json(dataSet);
+        } else {
+          res.status(400).send("This DataSet can't be imported as there are no original data file associated");
+        }
+      } else
+        res.status(404);
+    } else {
+      res.status(401).send("This route requires admin rights on targeted dataSet");
+    }
+  } catch (error) {
+    res.status(500).send(error);
+  }
+}
+
 // keystone.ts
 var keystone_default = withAuth(
   (0, import_core3.config)({
@@ -264,12 +325,21 @@ var keystone_default = withAuth(
         kind: "local",
         type: "file",
         storagePath: "./data/originalData",
-        generateUrl: (path) => `http://localhost:3000/originalData${path}`,
+        generateUrl: (path2) => `http://localhost:3000/originalData${path2}`,
         serverRoute: {
           path: "/originalData"
         }
       }
       //TODO: storage for media files
+    },
+    server: {
+      extendExpressApp: (app, commonContext) => {
+        app.use("/rest", async (req, res, next) => {
+          req.context = await commonContext.withRequest(req, res);
+          next();
+        });
+        app.get("/rest/import/:dataSetId", importOriginalData);
+      }
     }
   })
 );

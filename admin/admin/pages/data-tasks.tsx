@@ -4,14 +4,14 @@ import {
   PageContainer,
 } from "@keystone-6/core/admin-ui/components";
 import { useKeystone } from "@keystone-6/core/admin-ui/context";
-import { Button } from "@keystone-ui/button";
 import { Box, Heading, Stack } from "@keystone-ui/core";
 import { Select } from "@keystone-ui/fields";
 import { useState } from "react";
 
 import { DataSetsInDataTasksQuery } from "../../gql/graphql";
+import { ImportOriginalData } from "../components/ImportOriginalData";
 
-type DataSetInDataTasks = NonNullable<
+export type DataSetInDataTasks = NonNullable<
   DataSetsInDataTasksQuery["dataSets"]
 >[number];
 const datasetToOption = (dataset: DataSetInDataTasks) => ({
@@ -62,22 +62,7 @@ export default function DataTasks() {
               options={data.dataSets.map((d) => datasetToOption(d))}
             />
           </Box>
-          {selectedDataSet && (
-            <Stack>
-              <h3 style={{ marginBottom: 0 }}>Import Original Data</h3>
-              {selectedDataSet.originalData ? (
-                <p>
-                  {selectedDataSet.originalData?.filename} (
-                  {selectedDataSet.originalData?.filesize}b)
-                </p>
-              ) : (
-                <p>You must upload original data first.</p>
-              )}
-              <Button isDisabled={selectedDataSet.originalData === null}>
-                Import
-              </Button>
-            </Stack>
-          )}
+          {selectedDataSet && <ImportOriginalData dataSet={selectedDataSet} />}
         </Stack>
       )}
 

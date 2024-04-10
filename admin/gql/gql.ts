@@ -14,7 +14,7 @@ import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/
  */
 const documents = {
     "query DataSetsInDataTasks {\n    dataSets  {\n      id\n      name\n      slug\n      originalData {\n        filename\n        filesize\n      }\n    }\n  }": types.DataSetsInDataTasksDocument,
-    "\n  mutation EndSession {\n    endSession\n  }\n": types.EndSessionDocument,
+    "query DataSetToImport($where: DataSetWhereUniqueInput!) {\n      dataSet(where: $where) {\n        originalData {\n          filename\n          url\n        }\n        name\n        slug\n        id\n      }\n    }": types.DataSetToImportDocument,
 };
 
 /**
@@ -38,7 +38,7 @@ export function graphql(source: "query DataSetsInDataTasks {\n    dataSets  {\n 
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  mutation EndSession {\n    endSession\n  }\n"): (typeof documents)["\n  mutation EndSession {\n    endSession\n  }\n"];
+export function graphql(source: "query DataSetToImport($where: DataSetWhereUniqueInput!) {\n      dataSet(where: $where) {\n        originalData {\n          filename\n          url\n        }\n        name\n        slug\n        id\n      }\n    }"): (typeof documents)["query DataSetToImport($where: DataSetWhereUniqueInput!) {\n      dataSet(where: $where) {\n        originalData {\n          filename\n          url\n        }\n        name\n        slug\n        id\n      }\n    }"];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};
