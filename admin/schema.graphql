@@ -144,8 +144,15 @@ type DataSet {
   id: ID!
   name: String
   slug: String
+  originalData: FileFieldOutput
   users(where: UserWhereInput! = {}, orderBy: [UserOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: UserWhereUniqueInput): [User!]
   usersCount(where: UserWhereInput! = {}): Int
+}
+
+type FileFieldOutput {
+  filename: String!
+  filesize: Int!
+  url: String!
 }
 
 input DataSetWhereUniqueInput {
@@ -179,8 +186,16 @@ input DataSetOrderByInput {
 input DataSetUpdateInput {
   name: String
   slug: String
+  originalData: FileFieldInput
   users: UserRelateToManyForUpdateInput
 }
+
+input FileFieldInput {
+  upload: Upload!
+}
+
+"""The `Upload` scalar type represents a file upload."""
+scalar Upload
 
 input UserRelateToManyForUpdateInput {
   disconnect: [UserWhereUniqueInput!]
@@ -197,6 +212,7 @@ input DataSetUpdateArgs {
 input DataSetCreateInput {
   name: String
   slug: String
+  originalData: FileFieldInput
   users: UserRelateToManyForCreateInput
 }
 

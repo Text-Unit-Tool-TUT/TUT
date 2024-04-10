@@ -239,6 +239,8 @@ var lists = {
     fields: {
       name: (0, import_fields3.text)({ validation: { isRequired: true }, isIndexed: "unique" }),
       slug: (0, import_fields3.text)({ validation: { isRequired: true }, isIndexed: "unique" }),
+      //TODO: add hook to generate slug
+      originalData: (0, import_fields3.file)({ storage: "originalData" }),
       users: (0, import_fields3.relationship)({ ref: "User.datasets", many: true })
     }
   }),
@@ -256,7 +258,19 @@ var keystone_default = withAuth(
       url: "file:./keystone.db"
     },
     lists,
-    session
+    session,
+    storage: {
+      originalData: {
+        kind: "local",
+        type: "file",
+        storagePath: "./data/originalData",
+        generateUrl: (path) => `http://localhost:3000/originalData${path}`,
+        serverRoute: {
+          path: "/originalData"
+        }
+      }
+      //TODO: storage for media files
+    }
   })
 );
 //# sourceMappingURL=config.js.map

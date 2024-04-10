@@ -1,6 +1,7 @@
 import { list } from '@keystone-6/core';
 
 import {
+  file,
   password,
   relationship,
   select,
@@ -61,6 +62,8 @@ export const lists: Lists = {
     fields: {
       name: text({ validation: { isRequired: true }, isIndexed: "unique" }),
       slug: text({ validation: { isRequired: true }, isIndexed: "unique" }),
+      //TODO: add hook to generate slug
+      originalData: file({ storage: "originalData" }),
       users: relationship({ ref: "User.datasets", many: true })
     }
   }),

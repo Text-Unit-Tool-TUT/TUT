@@ -22,10 +22,12 @@ model User {
 }
 
 model DataSet {
-  id    String @id @default(cuid())
-  name  String @unique @default("")
-  slug  String @unique @default("")
-  users User[] @relation("DataSet_users")
+  id                    String  @id @default(cuid())
+  name                  String  @unique @default("")
+  slug                  String  @unique @default("")
+  originalData_filesize Int?
+  originalData_filename String?
+  users                 User[]  @relation("DataSet_users")
 }
 
 model willAndAgency_TextUnit {
