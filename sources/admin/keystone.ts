@@ -28,13 +28,16 @@ export default withAuth(
       onConnect: async (context: Context) => {
         await initializeAdminUser(context);
         // is there data insertions to be done on some datasets
-        const dataSetToInsert = await context.prisma.dataSet.findMany({ where: { status: "insert_todo", originalData_filename: { not: null } } })
-        await Promise.all(dataSetToInsert.map(async (dataSet) => {
-          console.log(`inserting ${dataSet.originalData_filename} in ${dataSet.slug}`);
-          await insertOriginalDataInDataSet(context, dataSet)
-        }))
+        const dataSetToInsert = await context.prisma.dataSet.findMany({
+          where: { status: 'insert_todo', originalData_filename: { not: null } },
+        });
+        await Promise.all(
+          dataSetToInsert.map(async (dataSet) => {
+            console.log(`inserting ${dataSet.originalData_filename} in ${dataSet.slug}`);
+            await insertOriginalDataInDataSet(context, dataSet);
+          })
+        );
       },
-
     },
     ui: {
       basePath: '/admin',

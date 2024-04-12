@@ -20,8 +20,8 @@ services:
   project:
     image: node:lts
     entrypoint: /entrypoint.sh
-    restart: ${RESTART_POLICY}
     user: node
+    restart: ${RESTART_POLICY}
     depends_on:
       - postgres
       - elasticsearch

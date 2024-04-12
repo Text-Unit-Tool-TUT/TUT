@@ -3,9 +3,9 @@ import type { CodegenConfig } from '@graphql-codegen/cli';
 const config: CodegenConfig = {
   overwrite: true,
   schema: 'schema.graphql',
-  documents: ['./admin/**/*.ts(x)?', './rest/**/*.ts(x)?'],
+  documents: ['./admin/**/*.ts(x)?', './core/rest/**/*.ts(x)?'],
   generates: {
-    './gql/': {
+    './core/gql/': {
       preset: 'client',
       plugins: [],
     },
