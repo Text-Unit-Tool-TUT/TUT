@@ -1,24 +1,23 @@
 import { last } from 'lodash';
 import path from 'node:path';
-import XLSX from "xlsx";
+import XLSX from 'xlsx';
 
 import config from '../keystone';
 import { MODEL_NAMES_STR } from './specs';
 
 export const readOriginalFile = (dataFileName: string) => {
-  if (config.storage?.originalData && config.storage?.originalData.kind === "local") {
+  if (config.storage?.originalData && config.storage?.originalData.kind === 'local') {
     // check file type
-    const dataFilePath = path.join(config.storage.originalData.storagePath, dataFileName)
+    const dataFilePath = path.join(config.storage.originalData.storagePath, dataFileName);
 
-    const ext = last(dataFileName.split('.'))
+    const ext = last(dataFileName.split('.'));
     switch (ext) {
       case 'zip':
         //TODO
         return null;
-      case "xlsx":
+      case 'xlsx':
       case 'ods':
-        return XLSX.readFile(dataFilePath, { sheets: MODEL_NAMES_STR })
-
+        return XLSX.readFile(dataFilePath, { sheets: MODEL_NAMES_STR });
     }
   }
-}
+};

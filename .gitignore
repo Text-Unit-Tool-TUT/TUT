@@ -11,6 +11,9 @@ dist
 build
 
 # Keystone
+sources/admin/data
+sources/admin/keystone.db
+sources/admin/datasetModel/extraFields.json
 sources/admin/.keystone
 
 
