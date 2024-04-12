@@ -1,4 +1,3 @@
-version: "3"
 services:
   postgres:
     image: postgres:${POSTGRES_VERSION}
@@ -22,6 +21,7 @@ services:
     image: node:lts
     entrypoint: /entrypoint.sh
     restart: ${RESTART_POLICY}
+    user: node
     depends_on:
       - postgres
       - elasticsearch
