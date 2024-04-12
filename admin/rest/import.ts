@@ -2,14 +2,13 @@ import type { Context } from ".keystone/types";
 import { gql } from "@keystone-6/core/admin-ui/apollo";
 import type { Request, Response } from "express";
 import fs from 'node:fs/promises';
-import path from 'node:path';
 import XLSX from "xlsx";
 
-import config from '../keystone';
 
-import { keys, last, mapValues } from "lodash";
+import { keys, mapValues } from "lodash";
 import { serverAdminOnly } from "../auth";
-import { DataSetSpecifications, EXTRA_FIELD_TYPES_STR, ExtraFieldTypes, FieldType, MANDATORY_MODEL_FIELDS, MODEL_NAMES, MODEL_NAMES_STR, ModelNames } from "../datasetModel/specs";
+import { readOriginalFile } from "../datasetModel/readOriginalFile";
+import { DataSetSpecifications, EXTRA_FIELD_TYPES_STR, ExtraFieldTypes, FieldType, MANDATORY_MODEL_FIELDS, MODEL_NAMES, ModelNames } from "../datasetModel/specs";
 import { DataSetToImportQuery, DataSetToImportQueryVariables } from "../gql/graphql";
 
 
@@ -53,57 +52,51 @@ export async function importOriginalData(req: Request, res: Response) {
       if (data && data.dataSet) {
         const report: ImportReport = { errors: [], extraFields: mapValues(MANDATORY_MODEL_FIELDS, () => ({})) }
         const { dataSet } = data
-        if (dataSet.originalData && config.storage?.originalData && config.storage?.originalData.kind === "local") {
+        if (dataSet.originalData) {
+          const dataFileName = dataSet.originalData.filename
 
-          // check file type
-          const dataFileName = dataSet.originalData.filename;
-          const dataFilePath = path.join(config.storage.originalData.storagePath, dataSet.originalData.filename)
+          const data = readOriginalFile(dataFileName)
 
-          const ext = last(dataSet.originalData.filename.split('.'))
-          switch (ext) {
-            case 'zip':
-              //TODO
-              res.send(501)
-            case "xlsx":
-            case 'ods':
-              const data = XLSX.readFile(dataFilePath, { sheets: MODEL_NAMES_STR })
+          if (data) {
+            // read and check headers
+            MODEL_NAMES.forEach(model_name => {
+              console.debug(model_name)
+              //TODO: fuzzy match on sheetname (lower + nospace)
+              if (!data.SheetNames.includes(model_name)) {
+                report.errors.push({ dataFileName, model: model_name, message: `${model_name} is missing as a sheet in ${dataFileName}` })
+                return;
+              }
+              else {
+                const sheet = data.Sheets[model_name]
+                const rows = XLSX.utils.sheet_to_json<string[]>(sheet, { header: 1 })
 
-              // read and check headers
-              MODEL_NAMES.forEach(model_name => {
-                console.debug(model_name)
-                //TODO: fuzzy match on sheetname (lower + nospace)
-                if (!data.SheetNames.includes(model_name)) {
-                  report.errors.push({ dataFileName, model: model_name, message: `${model_name} is missing as a sheet in ${dataFileName}` })
+                // check headers
+                const headers = rows[0]
+                const missingMandatoryFields = MANDATORY_MODEL_FIELDS[model_name].filter(f => !headers.includes(f))
+                const extraFields = headers.filter(f => !MANDATORY_MODEL_FIELDS[model_name].includes(f))
+                if (missingMandatoryFields.length > 0) {
+                  report.errors.push({ dataFileName, model: model_name, fields: missingMandatoryFields, message: `${missingMandatoryFields.join(', ')} mandatory fields are missing` })
                   return;
                 }
-                else {
-                  const sheet = data.Sheets[model_name]
-                  const rows = XLSX.utils.sheet_to_json<string[]>(sheet, { header: 1 })
-
-                  // check headers
-                  const headers = rows[0]
-                  const missingMandatoryFields = MANDATORY_MODEL_FIELDS[model_name].filter(f => !headers.includes(f))
-                  const extraFields = headers.filter(f => !MANDATORY_MODEL_FIELDS[model_name].includes(f))
-                  if (missingMandatoryFields.length > 0) {
-                    report.errors.push({ dataFileName, model: model_name, fields: missingMandatoryFields, message: `${missingMandatoryFields.join(', ')} mandatory fields are missing` })
-                    return;
-                  }
-                  extraFields.forEach(ef => {
-                    // parse extraField type
-                    const r = ef.match(/^(.*?):(.*?)(\[\])?$/)
-                    if (r) {
-                      const [_, fieldname, fieldType, fieldIsMultiple] = r;
-                      if (EXTRA_FIELD_TYPES_STR.includes(fieldType)) {
-                        report.extraFields[model_name][fieldname] = { type: fieldType as ExtraFieldTypes, multiple: fieldIsMultiple === '[]' || undefined }
-                      }
-                      else
-                        report.errors.push({ dataFileName, model: model_name, fields: [ef], message: `Column name "${ef}" does not respect mandatory syntax 'field:type' or 'field:type[]' type must be one of ${EXTRA_FIELD_TYPES_STR}` })
+                extraFields.forEach(ef => {
+                  // parse extraField type
+                  const r = ef.match(/^(.*?):(.*?)(\[\])?$/)
+                  if (r) {
+                    const [_, fieldname, fieldType, fieldIsMultiple] = r;
+                    if (EXTRA_FIELD_TYPES_STR.includes(fieldType)) {
+                      report.extraFields[model_name][fieldname] = { type: fieldType as ExtraFieldTypes, multiple: fieldIsMultiple === '[]' || undefined }
                     }
-                  })
+                    else
+                      report.errors.push({ dataFileName, model: model_name, fields: [ef], message: `Column name "${ef}" does not respect mandatory syntax 'field:type' or 'field:type[]' type must be one of ${EXTRA_FIELD_TYPES_STR}` })
+                  }
+                })
 
 
-                }
-              })
+              }
+            })
+          }
+          else {
+            res.status(500).send("unsupported original data file type")
           }
 
 

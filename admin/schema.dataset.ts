@@ -1,4 +1,4 @@
-import { values } from "lodash"
+import { keys, values } from "lodash"
 import fs from "node:fs"
 
 import { ListSchemaConfig, list } from "@keystone-6/core"
@@ -10,23 +10,28 @@ import { DataSetSpecifications } from "./datasetModel/specs"
 
 
 
-
-
-
-
-export const dataSetsSchemas = (): ListSchemaConfig => {
-
-  const dataSetsSchemas: ListSchemaConfig = {}
+export const loadExtraFieldsSpec = () => {
   let dataSets: Record<string, DataSetSpecifications> = {}
-
   try {
     fs.statSync("./datasetModel/extraFields.json");
     dataSets = JSON.parse(fs.readFileSync("./datasetModel/extraFields.json", "utf-8"));
   }
   catch {
     //custom schema is empty, nothing to do
-    return dataSetsSchemas
+    return {}
   }
+  return dataSets
+}
+
+
+
+export const dataSetsSchemas = (): ListSchemaConfig => {
+
+  const dataSetsSchemas: ListSchemaConfig = {}
+  const dataSets: Record<string, DataSetSpecifications> = loadExtraFieldsSpec()
+  if (keys(dataSets).length === 0)
+    //custom schema is empty, nothing to do
+    return dataSetsSchemas
 
 
   values(dataSets).forEach(dataset => {

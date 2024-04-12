@@ -25,6 +25,14 @@ export default withAuth(
       //   see https://keystonejs.com/docs/guides/choosing-a-database#title
       provider: 'sqlite',
       url: 'file:./keystone.db',
+      onConnect: async (context: Context) => {
+        // is there data insertions to be done on some datasets
+        const dataSetToInsert = await context.prisma.dataSet.findMany({ where: { status: "insert_todo", originalData_filename: { not: null } } })
+        dataSetToInsert.forEach(dataSet => {
+          console.log(`inserting ${dataSet.originalData_filename} in ${dataSet.slug}`);
+
+        })
+      },
     },
     lists,
     session,

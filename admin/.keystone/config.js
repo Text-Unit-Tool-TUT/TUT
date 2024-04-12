@@ -109,15 +109,21 @@ var dataSetFields = (specifications) => {
 };
 
 // schema.dataset.ts
-var dataSetsSchemas = () => {
-  const dataSetsSchemas2 = {};
+var loadExtraFieldsSpec = () => {
   let dataSets = {};
   try {
     import_node_fs.default.statSync("./datasetModel/extraFields.json");
     dataSets = JSON.parse(import_node_fs.default.readFileSync("./datasetModel/extraFields.json", "utf-8"));
   } catch {
-    return dataSetsSchemas2;
+    return {};
   }
+  return dataSets;
+};
+var dataSetsSchemas = () => {
+  const dataSetsSchemas2 = {};
+  const dataSets = loadExtraFieldsSpec();
+  if ((0, import_lodash2.keys)(dataSets).length === 0)
+    return dataSetsSchemas2;
   (0, import_lodash2.values)(dataSets).forEach((dataset) => {
     const ListName = (list3) => `${dataset.slug}_${list3}`;
     dataSetsSchemas2[ListName("TextUnit")] = (0, import_core.list)({
@@ -256,9 +262,13 @@ var lists = {
 // rest/import.ts
 var import_apollo = require("@keystone-6/core/admin-ui/apollo");
 var import_promises = __toESM(require("node:fs/promises"));
+var import_xlsx2 = __toESM(require("xlsx"));
+var import_lodash4 = require("lodash");
+
+// datasetModel/readOriginalFile.ts
+var import_lodash3 = require("lodash");
 var import_node_path = __toESM(require("node:path"));
 var import_xlsx = __toESM(require("xlsx"));
-var import_lodash3 = require("lodash");
 
 // datasetModel/specs.ts
 var MODEL_NAMES = ["TextUnit", "Document"];
@@ -269,6 +279,21 @@ var MANDATORY_MODEL_FIELDS = {
 };
 var EXTRA_FIELD_TYPES = ["text", "number", "date"];
 var EXTRA_FIELD_TYPES_STR = EXTRA_FIELD_TYPES;
+
+// datasetModel/readOriginalFile.ts
+var readOriginalFile = (dataFileName) => {
+  if (keystone_default.storage?.originalData && keystone_default.storage?.originalData.kind === "local") {
+    const dataFilePath = import_node_path.default.join(keystone_default.storage.originalData.storagePath, dataFileName);
+    const ext = (0, import_lodash3.last)(dataFileName.split("."));
+    switch (ext) {
+      case "zip":
+        return null;
+      case "xlsx":
+      case "ods":
+        return import_xlsx.default.readFile(dataFilePath, { sheets: MODEL_NAMES_STR });
+    }
+  }
+};
 
 // rest/import.ts
 async function importOriginalData(req, res) {
@@ -291,45 +316,41 @@ async function importOriginalData(req, res) {
         variables: { where: { id: dataSetId } }
       });
       if (data && data.dataSet) {
-        const report = { errors: [], extraFields: (0, import_lodash3.mapValues)(MANDATORY_MODEL_FIELDS, () => ({})) };
+        const report = { errors: [], extraFields: (0, import_lodash4.mapValues)(MANDATORY_MODEL_FIELDS, () => ({})) };
         const { dataSet } = data;
-        if (dataSet.originalData && keystone_default.storage?.originalData && keystone_default.storage?.originalData.kind === "local") {
+        if (dataSet.originalData) {
           const dataFileName = dataSet.originalData.filename;
-          const dataFilePath = import_node_path.default.join(keystone_default.storage.originalData.storagePath, dataSet.originalData.filename);
-          const ext = (0, import_lodash3.last)(dataSet.originalData.filename.split("."));
-          switch (ext) {
-            case "zip":
-              res.send(501);
-            case "xlsx":
-            case "ods":
-              const data2 = import_xlsx.default.readFile(dataFilePath, { sheets: MODEL_NAMES_STR });
-              MODEL_NAMES.forEach((model_name) => {
-                console.debug(model_name);
-                if (!data2.SheetNames.includes(model_name)) {
-                  report.errors.push({ dataFileName, model: model_name, message: `${model_name} is missing as a sheet in ${dataFileName}` });
+          const data2 = readOriginalFile(dataFileName);
+          if (data2) {
+            MODEL_NAMES.forEach((model_name) => {
+              console.debug(model_name);
+              if (!data2.SheetNames.includes(model_name)) {
+                report.errors.push({ dataFileName, model: model_name, message: `${model_name} is missing as a sheet in ${dataFileName}` });
+                return;
+              } else {
+                const sheet = data2.Sheets[model_name];
+                const rows = import_xlsx2.default.utils.sheet_to_json(sheet, { header: 1 });
+                const headers = rows[0];
+                const missingMandatoryFields = MANDATORY_MODEL_FIELDS[model_name].filter((f) => !headers.includes(f));
+                const extraFields = headers.filter((f) => !MANDATORY_MODEL_FIELDS[model_name].includes(f));
+                if (missingMandatoryFields.length > 0) {
+                  report.errors.push({ dataFileName, model: model_name, fields: missingMandatoryFields, message: `${missingMandatoryFields.join(", ")} mandatory fields are missing` });
                   return;
-                } else {
-                  const sheet = data2.Sheets[model_name];
-                  const rows = import_xlsx.default.utils.sheet_to_json(sheet, { header: 1 });
-                  const headers = rows[0];
-                  const missingMandatoryFields = MANDATORY_MODEL_FIELDS[model_name].filter((f) => !headers.includes(f));
-                  const extraFields = headers.filter((f) => !MANDATORY_MODEL_FIELDS[model_name].includes(f));
-                  if (missingMandatoryFields.length > 0) {
-                    report.errors.push({ dataFileName, model: model_name, fields: missingMandatoryFields, message: `${missingMandatoryFields.join(", ")} mandatory fields are missing` });
-                    return;
-                  }
-                  extraFields.forEach((ef) => {
-                    const r = ef.match(/^(.*?):(.*?)(\[\])?$/);
-                    if (r) {
-                      const [_, fieldname, fieldType, fieldIsMultiple] = r;
-                      if (EXTRA_FIELD_TYPES_STR.includes(fieldType)) {
-                        report.extraFields[model_name][fieldname] = { type: fieldType, multiple: fieldIsMultiple === "[]" || void 0 };
-                      } else
-                        report.errors.push({ dataFileName, model: model_name, fields: [ef], message: `Column name "${ef}" does not respect mandatory syntax 'field:type' or 'field:type[]' type must be one of ${EXTRA_FIELD_TYPES_STR}` });
-                    }
-                  });
                 }
-              });
+                extraFields.forEach((ef) => {
+                  const r = ef.match(/^(.*?):(.*?)(\[\])?$/);
+                  if (r) {
+                    const [_, fieldname, fieldType, fieldIsMultiple] = r;
+                    if (EXTRA_FIELD_TYPES_STR.includes(fieldType)) {
+                      report.extraFields[model_name][fieldname] = { type: fieldType, multiple: fieldIsMultiple === "[]" || void 0 };
+                    } else
+                      report.errors.push({ dataFileName, model: model_name, fields: [ef], message: `Column name "${ef}" does not respect mandatory syntax 'field:type' or 'field:type[]' type must be one of ${EXTRA_FIELD_TYPES_STR}` });
+                  }
+                });
+              }
+            });
+          } else {
+            res.status(500).send("unsupported original data file type");
           }
           if (report.errors.length == 0) {
             const extraFieldFilename = "./datasetModel/extraFields.json";
@@ -341,8 +362,8 @@ async function importOriginalData(req, res) {
             }
             if (dataSet.slug && dataSet.slug in existingExtraFields) {
               const oldSchema = existingExtraFields[dataSet.slug];
-              await Promise.all((0, import_lodash3.keys)(oldSchema.models).map((model) => {
-                return Promise.all((0, import_lodash3.keys)(oldSchema.models[model]).filter((k) => !(k in report.extraFields)).map(async (fieldToRemove) => {
+              await Promise.all((0, import_lodash4.keys)(oldSchema.models).map((model) => {
+                return Promise.all((0, import_lodash4.keys)(oldSchema.models[model]).filter((k) => !(k in report.extraFields)).map(async (fieldToRemove) => {
                   const listName = `${dataSet.slug}_${model}`;
                   await context.prisma[listName].updateMany({ data: { [fieldToRemove]: void 0 } });
                 }));
@@ -380,7 +401,13 @@ var keystone_default = withAuth(
       //   for more information on what database might be appropriate for you
       //   see https://keystonejs.com/docs/guides/choosing-a-database#title
       provider: "sqlite",
-      url: "file:./keystone.db"
+      url: "file:./keystone.db",
+      onConnect: async (context) => {
+        const dataSetToInsert = await context.prisma.dataSet.findMany({ where: { status: "insert_todo", originalData_filename: { not: null } } });
+        dataSetToInsert.forEach((dataSet) => {
+          console.log(`inserting ${dataSet.originalData_filename} in ${dataSet.slug}`);
+        });
+      }
     },
     lists,
     session,
