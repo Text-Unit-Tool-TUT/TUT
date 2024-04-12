@@ -1,5 +1,4 @@
 import { list } from '@keystone-6/core';
-
 import {
   file,
   password,
@@ -64,6 +63,20 @@ export const lists: Lists = {
       slug: text({ validation: { isRequired: true }, isIndexed: "unique" }),
       //TODO: add hook to generate slug
       originalData: file({ storage: "originalData" }),
+      status: select({
+        access: {
+          create: () => false,
+          update: () => false,
+          read: anyAdminOnly,
+        },
+        type: "enum",
+        options: [
+          { label: "Empty", value: 'empty' },
+          { label: 'Data insert to be done', value: "insert_todo" },
+          { label: "Ready", value: "ready" }],
+        defaultValue: "empty",
+      }
+      ),
       users: relationship({ ref: "User.datasets", many: true })
     }
   }),

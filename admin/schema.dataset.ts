@@ -1,43 +1,32 @@
+import { values } from "lodash"
+import fs from "node:fs"
+
 import { ListSchemaConfig, list } from "@keystone-6/core"
 import { relationship, text } from "@keystone-6/core/fields"
-import { values } from "lodash"
+
 import { datasetAdmin } from "./auth"
 import { dataSetFields } from "./datasetModel"
+import { DataSetSpecifications } from "./datasetModel/specs"
 
 
-const dataSets: Record<string, DataSetSpecifications> = {
-  willAndAgency: {
-    slug: "willAndAgency",
-    models: {
-      TextUnit: {
-        emotion: { type: 'text' }
-      },
-      Document: {
-        projectStart: { type: 'date' },
-        producers: { type: 'text', multiple: true },
-        extra: { type: 'number' },
-      }
-    }
-  },
-  dataset_1: {
-    slug: 'dataset_1',
-    models: {
-      TextUnit: {
-        foo: { type: 'text' }
-      },
-      Document: {
-        start: { type: 'date' },
-        bar: { type: 'text', multiple: true },
-        yeah: { type: 'number' },
-      }
-    }
-  }
-}
+
+
 
 
 
 export const dataSetsSchemas = (): ListSchemaConfig => {
+
   const dataSetsSchemas: ListSchemaConfig = {}
+  let dataSets: Record<string, DataSetSpecifications> = {}
+
+  try {
+    fs.statSync("./datasetModel/extraFields.json");
+    dataSets = JSON.parse(fs.readFileSync("./datasetModel/extraFields.json", "utf-8"));
+  }
+  catch {
+    //custom schema is empty, nothing to do
+    return dataSetsSchemas
+  }
 
 
   values(dataSets).forEach(dataset => {

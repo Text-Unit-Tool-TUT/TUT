@@ -27,6 +27,7 @@ model DataSet {
   slug                  String  @unique @default("")
   originalData_filesize Int?
   originalData_filename String?
+  status                String? @default("empty")
   users                 User[]  @relation("DataSet_users")
 }
 
@@ -38,7 +39,8 @@ model willAndAgency_TextUnit {
   documentId      String?                 @map("document")
   indexInDocument String                  @default("")
   tags            willAndAgency_Tag[]     @relation("willAndAgency_Tag_textUnits")
-  emotion         String                  @default("")
+  coucou          String?
+  bidule          Int?
 
   @@index([documentId])
 }
@@ -50,38 +52,8 @@ model willAndAgency_Tag {
 }
 
 model willAndAgency_Document {
-  id           String                   @id @default(cuid())
-  label        String                   @default("")
-  textUnits    willAndAgency_TextUnit[] @relation("willAndAgency_TextUnit_document")
-  projectStart String?
-  producers    String                   @default("")
-  extra        Int?
-}
-
-model dataset_1_TextUnit {
-  id              String              @id @default(cuid())
-  label           String              @default("")
-  content         String              @default("")
-  document        dataset_1_Document? @relation("dataset_1_TextUnit_document", fields: [documentId], references: [id])
-  documentId      String?             @map("document")
-  indexInDocument String              @default("")
-  tags            dataset_1_Tag[]     @relation("dataset_1_Tag_textUnits")
-  foo             String              @default("")
-
-  @@index([documentId])
-}
-
-model dataset_1_Tag {
-  id        String               @id @default(cuid())
-  name      String               @default("")
-  textUnits dataset_1_TextUnit[] @relation("dataset_1_Tag_textUnits")
-}
-
-model dataset_1_Document {
-  id        String               @id @default(cuid())
-  label     String               @default("")
-  textUnits dataset_1_TextUnit[] @relation("dataset_1_TextUnit_document")
-  start     String?
-  bar       String               @default("")
-  yeah      Int?
+  id            String                   @id @default(cuid())
+  label         String                   @default("")
+  textUnits     willAndAgency_TextUnit[] @relation("willAndAgency_TextUnit_document")
+  project_start String?
 }

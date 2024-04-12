@@ -11,7 +11,12 @@
     "prisma": "keystone prisma",
     "prisma:generate": "keystone prisma migrate dev",
     "prisma:status": "keystone prisma migrate status",
-    "codegen": "graphql-codegen --config codegen.ts"
+    "codegen": "graphql-codegen --config codegen.ts",
+    "pm2-start-dev": "pm2 start 'keystone dev' --name admin-dev",
+    "pm2-stop-dev": "pm2 stop admin",
+    "pm2-regenerate": "keystone dev --no-ui --no-server",
+    "pm2-start-prod": "pm2 start ' keystone build && keystone start' --name admin-prod",
+    "pm2": "pm2"
   },
   "dependencies": {
     "@keystone-6/auth": "^7.0.0",
@@ -20,8 +25,9 @@
     "@types/lodash": "^4.17.0",
     "axios": "^1.6.8",
     "lodash": "^4.17.21",
+    "pm2": "^5.3.1",
     "typescript": "^4.9.5",
-    "xlsx": "^0.18.5"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz"
   },
   "devDependencies": {
     "@graphql-codegen/cli": "5.0.2",

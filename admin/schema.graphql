@@ -145,6 +145,7 @@ type DataSet {
   name: String
   slug: String
   originalData: FileFieldOutput
+  status: DataSetStatusType
   users(where: UserWhereInput! = {}, orderBy: [UserOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: UserWhereUniqueInput): [User!]
   usersCount(where: UserWhereInput! = {}): Int
 }
@@ -153,6 +154,12 @@ type FileFieldOutput {
   filename: String!
   filesize: Int!
   url: String!
+}
+
+enum DataSetStatusType {
+  empty
+  insert_todo
+  ready
 }
 
 input DataSetWhereUniqueInput {
@@ -168,7 +175,15 @@ input DataSetWhereInput {
   id: IDFilter
   name: StringFilter
   slug: StringFilter
+  status: DataSetStatusTypeNullableFilter
   users: UserManyRelationFilter
+}
+
+input DataSetStatusTypeNullableFilter {
+  equals: DataSetStatusType
+  in: [DataSetStatusType!]
+  notIn: [DataSetStatusType!]
+  not: DataSetStatusTypeNullableFilter
 }
 
 input UserManyRelationFilter {
@@ -181,12 +196,14 @@ input DataSetOrderByInput {
   id: OrderDirection
   name: OrderDirection
   slug: OrderDirection
+  status: OrderDirection
 }
 
 input DataSetUpdateInput {
   name: String
   slug: String
   originalData: FileFieldInput
+  status: DataSetStatusType
   users: UserRelateToManyForUpdateInput
 }
 
@@ -213,6 +230,7 @@ input DataSetCreateInput {
   name: String
   slug: String
   originalData: FileFieldInput
+  status: DataSetStatusType
   users: UserRelateToManyForCreateInput
 }
 
@@ -229,7 +247,8 @@ type willAndAgency_TextUnit {
   indexInDocument: String
   tags(where: willAndAgency_TagWhereInput! = {}, orderBy: [willAndAgency_TagOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: willAndAgency_TagWhereUniqueInput): [willAndAgency_Tag!]
   tagsCount(where: willAndAgency_TagWhereInput! = {}): Int
-  emotion: String
+  coucou: String
+  bidule: Int
 }
 
 input willAndAgency_TextUnitWhereUniqueInput {
@@ -246,7 +265,8 @@ input willAndAgency_TextUnitWhereInput {
   document: willAndAgency_DocumentWhereInput
   indexInDocument: StringFilter
   tags: willAndAgency_TagManyRelationFilter
-  emotion: StringFilter
+  coucou: StringNullableFilter
+  bidule: IntNullableFilter
 }
 
 input willAndAgency_TagManyRelationFilter {
@@ -255,12 +275,38 @@ input willAndAgency_TagManyRelationFilter {
   none: willAndAgency_TagWhereInput
 }
 
+input StringNullableFilter {
+  equals: String
+  in: [String!]
+  notIn: [String!]
+  lt: String
+  lte: String
+  gt: String
+  gte: String
+  contains: String
+  startsWith: String
+  endsWith: String
+  not: StringNullableFilter
+}
+
+input IntNullableFilter {
+  equals: Int
+  in: [Int!]
+  notIn: [Int!]
+  lt: Int
+  lte: Int
+  gt: Int
+  gte: Int
+  not: IntNullableFilter
+}
+
 input willAndAgency_TextUnitOrderByInput {
   id: OrderDirection
   label: OrderDirection
   content: OrderDirection
   indexInDocument: OrderDirection
-  emotion: OrderDirection
+  coucou: OrderDirection
+  bidule: OrderDirection
 }
 
 input willAndAgency_TextUnitUpdateInput {
@@ -269,7 +315,8 @@ input willAndAgency_TextUnitUpdateInput {
   document: willAndAgency_DocumentRelateToOneForUpdateInput
   indexInDocument: String
   tags: willAndAgency_TagRelateToManyForUpdateInput
-  emotion: String
+  coucou: String
+  bidule: Int
 }
 
 input willAndAgency_DocumentRelateToOneForUpdateInput {
@@ -296,7 +343,8 @@ input willAndAgency_TextUnitCreateInput {
   document: willAndAgency_DocumentRelateToOneForCreateInput
   indexInDocument: String
   tags: willAndAgency_TagRelateToManyForCreateInput
-  emotion: String
+  coucou: String
+  bidule: Int
 }
 
 input willAndAgency_DocumentRelateToOneForCreateInput {
@@ -372,9 +420,7 @@ type willAndAgency_Document {
   label: String
   textUnits(where: willAndAgency_TextUnitWhereInput! = {}, orderBy: [willAndAgency_TextUnitOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: willAndAgency_TextUnitWhereUniqueInput): [willAndAgency_TextUnit!]
   textUnitsCount(where: willAndAgency_TextUnitWhereInput! = {}): Int
-  projectStart: CalendarDay
-  producers: String
-  extra: Int
+  project_start: CalendarDay
 }
 
 scalar CalendarDay @specifiedBy(url: "https://datatracker.ietf.org/doc/html/rfc3339#section-5.6")
@@ -390,9 +436,7 @@ input willAndAgency_DocumentWhereInput {
   id: IDFilter
   label: StringFilter
   textUnits: willAndAgency_TextUnitManyRelationFilter
-  projectStart: CalendarDayNullableFilter
-  producers: StringFilter
-  extra: IntNullableFilter
+  project_start: CalendarDayNullableFilter
 }
 
 input CalendarDayNullableFilter {
@@ -406,31 +450,16 @@ input CalendarDayNullableFilter {
   not: CalendarDayNullableFilter
 }
 
-input IntNullableFilter {
-  equals: Int
-  in: [Int!]
-  notIn: [Int!]
-  lt: Int
-  lte: Int
-  gt: Int
-  gte: Int
-  not: IntNullableFilter
-}
-
 input willAndAgency_DocumentOrderByInput {
   id: OrderDirection
   label: OrderDirection
-  projectStart: OrderDirection
-  producers: OrderDirection
-  extra: OrderDirection
+  project_start: OrderDirection
 }
 
 input willAndAgency_DocumentUpdateInput {
   label: String
   textUnits: willAndAgency_TextUnitRelateToManyForUpdateInput
-  projectStart: CalendarDay
-  producers: String
-  extra: Int
+  project_start: CalendarDay
 }
 
 input willAndAgency_DocumentUpdateArgs {
@@ -441,210 +470,7 @@ input willAndAgency_DocumentUpdateArgs {
 input willAndAgency_DocumentCreateInput {
   label: String
   textUnits: willAndAgency_TextUnitRelateToManyForCreateInput
-  projectStart: CalendarDay
-  producers: String
-  extra: Int
-}
-
-type dataset_1_TextUnit {
-  id: ID!
-  label: String
-  content: String
-  document: dataset_1_Document
-  indexInDocument: String
-  tags(where: dataset_1_TagWhereInput! = {}, orderBy: [dataset_1_TagOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: dataset_1_TagWhereUniqueInput): [dataset_1_Tag!]
-  tagsCount(where: dataset_1_TagWhereInput! = {}): Int
-  foo: String
-}
-
-input dataset_1_TextUnitWhereUniqueInput {
-  id: ID
-}
-
-input dataset_1_TextUnitWhereInput {
-  AND: [dataset_1_TextUnitWhereInput!]
-  OR: [dataset_1_TextUnitWhereInput!]
-  NOT: [dataset_1_TextUnitWhereInput!]
-  id: IDFilter
-  label: StringFilter
-  content: StringFilter
-  document: dataset_1_DocumentWhereInput
-  indexInDocument: StringFilter
-  tags: dataset_1_TagManyRelationFilter
-  foo: StringFilter
-}
-
-input dataset_1_TagManyRelationFilter {
-  every: dataset_1_TagWhereInput
-  some: dataset_1_TagWhereInput
-  none: dataset_1_TagWhereInput
-}
-
-input dataset_1_TextUnitOrderByInput {
-  id: OrderDirection
-  label: OrderDirection
-  content: OrderDirection
-  indexInDocument: OrderDirection
-  foo: OrderDirection
-}
-
-input dataset_1_TextUnitUpdateInput {
-  label: String
-  content: String
-  document: dataset_1_DocumentRelateToOneForUpdateInput
-  indexInDocument: String
-  tags: dataset_1_TagRelateToManyForUpdateInput
-  foo: String
-}
-
-input dataset_1_DocumentRelateToOneForUpdateInput {
-  create: dataset_1_DocumentCreateInput
-  connect: dataset_1_DocumentWhereUniqueInput
-  disconnect: Boolean
-}
-
-input dataset_1_TagRelateToManyForUpdateInput {
-  disconnect: [dataset_1_TagWhereUniqueInput!]
-  set: [dataset_1_TagWhereUniqueInput!]
-  create: [dataset_1_TagCreateInput!]
-  connect: [dataset_1_TagWhereUniqueInput!]
-}
-
-input dataset_1_TextUnitUpdateArgs {
-  where: dataset_1_TextUnitWhereUniqueInput!
-  data: dataset_1_TextUnitUpdateInput!
-}
-
-input dataset_1_TextUnitCreateInput {
-  label: String
-  content: String
-  document: dataset_1_DocumentRelateToOneForCreateInput
-  indexInDocument: String
-  tags: dataset_1_TagRelateToManyForCreateInput
-  foo: String
-}
-
-input dataset_1_DocumentRelateToOneForCreateInput {
-  create: dataset_1_DocumentCreateInput
-  connect: dataset_1_DocumentWhereUniqueInput
-}
-
-input dataset_1_TagRelateToManyForCreateInput {
-  create: [dataset_1_TagCreateInput!]
-  connect: [dataset_1_TagWhereUniqueInput!]
-}
-
-type dataset_1_Tag {
-  id: ID!
-  name: String
-  textUnits(where: dataset_1_TextUnitWhereInput! = {}, orderBy: [dataset_1_TextUnitOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: dataset_1_TextUnitWhereUniqueInput): [dataset_1_TextUnit!]
-  textUnitsCount(where: dataset_1_TextUnitWhereInput! = {}): Int
-}
-
-input dataset_1_TagWhereUniqueInput {
-  id: ID
-}
-
-input dataset_1_TagWhereInput {
-  AND: [dataset_1_TagWhereInput!]
-  OR: [dataset_1_TagWhereInput!]
-  NOT: [dataset_1_TagWhereInput!]
-  id: IDFilter
-  name: StringFilter
-  textUnits: dataset_1_TextUnitManyRelationFilter
-}
-
-input dataset_1_TextUnitManyRelationFilter {
-  every: dataset_1_TextUnitWhereInput
-  some: dataset_1_TextUnitWhereInput
-  none: dataset_1_TextUnitWhereInput
-}
-
-input dataset_1_TagOrderByInput {
-  id: OrderDirection
-  name: OrderDirection
-}
-
-input dataset_1_TagUpdateInput {
-  name: String
-  textUnits: dataset_1_TextUnitRelateToManyForUpdateInput
-}
-
-input dataset_1_TextUnitRelateToManyForUpdateInput {
-  disconnect: [dataset_1_TextUnitWhereUniqueInput!]
-  set: [dataset_1_TextUnitWhereUniqueInput!]
-  create: [dataset_1_TextUnitCreateInput!]
-  connect: [dataset_1_TextUnitWhereUniqueInput!]
-}
-
-input dataset_1_TagUpdateArgs {
-  where: dataset_1_TagWhereUniqueInput!
-  data: dataset_1_TagUpdateInput!
-}
-
-input dataset_1_TagCreateInput {
-  name: String
-  textUnits: dataset_1_TextUnitRelateToManyForCreateInput
-}
-
-input dataset_1_TextUnitRelateToManyForCreateInput {
-  create: [dataset_1_TextUnitCreateInput!]
-  connect: [dataset_1_TextUnitWhereUniqueInput!]
-}
-
-type dataset_1_Document {
-  id: ID!
-  label: String
-  textUnits(where: dataset_1_TextUnitWhereInput! = {}, orderBy: [dataset_1_TextUnitOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: dataset_1_TextUnitWhereUniqueInput): [dataset_1_TextUnit!]
-  textUnitsCount(where: dataset_1_TextUnitWhereInput! = {}): Int
-  start: CalendarDay
-  bar: String
-  yeah: Int
-}
-
-input dataset_1_DocumentWhereUniqueInput {
-  id: ID
-}
-
-input dataset_1_DocumentWhereInput {
-  AND: [dataset_1_DocumentWhereInput!]
-  OR: [dataset_1_DocumentWhereInput!]
-  NOT: [dataset_1_DocumentWhereInput!]
-  id: IDFilter
-  label: StringFilter
-  textUnits: dataset_1_TextUnitManyRelationFilter
-  start: CalendarDayNullableFilter
-  bar: StringFilter
-  yeah: IntNullableFilter
-}
-
-input dataset_1_DocumentOrderByInput {
-  id: OrderDirection
-  label: OrderDirection
-  start: OrderDirection
-  bar: OrderDirection
-  yeah: OrderDirection
-}
-
-input dataset_1_DocumentUpdateInput {
-  label: String
-  textUnits: dataset_1_TextUnitRelateToManyForUpdateInput
-  start: CalendarDay
-  bar: String
-  yeah: Int
-}
-
-input dataset_1_DocumentUpdateArgs {
-  where: dataset_1_DocumentWhereUniqueInput!
-  data: dataset_1_DocumentUpdateInput!
-}
-
-input dataset_1_DocumentCreateInput {
-  label: String
-  textUnits: dataset_1_TextUnitRelateToManyForCreateInput
-  start: CalendarDay
-  bar: String
-  yeah: Int
+  project_start: CalendarDay
 }
 
 """
@@ -683,24 +509,6 @@ type Mutation {
   updateWillAndAgencyDocuments(data: [willAndAgency_DocumentUpdateArgs!]!): [willAndAgency_Document]
   deletewillAndAgency_Document(where: willAndAgency_DocumentWhereUniqueInput!): willAndAgency_Document
   deleteWillAndAgencyDocuments(where: [willAndAgency_DocumentWhereUniqueInput!]!): [willAndAgency_Document]
-  createdataset_1_TextUnit(data: dataset_1_TextUnitCreateInput!): dataset_1_TextUnit
-  createDataset1TextUnits(data: [dataset_1_TextUnitCreateInput!]!): [dataset_1_TextUnit]
-  updatedataset_1_TextUnit(where: dataset_1_TextUnitWhereUniqueInput!, data: dataset_1_TextUnitUpdateInput!): dataset_1_TextUnit
-  updateDataset1TextUnits(data: [dataset_1_TextUnitUpdateArgs!]!): [dataset_1_TextUnit]
-  deletedataset_1_TextUnit(where: dataset_1_TextUnitWhereUniqueInput!): dataset_1_TextUnit
-  deleteDataset1TextUnits(where: [dataset_1_TextUnitWhereUniqueInput!]!): [dataset_1_TextUnit]
-  createdataset_1_Tag(data: dataset_1_TagCreateInput!): dataset_1_Tag
-  createDataset1Tags(data: [dataset_1_TagCreateInput!]!): [dataset_1_Tag]
-  updatedataset_1_Tag(where: dataset_1_TagWhereUniqueInput!, data: dataset_1_TagUpdateInput!): dataset_1_Tag
-  updateDataset1Tags(data: [dataset_1_TagUpdateArgs!]!): [dataset_1_Tag]
-  deletedataset_1_Tag(where: dataset_1_TagWhereUniqueInput!): dataset_1_Tag
-  deleteDataset1Tags(where: [dataset_1_TagWhereUniqueInput!]!): [dataset_1_Tag]
-  createdataset_1_Document(data: dataset_1_DocumentCreateInput!): dataset_1_Document
-  createDataset1Documents(data: [dataset_1_DocumentCreateInput!]!): [dataset_1_Document]
-  updatedataset_1_Document(where: dataset_1_DocumentWhereUniqueInput!, data: dataset_1_DocumentUpdateInput!): dataset_1_Document
-  updateDataset1Documents(data: [dataset_1_DocumentUpdateArgs!]!): [dataset_1_Document]
-  deletedataset_1_Document(where: dataset_1_DocumentWhereUniqueInput!): dataset_1_Document
-  deleteDataset1Documents(where: [dataset_1_DocumentWhereUniqueInput!]!): [dataset_1_Document]
   endSession: Boolean!
   authenticateUserWithPassword(name: String!, password: String!): UserAuthenticationWithPasswordResult
   createInitialUser(data: CreateInitialUserInput!): UserAuthenticationWithPasswordSuccess!
@@ -740,15 +548,6 @@ type Query {
   willAndAgencyDocuments(where: willAndAgency_DocumentWhereInput! = {}, orderBy: [willAndAgency_DocumentOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: willAndAgency_DocumentWhereUniqueInput): [willAndAgency_Document!]
   willAndAgency_Document(where: willAndAgency_DocumentWhereUniqueInput!): willAndAgency_Document
   willAndAgencyDocumentsCount(where: willAndAgency_DocumentWhereInput! = {}): Int
-  dataset1TextUnits(where: dataset_1_TextUnitWhereInput! = {}, orderBy: [dataset_1_TextUnitOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: dataset_1_TextUnitWhereUniqueInput): [dataset_1_TextUnit!]
-  dataset_1_TextUnit(where: dataset_1_TextUnitWhereUniqueInput!): dataset_1_TextUnit
-  dataset1TextUnitsCount(where: dataset_1_TextUnitWhereInput! = {}): Int
-  dataset1Tags(where: dataset_1_TagWhereInput! = {}, orderBy: [dataset_1_TagOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: dataset_1_TagWhereUniqueInput): [dataset_1_Tag!]
-  dataset_1_Tag(where: dataset_1_TagWhereUniqueInput!): dataset_1_Tag
-  dataset1TagsCount(where: dataset_1_TagWhereInput! = {}): Int
-  dataset1Documents(where: dataset_1_DocumentWhereInput! = {}, orderBy: [dataset_1_DocumentOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: dataset_1_DocumentWhereUniqueInput): [dataset_1_Document!]
-  dataset_1_Document(where: dataset_1_DocumentWhereUniqueInput!): dataset_1_Document
-  dataset1DocumentsCount(where: dataset_1_DocumentWhereInput! = {}): Int
   keystone: KeystoneMeta!
   authenticatedItem: AuthenticatedItem
 }

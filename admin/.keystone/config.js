@@ -84,9 +84,10 @@ function anyAdminOnly({ session: session2 }) {
 }
 
 // schema.dataset.ts
+var import_lodash2 = require("lodash");
+var import_node_fs = __toESM(require("node:fs"));
 var import_core = require("@keystone-6/core");
 var import_fields2 = require("@keystone-6/core/fields");
-var import_lodash2 = require("lodash");
 
 // datasetModel/index.ts
 var import_fields = require("@keystone-6/core/fields");
@@ -95,49 +96,28 @@ var dataSetFields = (specifications) => {
   const extraModel = (0, import_lodash.mapValues)(specifications, (fieldType) => {
     switch (fieldType.type) {
       case "text":
-        return (0, import_fields.text)();
+        return (0, import_fields.text)({ db: { isNullable: true } });
       case "number":
         return (0, import_fields.integer)();
       case "date":
         return (0, import_fields.calendarDay)();
       default:
-        return (0, import_fields.text)();
+        return (0, import_fields.text)({ db: { isNullable: true } });
     }
   });
   return extraModel;
 };
 
 // schema.dataset.ts
-var dataSets = {
-  willAndAgency: {
-    slug: "willAndAgency",
-    models: {
-      TextUnit: {
-        emotion: { type: "text" }
-      },
-      Document: {
-        projectStart: { type: "date" },
-        producers: { type: "text", multiple: true },
-        extra: { type: "number" }
-      }
-    }
-  },
-  dataset_1: {
-    slug: "dataset_1",
-    models: {
-      TextUnit: {
-        foo: { type: "text" }
-      },
-      Document: {
-        start: { type: "date" },
-        bar: { type: "text", multiple: true },
-        yeah: { type: "number" }
-      }
-    }
-  }
-};
 var dataSetsSchemas = () => {
   const dataSetsSchemas2 = {};
+  let dataSets = {};
+  try {
+    import_node_fs.default.statSync("./datasetModel/extraFields.json");
+    dataSets = JSON.parse(import_node_fs.default.readFileSync("./datasetModel/extraFields.json", "utf-8"));
+  } catch {
+    return dataSetsSchemas2;
+  }
   (0, import_lodash2.values)(dataSets).forEach((dataset) => {
     const ListName = (list3) => `${dataset.slug}_${list3}`;
     dataSetsSchemas2[ListName("TextUnit")] = (0, import_core.list)({
@@ -251,6 +231,22 @@ var lists = {
       slug: (0, import_fields3.text)({ validation: { isRequired: true }, isIndexed: "unique" }),
       //TODO: add hook to generate slug
       originalData: (0, import_fields3.file)({ storage: "originalData" }),
+      status: (0, import_fields3.select)(
+        {
+          access: {
+            create: () => false,
+            update: () => false,
+            read: anyAdminOnly
+          },
+          type: "enum",
+          options: [
+            { label: "Empty", value: "empty" },
+            { label: "Data insert to be done", value: "insert_todo" },
+            { label: "Ready", value: "ready" }
+          ],
+          defaultValue: "empty"
+        }
+      ),
       users: (0, import_fields3.relationship)({ ref: "User.datasets", many: true })
     }
   }),
@@ -259,9 +255,22 @@ var lists = {
 
 // rest/import.ts
 var import_apollo = require("@keystone-6/core/admin-ui/apollo");
+var import_promises = __toESM(require("node:fs/promises"));
 var import_node_path = __toESM(require("node:path"));
-var import_xlsx = require("xlsx");
+var import_xlsx = __toESM(require("xlsx"));
 var import_lodash3 = require("lodash");
+
+// datasetModel/specs.ts
+var MODEL_NAMES = ["TextUnit", "Document"];
+var MODEL_NAMES_STR = MODEL_NAMES;
+var MANDATORY_MODEL_FIELDS = {
+  TextUnit: ["id", "label", "content", "source_id", "document_id", "tags", "media_ids", "indexInDocument", "parentID"],
+  Document: ["id", "collection_id", "label", "media_ids"]
+};
+var EXTRA_FIELD_TYPES = ["text", "number", "date"];
+var EXTRA_FIELD_TYPES_STR = EXTRA_FIELD_TYPES;
+
+// rest/import.ts
 async function importOriginalData(req, res) {
   try {
     const { context } = req;
@@ -282,8 +291,10 @@ async function importOriginalData(req, res) {
         variables: { where: { id: dataSetId } }
       });
       if (data && data.dataSet) {
+        const report = { errors: [], extraFields: (0, import_lodash3.mapValues)(MANDATORY_MODEL_FIELDS, () => ({})) };
         const { dataSet } = data;
         if (dataSet.originalData && keystone_default.storage?.originalData && keystone_default.storage?.originalData.kind === "local") {
+          const dataFileName = dataSet.originalData.filename;
           const dataFilePath = import_node_path.default.join(keystone_default.storage.originalData.storagePath, dataSet.originalData.filename);
           const ext = (0, import_lodash3.last)(dataSet.originalData.filename.split("."));
           switch (ext) {
@@ -291,20 +302,73 @@ async function importOriginalData(req, res) {
               res.send(501);
             case "xlsx":
             case "ods":
-              const data2 = (0, import_xlsx.readFile)(dataFilePath);
-              console.log(data2.Workbook?.Sheets);
+              const data2 = import_xlsx.default.readFile(dataFilePath, { sheets: MODEL_NAMES_STR });
+              MODEL_NAMES.forEach((model_name) => {
+                console.debug(model_name);
+                if (!data2.SheetNames.includes(model_name)) {
+                  report.errors.push({ dataFileName, model: model_name, message: `${model_name} is missing as a sheet in ${dataFileName}` });
+                  return;
+                } else {
+                  const sheet = data2.Sheets[model_name];
+                  const rows = import_xlsx.default.utils.sheet_to_json(sheet, { header: 1 });
+                  const headers = rows[0];
+                  const missingMandatoryFields = MANDATORY_MODEL_FIELDS[model_name].filter((f) => !headers.includes(f));
+                  const extraFields = headers.filter((f) => !MANDATORY_MODEL_FIELDS[model_name].includes(f));
+                  if (missingMandatoryFields.length > 0) {
+                    report.errors.push({ dataFileName, model: model_name, fields: missingMandatoryFields, message: `${missingMandatoryFields.join(", ")} mandatory fields are missing` });
+                    return;
+                  }
+                  extraFields.forEach((ef) => {
+                    const r = ef.match(/^(.*?):(.*?)(\[\])?$/);
+                    if (r) {
+                      const [_, fieldname, fieldType, fieldIsMultiple] = r;
+                      if (EXTRA_FIELD_TYPES_STR.includes(fieldType)) {
+                        report.extraFields[model_name][fieldname] = { type: fieldType, multiple: fieldIsMultiple === "[]" || void 0 };
+                      } else
+                        report.errors.push({ dataFileName, model: model_name, fields: [ef], message: `Column name "${ef}" does not respect mandatory syntax 'field:type' or 'field:type[]' type must be one of ${EXTRA_FIELD_TYPES_STR}` });
+                    }
+                  });
+                }
+              });
           }
-          res.json(dataSet);
+          if (report.errors.length == 0) {
+            const extraFieldFilename = "./datasetModel/extraFields.json";
+            let existingExtraFields = {};
+            try {
+              await import_promises.default.stat(extraFieldFilename);
+              existingExtraFields = JSON.parse(await import_promises.default.readFile(extraFieldFilename, "utf-8"));
+            } catch {
+            }
+            if (dataSet.slug && dataSet.slug in existingExtraFields) {
+              const oldSchema = existingExtraFields[dataSet.slug];
+              await Promise.all((0, import_lodash3.keys)(oldSchema.models).map((model) => {
+                return Promise.all((0, import_lodash3.keys)(oldSchema.models[model]).filter((k) => !(k in report.extraFields)).map(async (fieldToRemove) => {
+                  const listName = `${dataSet.slug}_${model}`;
+                  await context.prisma[listName].updateMany({ data: { [fieldToRemove]: void 0 } });
+                }));
+              }));
+            }
+            const newModel = { slug: dataSet.slug || "impossible", models: report.extraFields };
+            await import_promises.default.writeFile(extraFieldFilename, JSON.stringify({ ...existingExtraFields, [dataSet.slug || dataSetId]: newModel }, null, 2));
+            await context.prisma.dataSet.update({ where: { id: dataSet.id }, data: { status: "insert_todo" } });
+          }
+          res.json(report).end();
+          if (report.errors.length === 0) {
+            console.log("DataSet ready for insert, restart keystone");
+            console.log("killing myself");
+            process.exit();
+          }
         } else {
           res.status(400).send("This DataSet can't be imported as there are no original data file associated");
         }
       } else
-        res.status(404);
+        res.status(404).end();
     } else {
-      res.status(401).send("This route requires admin rights on targeted dataSet");
+      res.status(401).send("This route requires admin rights on targeted dataSet").end();
     }
   } catch (error) {
-    res.status(500).send(error);
+    console.error(error);
+    res.status(500).send(error).end();
   }
 }
 
