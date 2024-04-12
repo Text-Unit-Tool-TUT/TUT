@@ -67,16 +67,32 @@ const session = statelessSessions({
 export { session, withAuth };
 
 export function datasetAdmin(dataSetSlug: string) {
-  return ({ session }: { session?: BaseListTypeInfo["all"]["session"] }): MaybePromise<boolean> => {
-    return session !== undefined && session.data.role === "datasetAdmin" && session.data.datasets.find((d: any) => d.slug === dataSetSlug) !== undefined;
-  }
+  return ({ session }: { session?: BaseListTypeInfo['all']['session'] }): MaybePromise<boolean> => {
+    return (
+      session !== undefined &&
+      session.data.role === 'datasetAdmin' &&
+      session.data.datasets.find((d: any) => d.slug === dataSetSlug) !== undefined
+    );
+  };
 }
-export function datasetAdminOnly({ session }: { session?: BaseListTypeInfo["all"]["session"] }): MaybePromise<boolean> {
-  return !!session && session.data.role === "datasetAdmin";
+export function datasetAdminOnly({
+  session,
+}: {
+  session?: BaseListTypeInfo['all']['session'];
+}): MaybePromise<boolean> {
+  return !!session && session.data.role === 'datasetAdmin';
 }
-export function serverAdminOnly({ session }: { session?: BaseListTypeInfo["all"]["session"] }): MaybePromise<boolean> {
-  return !!session && session.data.role === "serverAdmin";
+export function serverAdminOnly({
+  session,
+}: {
+  session?: BaseListTypeInfo['all']['session'];
+}): MaybePromise<boolean> {
+  return !!session && session.data.role === 'serverAdmin';
 }
-export function anyAdminOnly({ session }: { session?: BaseListTypeInfo["all"]["session"] }): MaybePromise<boolean> {
-  return !!session && ["serverAdmin", "datasetAdmin"].includes(session.data.role);
+export function anyAdminOnly({
+  session,
+}: {
+  session?: BaseListTypeInfo['all']['session'];
+}): MaybePromise<boolean> {
+  return !!session && ['serverAdmin', 'datasetAdmin'].includes(session.data.role);
 }

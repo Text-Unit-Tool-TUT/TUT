@@ -1,0 +1,16 @@
+#IDE
+.vscode
+
+# misc
+.DS_Store
+*.log
+
+# JS
+node_modules
+dist
+build
+
+# Keystone
+sources/admin/.keystone
+
+

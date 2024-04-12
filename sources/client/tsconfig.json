@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.base.json",
+  "include": ["src"],
+  "compilerOptions": {
+    "rootDir":"./src",
+    "useDefineForClassFields": true,
+    "isolatedModules": true,
+  },
+  "references": [{ "path": "./tsconfig.node.json" }]
+}

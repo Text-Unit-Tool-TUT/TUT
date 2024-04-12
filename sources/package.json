@@ -1,0 +1,44 @@
+{
+  "name": "@tut/root",
+  "version": "1.0.0",
+  "homepage": "https://github.com/ouestware/tut#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ouestware/tut.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ouestware/tut/issues"
+  },
+  "workspaces": [
+    "admin",
+    "client"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "clean": "npm run clean --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "dev": "concurrently -n admin,client 'npm run dev --workspace=@tut/admin' 'npm run dev --workspace=@tut/client'",
+    "start": "concurrently -n admin,client 'npm run start --workspace=@tut/admin' 'npm run start --workspace=@tut/client'",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.40",
+    "@types/react-dom": "^18.2.0",
+    "@typescript-eslint/eslint-plugin": "^7.3.1",
+    "@typescript-eslint/parser": "^7.3.1",
+    "concurrently": "^8.0.1",
+    "eslint": "^8.57.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-prettier": "^5.1.1",
+    "eslint-plugin-react": "^7.33.2",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "eslint-plugin-react-refresh": "^0.4.6",
+    "prettier": "^3.2.5",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "rimraf": "^5.0.5",
+    "typescript": "^5.4.2"
+  }
+}

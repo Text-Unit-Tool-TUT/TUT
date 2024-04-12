@@ -5,21 +5,25 @@ export type InputMaybe<T> = Maybe<T>;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> };
 export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
-export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never };
-export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = {
+  [_ in K]?: never;
+};
+export type Incremental<T> =
+  | T
+  | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
-  ID: { input: string; output: string; }
-  String: { input: string; output: string; }
-  Boolean: { input: boolean; output: boolean; }
-  Int: { input: number; output: number; }
-  Float: { input: number; output: number; }
-  CalendarDay: { input: any; output: any; }
-  DateTime: { input: any; output: any; }
+  ID: { input: string; output: string };
+  String: { input: string; output: string };
+  Boolean: { input: boolean; output: boolean };
+  Int: { input: number; output: number };
+  Float: { input: number; output: number };
+  CalendarDay: { input: any; output: any };
+  DateTime: { input: any; output: any };
   /** The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf). */
-  JSON: { input: any; output: any; }
+  JSON: { input: any; output: any };
   /** The `Upload` scalar type represents a file upload. */
-  Upload: { input: any; output: any; }
+  Upload: { input: any; output: any };
 };
 
 export type AuthenticatedItem = User;
@@ -52,7 +56,6 @@ export type DataSet = {
   usersCount?: Maybe<Scalars['Int']['output']>;
 };
 
-
 export type DataSetUsersArgs = {
   cursor?: InputMaybe<UserWhereUniqueInput>;
   orderBy?: Array<UserOrderByInput>;
@@ -60,7 +63,6 @@ export type DataSetUsersArgs = {
   take?: InputMaybe<Scalars['Int']['input']>;
   where?: UserWhereInput;
 };
-
 
 export type DataSetUsersCountArgs = {
   where?: UserWhereInput;
@@ -175,7 +177,6 @@ export type KeystoneAdminMeta = {
   lists: Array<KeystoneAdminUiListMeta>;
 };
 
-
 export type KeystoneAdminMetaListArgs = {
   key: Scalars['String']['input'];
 };
@@ -204,7 +205,6 @@ export type KeystoneAdminUiFieldMeta = {
   viewsIndex: Scalars['Int']['output'];
 };
 
-
 export type KeystoneAdminUiFieldMetaItemViewArgs = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
@@ -216,13 +216,13 @@ export type KeystoneAdminUiFieldMetaCreateView = {
 
 export enum KeystoneAdminUiFieldMetaCreateViewFieldMode {
   Edit = 'edit',
-  Hidden = 'hidden'
+  Hidden = 'hidden',
 }
 
 export enum KeystoneAdminUiFieldMetaIsNonNull {
   Create = 'create',
   Read = 'read',
-  Update = 'update'
+  Update = 'update',
 }
 
 export type KeystoneAdminUiFieldMetaItemView = {
@@ -234,12 +234,12 @@ export type KeystoneAdminUiFieldMetaItemView = {
 export enum KeystoneAdminUiFieldMetaItemViewFieldMode {
   Edit = 'edit',
   Hidden = 'hidden',
-  Read = 'read'
+  Read = 'read',
 }
 
 export enum KeystoneAdminUiFieldMetaItemViewFieldPosition {
   Form = 'form',
-  Sidebar = 'sidebar'
+  Sidebar = 'sidebar',
 }
 
 export type KeystoneAdminUiFieldMetaListView = {
@@ -249,7 +249,7 @@ export type KeystoneAdminUiFieldMetaListView = {
 
 export enum KeystoneAdminUiFieldMetaListViewFieldMode {
   Hidden = 'hidden',
-  Read = 'read'
+  Read = 'read',
 }
 
 export type KeystoneAdminUiListMeta = {
@@ -282,7 +282,7 @@ export type KeystoneAdminUiSort = {
 
 export enum KeystoneAdminUiSortDirection {
   Asc = 'ASC',
-  Desc = 'DESC'
+  Desc = 'DESC',
 }
 
 export type KeystoneMeta = {
@@ -345,259 +345,209 @@ export type Mutation = {
   updatewillAndAgency_TextUnit?: Maybe<WillAndAgency_TextUnit>;
 };
 
-
 export type MutationAuthenticateUserWithPasswordArgs = {
   name: Scalars['String']['input'];
   password: Scalars['String']['input'];
 };
 
-
 export type MutationCreateDataSetArgs = {
   data: DataSetCreateInput;
 };
-
 
 export type MutationCreateDataSetsArgs = {
   data: Array<DataSetCreateInput>;
 };
 
-
 export type MutationCreateDataset1DocumentsArgs = {
   data: Array<Dataset_1_DocumentCreateInput>;
 };
-
 
 export type MutationCreateDataset1TagsArgs = {
   data: Array<Dataset_1_TagCreateInput>;
 };
 
-
 export type MutationCreateDataset1TextUnitsArgs = {
   data: Array<Dataset_1_TextUnitCreateInput>;
 };
-
 
 export type MutationCreateInitialUserArgs = {
   data: CreateInitialUserInput;
 };
 
-
 export type MutationCreateUserArgs = {
   data: UserCreateInput;
 };
-
 
 export type MutationCreateUsersArgs = {
   data: Array<UserCreateInput>;
 };
 
-
 export type MutationCreateWillAndAgencyDocumentsArgs = {
   data: Array<WillAndAgency_DocumentCreateInput>;
 };
-
 
 export type MutationCreateWillAndAgencyTagsArgs = {
   data: Array<WillAndAgency_TagCreateInput>;
 };
 
-
 export type MutationCreateWillAndAgencyTextUnitsArgs = {
   data: Array<WillAndAgency_TextUnitCreateInput>;
 };
-
 
 export type MutationCreatedataset_1_DocumentArgs = {
   data: Dataset_1_DocumentCreateInput;
 };
 
-
 export type MutationCreatedataset_1_TagArgs = {
   data: Dataset_1_TagCreateInput;
 };
-
 
 export type MutationCreatedataset_1_TextUnitArgs = {
   data: Dataset_1_TextUnitCreateInput;
 };
 
-
 export type MutationCreatewillAndAgency_DocumentArgs = {
   data: WillAndAgency_DocumentCreateInput;
 };
-
 
 export type MutationCreatewillAndAgency_TagArgs = {
   data: WillAndAgency_TagCreateInput;
 };
 
-
 export type MutationCreatewillAndAgency_TextUnitArgs = {
   data: WillAndAgency_TextUnitCreateInput;
 };
-
 
 export type MutationDeleteDataSetArgs = {
   where: DataSetWhereUniqueInput;
 };
 
-
 export type MutationDeleteDataSetsArgs = {
   where: Array<DataSetWhereUniqueInput>;
 };
-
 
 export type MutationDeleteDataset1DocumentsArgs = {
   where: Array<Dataset_1_DocumentWhereUniqueInput>;
 };
 
-
 export type MutationDeleteDataset1TagsArgs = {
   where: Array<Dataset_1_TagWhereUniqueInput>;
 };
-
 
 export type MutationDeleteDataset1TextUnitsArgs = {
   where: Array<Dataset_1_TextUnitWhereUniqueInput>;
 };
 
-
 export type MutationDeleteUserArgs = {
   where: UserWhereUniqueInput;
 };
-
 
 export type MutationDeleteUsersArgs = {
   where: Array<UserWhereUniqueInput>;
 };
 
-
 export type MutationDeleteWillAndAgencyDocumentsArgs = {
   where: Array<WillAndAgency_DocumentWhereUniqueInput>;
 };
-
 
 export type MutationDeleteWillAndAgencyTagsArgs = {
   where: Array<WillAndAgency_TagWhereUniqueInput>;
 };
 
-
 export type MutationDeleteWillAndAgencyTextUnitsArgs = {
   where: Array<WillAndAgency_TextUnitWhereUniqueInput>;
 };
-
 
 export type MutationDeletedataset_1_DocumentArgs = {
   where: Dataset_1_DocumentWhereUniqueInput;
 };
 
-
 export type MutationDeletedataset_1_TagArgs = {
   where: Dataset_1_TagWhereUniqueInput;
 };
-
 
 export type MutationDeletedataset_1_TextUnitArgs = {
   where: Dataset_1_TextUnitWhereUniqueInput;
 };
 
-
 export type MutationDeletewillAndAgency_DocumentArgs = {
   where: WillAndAgency_DocumentWhereUniqueInput;
 };
-
 
 export type MutationDeletewillAndAgency_TagArgs = {
   where: WillAndAgency_TagWhereUniqueInput;
 };
 
-
 export type MutationDeletewillAndAgency_TextUnitArgs = {
   where: WillAndAgency_TextUnitWhereUniqueInput;
 };
-
 
 export type MutationUpdateDataSetArgs = {
   data: DataSetUpdateInput;
   where: DataSetWhereUniqueInput;
 };
 
-
 export type MutationUpdateDataSetsArgs = {
   data: Array<DataSetUpdateArgs>;
 };
-
 
 export type MutationUpdateDataset1DocumentsArgs = {
   data: Array<Dataset_1_DocumentUpdateArgs>;
 };
 
-
 export type MutationUpdateDataset1TagsArgs = {
   data: Array<Dataset_1_TagUpdateArgs>;
 };
 
-
 export type MutationUpdateDataset1TextUnitsArgs = {
   data: Array<Dataset_1_TextUnitUpdateArgs>;
 };
-
 
 export type MutationUpdateUserArgs = {
   data: UserUpdateInput;
   where: UserWhereUniqueInput;
 };
 
-
 export type MutationUpdateUsersArgs = {
   data: Array<UserUpdateArgs>;
 };
-
 
 export type MutationUpdateWillAndAgencyDocumentsArgs = {
   data: Array<WillAndAgency_DocumentUpdateArgs>;
 };
 
-
 export type MutationUpdateWillAndAgencyTagsArgs = {
   data: Array<WillAndAgency_TagUpdateArgs>;
 };
 
-
 export type MutationUpdateWillAndAgencyTextUnitsArgs = {
   data: Array<WillAndAgency_TextUnitUpdateArgs>;
 };
-
 
 export type MutationUpdatedataset_1_DocumentArgs = {
   data: Dataset_1_DocumentUpdateInput;
   where: Dataset_1_DocumentWhereUniqueInput;
 };
 
-
 export type MutationUpdatedataset_1_TagArgs = {
   data: Dataset_1_TagUpdateInput;
   where: Dataset_1_TagWhereUniqueInput;
 };
-
 
 export type MutationUpdatedataset_1_TextUnitArgs = {
   data: Dataset_1_TextUnitUpdateInput;
   where: Dataset_1_TextUnitWhereUniqueInput;
 };
 
-
 export type MutationUpdatewillAndAgency_DocumentArgs = {
   data: WillAndAgency_DocumentUpdateInput;
   where: WillAndAgency_DocumentWhereUniqueInput;
 };
 
-
 export type MutationUpdatewillAndAgency_TagArgs = {
   data: WillAndAgency_TagUpdateInput;
   where: WillAndAgency_TagWhereUniqueInput;
 };
-
 
 export type MutationUpdatewillAndAgency_TextUnitArgs = {
   data: WillAndAgency_TextUnitUpdateInput;
@@ -620,7 +570,7 @@ export type NestedStringFilter = {
 
 export enum OrderDirection {
   Asc = 'asc',
-  Desc = 'desc'
+  Desc = 'desc',
 }
 
 export type PasswordState = {
@@ -658,11 +608,9 @@ export type Query = {
   willAndAgency_TextUnit?: Maybe<WillAndAgency_TextUnit>;
 };
 
-
 export type QueryDataSetArgs = {
   where: DataSetWhereUniqueInput;
 };
-
 
 export type QueryDataSetsArgs = {
   cursor?: InputMaybe<DataSetWhereUniqueInput>;
@@ -672,11 +620,9 @@ export type QueryDataSetsArgs = {
   where?: DataSetWhereInput;
 };
 
-
 export type QueryDataSetsCountArgs = {
   where?: DataSetWhereInput;
 };
-
 
 export type QueryDataset1DocumentsArgs = {
   cursor?: InputMaybe<Dataset_1_DocumentWhereUniqueInput>;
@@ -686,11 +632,9 @@ export type QueryDataset1DocumentsArgs = {
   where?: Dataset_1_DocumentWhereInput;
 };
 
-
 export type QueryDataset1DocumentsCountArgs = {
   where?: Dataset_1_DocumentWhereInput;
 };
-
 
 export type QueryDataset1TagsArgs = {
   cursor?: InputMaybe<Dataset_1_TagWhereUniqueInput>;
@@ -700,11 +644,9 @@ export type QueryDataset1TagsArgs = {
   where?: Dataset_1_TagWhereInput;
 };
 
-
 export type QueryDataset1TagsCountArgs = {
   where?: Dataset_1_TagWhereInput;
 };
-
 
 export type QueryDataset1TextUnitsArgs = {
   cursor?: InputMaybe<Dataset_1_TextUnitWhereUniqueInput>;
@@ -714,31 +656,25 @@ export type QueryDataset1TextUnitsArgs = {
   where?: Dataset_1_TextUnitWhereInput;
 };
 
-
 export type QueryDataset1TextUnitsCountArgs = {
   where?: Dataset_1_TextUnitWhereInput;
 };
-
 
 export type QueryDataset_1_DocumentArgs = {
   where: Dataset_1_DocumentWhereUniqueInput;
 };
 
-
 export type QueryDataset_1_TagArgs = {
   where: Dataset_1_TagWhereUniqueInput;
 };
-
 
 export type QueryDataset_1_TextUnitArgs = {
   where: Dataset_1_TextUnitWhereUniqueInput;
 };
 
-
 export type QueryUserArgs = {
   where: UserWhereUniqueInput;
 };
-
 
 export type QueryUsersArgs = {
   cursor?: InputMaybe<UserWhereUniqueInput>;
@@ -748,11 +684,9 @@ export type QueryUsersArgs = {
   where?: UserWhereInput;
 };
 
-
 export type QueryUsersCountArgs = {
   where?: UserWhereInput;
 };
-
 
 export type QueryWillAndAgencyDocumentsArgs = {
   cursor?: InputMaybe<WillAndAgency_DocumentWhereUniqueInput>;
@@ -762,11 +696,9 @@ export type QueryWillAndAgencyDocumentsArgs = {
   where?: WillAndAgency_DocumentWhereInput;
 };
 
-
 export type QueryWillAndAgencyDocumentsCountArgs = {
   where?: WillAndAgency_DocumentWhereInput;
 };
-
 
 export type QueryWillAndAgencyTagsArgs = {
   cursor?: InputMaybe<WillAndAgency_TagWhereUniqueInput>;
@@ -776,11 +708,9 @@ export type QueryWillAndAgencyTagsArgs = {
   where?: WillAndAgency_TagWhereInput;
 };
 
-
 export type QueryWillAndAgencyTagsCountArgs = {
   where?: WillAndAgency_TagWhereInput;
 };
-
 
 export type QueryWillAndAgencyTextUnitsArgs = {
   cursor?: InputMaybe<WillAndAgency_TextUnitWhereUniqueInput>;
@@ -790,21 +720,17 @@ export type QueryWillAndAgencyTextUnitsArgs = {
   where?: WillAndAgency_TextUnitWhereInput;
 };
 
-
 export type QueryWillAndAgencyTextUnitsCountArgs = {
   where?: WillAndAgency_TextUnitWhereInput;
 };
-
 
 export type QueryWillAndAgency_DocumentArgs = {
   where: WillAndAgency_DocumentWhereUniqueInput;
 };
 
-
 export type QueryWillAndAgency_TagArgs = {
   where: WillAndAgency_TagWhereUniqueInput;
 };
-
 
 export type QueryWillAndAgency_TextUnitArgs = {
   where: WillAndAgency_TextUnitWhereUniqueInput;
@@ -812,7 +738,7 @@ export type QueryWillAndAgency_TextUnitArgs = {
 
 export enum QueryMode {
   Default = 'default',
-  Insensitive = 'insensitive'
+  Insensitive = 'insensitive',
 }
 
 export type StringFilter = {
@@ -841,7 +767,6 @@ export type User = {
   role?: Maybe<Scalars['String']['output']>;
 };
 
-
 export type UserDatasetsArgs = {
   cursor?: InputMaybe<DataSetWhereUniqueInput>;
   orderBy?: Array<DataSetOrderByInput>;
@@ -849,7 +774,6 @@ export type UserDatasetsArgs = {
   take?: InputMaybe<Scalars['Int']['input']>;
   where?: DataSetWhereInput;
 };
-
 
 export type UserDatasetsCountArgs = {
   where?: DataSetWhereInput;
@@ -860,7 +784,9 @@ export type UserAuthenticationWithPasswordFailure = {
   message: Scalars['String']['output'];
 };
 
-export type UserAuthenticationWithPasswordResult = UserAuthenticationWithPasswordFailure | UserAuthenticationWithPasswordSuccess;
+export type UserAuthenticationWithPasswordResult =
+  | UserAuthenticationWithPasswordFailure
+  | UserAuthenticationWithPasswordSuccess;
 
 export type UserAuthenticationWithPasswordSuccess = {
   __typename?: 'UserAuthenticationWithPasswordSuccess';
@@ -946,7 +872,6 @@ export type Dataset_1_Document = {
   yeah?: Maybe<Scalars['Int']['output']>;
 };
 
-
 export type Dataset_1_DocumentTextUnitsArgs = {
   cursor?: InputMaybe<Dataset_1_TextUnitWhereUniqueInput>;
   orderBy?: Array<Dataset_1_TextUnitOrderByInput>;
@@ -954,7 +879,6 @@ export type Dataset_1_DocumentTextUnitsArgs = {
   take?: InputMaybe<Scalars['Int']['input']>;
   where?: Dataset_1_TextUnitWhereInput;
 };
-
 
 export type Dataset_1_DocumentTextUnitsCountArgs = {
   where?: Dataset_1_TextUnitWhereInput;
@@ -1024,7 +948,6 @@ export type Dataset_1_Tag = {
   textUnitsCount?: Maybe<Scalars['Int']['output']>;
 };
 
-
 export type Dataset_1_TagTextUnitsArgs = {
   cursor?: InputMaybe<Dataset_1_TextUnitWhereUniqueInput>;
   orderBy?: Array<Dataset_1_TextUnitOrderByInput>;
@@ -1032,7 +955,6 @@ export type Dataset_1_TagTextUnitsArgs = {
   take?: InputMaybe<Scalars['Int']['input']>;
   where?: Dataset_1_TextUnitWhereInput;
 };
-
 
 export type Dataset_1_TagTextUnitsCountArgs = {
   where?: Dataset_1_TextUnitWhereInput;
@@ -1101,7 +1023,6 @@ export type Dataset_1_TextUnit = {
   tagsCount?: Maybe<Scalars['Int']['output']>;
 };
 
-
 export type Dataset_1_TextUnitTagsArgs = {
   cursor?: InputMaybe<Dataset_1_TagWhereUniqueInput>;
   orderBy?: Array<Dataset_1_TagOrderByInput>;
@@ -1109,7 +1030,6 @@ export type Dataset_1_TextUnitTagsArgs = {
   take?: InputMaybe<Scalars['Int']['input']>;
   where?: Dataset_1_TagWhereInput;
 };
-
 
 export type Dataset_1_TextUnitTagsCountArgs = {
   where?: Dataset_1_TagWhereInput;
@@ -1192,7 +1112,6 @@ export type WillAndAgency_Document = {
   textUnitsCount?: Maybe<Scalars['Int']['output']>;
 };
 
-
 export type WillAndAgency_DocumentTextUnitsArgs = {
   cursor?: InputMaybe<WillAndAgency_TextUnitWhereUniqueInput>;
   orderBy?: Array<WillAndAgency_TextUnitOrderByInput>;
@@ -1200,7 +1119,6 @@ export type WillAndAgency_DocumentTextUnitsArgs = {
   take?: InputMaybe<Scalars['Int']['input']>;
   where?: WillAndAgency_TextUnitWhereInput;
 };
-
 
 export type WillAndAgency_DocumentTextUnitsCountArgs = {
   where?: WillAndAgency_TextUnitWhereInput;
@@ -1270,7 +1188,6 @@ export type WillAndAgency_Tag = {
   textUnitsCount?: Maybe<Scalars['Int']['output']>;
 };
 
-
 export type WillAndAgency_TagTextUnitsArgs = {
   cursor?: InputMaybe<WillAndAgency_TextUnitWhereUniqueInput>;
   orderBy?: Array<WillAndAgency_TextUnitOrderByInput>;
@@ -1278,7 +1195,6 @@ export type WillAndAgency_TagTextUnitsArgs = {
   take?: InputMaybe<Scalars['Int']['input']>;
   where?: WillAndAgency_TextUnitWhereInput;
 };
-
 
 export type WillAndAgency_TagTextUnitsCountArgs = {
   where?: WillAndAgency_TextUnitWhereInput;
@@ -1347,7 +1263,6 @@ export type WillAndAgency_TextUnit = {
   tagsCount?: Maybe<Scalars['Int']['output']>;
 };
 
-
 export type WillAndAgency_TextUnitTagsArgs = {
   cursor?: InputMaybe<WillAndAgency_TagWhereUniqueInput>;
   orderBy?: Array<WillAndAgency_TagOrderByInput>;
@@ -1355,7 +1270,6 @@ export type WillAndAgency_TextUnitTagsArgs = {
   take?: InputMaybe<Scalars['Int']['input']>;
   where?: WillAndAgency_TagWhereInput;
 };
-
 
 export type WillAndAgency_TextUnitTagsCountArgs = {
   where?: WillAndAgency_TagWhereInput;
@@ -1427,18 +1341,124 @@ export type WillAndAgency_TextUnitWhereUniqueInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type DataSetsInDataTasksQueryVariables = Exact<{ [key: string]: never; }>;
+export type DataSetsInDataTasksQueryVariables = Exact<{ [key: string]: never }>;
 
-
-export type DataSetsInDataTasksQuery = { __typename?: 'Query', dataSets?: Array<{ __typename?: 'DataSet', id: string, name?: string | null, slug?: string | null, originalData?: { __typename?: 'FileFieldOutput', filename: string, filesize: number } | null }> | null };
+export type DataSetsInDataTasksQuery = {
+  __typename?: 'Query';
+  dataSets?: Array<{
+    __typename?: 'DataSet';
+    id: string;
+    name?: string | null;
+    slug?: string | null;
+    originalData?: { __typename?: 'FileFieldOutput'; filename: string; filesize: number } | null;
+  }> | null;
+};
 
 export type DataSetToImportQueryVariables = Exact<{
   where: DataSetWhereUniqueInput;
 }>;
 
+export type DataSetToImportQuery = {
+  __typename?: 'Query';
+  dataSet?: {
+    __typename?: 'DataSet';
+    name?: string | null;
+    slug?: string | null;
+    id: string;
+    originalData?: { __typename?: 'FileFieldOutput'; filename: string; url: string } | null;
+  } | null;
+};
 
-export type DataSetToImportQuery = { __typename?: 'Query', dataSet?: { __typename?: 'DataSet', name?: string | null, slug?: string | null, id: string, originalData?: { __typename?: 'FileFieldOutput', filename: string, url: string } | null } | null };
-
-
-export const DataSetsInDataTasksDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"DataSetsInDataTasks"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"dataSets"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"originalData"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"filename"}},{"kind":"Field","name":{"kind":"Name","value":"filesize"}}]}}]}}]}}]} as unknown as DocumentNode<DataSetsInDataTasksQuery, DataSetsInDataTasksQueryVariables>;
-export const DataSetToImportDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"DataSetToImport"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"where"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DataSetWhereUniqueInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"dataSet"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"Variable","name":{"kind":"Name","value":"where"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"originalData"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"filename"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<DataSetToImportQuery, DataSetToImportQueryVariables>;
+export const DataSetsInDataTasksDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'DataSetsInDataTasks' },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'dataSets' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'originalData' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'filename' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'filesize' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<DataSetsInDataTasksQuery, DataSetsInDataTasksQueryVariables>;
+export const DataSetToImportDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'DataSetToImport' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'where' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'DataSetWhereUniqueInput' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'dataSet' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'where' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'where' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'originalData' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'filename' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'url' } },
+                    ],
+                  },
+                },
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<DataSetToImportQuery, DataSetToImportQueryVariables>;

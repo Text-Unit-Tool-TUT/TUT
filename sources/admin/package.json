@@ -1,0 +1,30 @@
+{
+  "name": "@tut/admin",
+  "version": "1.0.0",
+  "scripts": {
+    "keystone": "keystone",
+    "dev": "keystone dev --host",
+    "start": "keystone start --host",
+    "build": "keystone build",
+    "postinstall": "keystone build --no-ui --frozen",
+    "prisma": "keystone prisma",
+    "prisma:generate": "keystone prisma migrate dev",
+    "prisma:status": "keystone prisma migrate status",
+    "codegen": "graphql-codegen --config codegen.ts"
+  },
+  "dependencies": {
+    "@keystone-6/auth": "^7.0.0",
+    "@keystone-6/core": "^5.0.0",
+    "@keystone-6/fields-document": "^7.0.0",
+    "@types/lodash": "^4.17.0",
+    "axios": "^1.6.8",
+    "lodash": "^4.17.21",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz"
+  },
+  "devDependencies": {
+    "@graphql-codegen/cli": "5.0.2",
+    "@graphql-codegen/client-preset": "4.2.5",
+    "@graphql-codegen/typescript": "^4.0.6",
+    "@graphql-codegen/typescript-resolvers": "^4.0.6"
+  }
+}
