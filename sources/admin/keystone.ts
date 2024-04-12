@@ -14,6 +14,7 @@ import { lists } from './schema';
 // when you write your list-level access control functions, as they typically rely on session data
 import { initializeAdminUser, session, withAuth } from './core/auth';
 import { importOriginalData } from './core/rest/import';
+import { insertOriginalDataInDataSet } from './core/scripts/insertOriginalDataInDataSet';
 
 export default withAuth(
   config({
@@ -26,7 +27,14 @@ export default withAuth(
       enableLogging: true,
       onConnect: async (context: Context) => {
         await initializeAdminUser(context);
+        // is there data insertions to be done on some datasets
+        const dataSetToInsert = await context.prisma.dataSet.findMany({ where: { status: "insert_todo", originalData_filename: { not: null } } })
+        await Promise.all(dataSetToInsert.map(async (dataSet) => {
+          console.log(`inserting ${dataSet.originalData_filename} in ${dataSet.slug}`);
+          await insertOriginalDataInDataSet(context, dataSet)
+        }))
       },
+
     },
     ui: {
       basePath: '/admin',

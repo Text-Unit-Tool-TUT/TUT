@@ -1,4 +1,5 @@
-export const MODEL_NAMES = ['TextUnit', 'Document'] as const;
+// order in MODEL_NAMES must follow database insertion strategy: leaf first to respect foreign key constraints
+export const MODEL_NAMES = ['Document', 'TextUnit'] as const;
 export const MODEL_NAMES_STR = MODEL_NAMES as unknown as string[];
 export type ModelNames = (typeof MODEL_NAMES)[number]; //TODO: mode models
 
