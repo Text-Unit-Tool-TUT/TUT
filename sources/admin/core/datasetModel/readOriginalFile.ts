@@ -2,7 +2,7 @@ import { last } from 'lodash';
 import path from 'node:path';
 import XLSX from 'xlsx';
 
-import config from '../keystone';
+import config from '../../keystone';
 import { MODEL_NAMES_STR } from './specs';
 
 export const readOriginalFile = (dataFileName: string) => {

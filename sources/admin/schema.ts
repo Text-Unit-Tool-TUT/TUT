@@ -2,8 +2,8 @@ import { list } from '@keystone-6/core';
 import { file, password, relationship, select, text, timestamp } from '@keystone-6/core/fields';
 
 import type { Lists } from '.keystone/types';
-import { anyAdminOnly, serverAdminOnly } from './auth';
-import { dataSetsSchemas } from './schema.dataset';
+import { anyAdminOnly, serverAdminOnly } from './core/auth';
+import { dataSetsSchemas } from './core/schema.dataset';
 
 export const lists: Lists = {
   User: list({

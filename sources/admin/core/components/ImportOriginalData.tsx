@@ -4,8 +4,8 @@ import { FC, useState } from 'react';
 import { Button } from '@keystone-ui/button';
 import { Stack } from '@keystone-ui/core';
 
-import { ImportReport } from '../../rest/import';
-import { DataSetInDataTasks } from '../pages/data-tasks';
+import { ImportReport } from '../rest/import';
+import { DataSetInDataTasks } from '../../admin/pages/data-tasks';
 
 export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSet }) => {
   const [report, setReport] = useState<ImportReport | null>(null);
