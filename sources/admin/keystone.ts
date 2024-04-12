@@ -12,7 +12,7 @@ import { lists } from './schema';
 
 // authentication is configured separately here too, but you might move this elsewhere
 // when you write your list-level access control functions, as they typically rely on session data
-import { session, withAuth } from './core/auth';
+import { initializeAdminUser, session, withAuth } from './core/auth';
 import { importOriginalData } from './core/rest/import';
 
 export default withAuth(
@@ -23,14 +23,9 @@ export default withAuth(
       //   see https://keystonejs.com/docs/guides/choosing-a-database#title
       provider: 'postgresql',
       url: process.env.POSTGRES_URL || 'postgres://postgres:postgres@localhost:5432/keystone',
+      enableLogging: true,
       onConnect: async (context: Context) => {
-        // is there data insertions to be done on some datasets
-        const dataSetToInsert = await context.prisma.dataSet.findMany({
-          where: { status: 'insert_todo', originalData_filename: { not: null } },
-        });
-        dataSetToInsert.forEach((dataSet) => {
-          console.log(`inserting ${dataSet.originalData_filename} in ${dataSet.slug}`);
-        });
+        await initializeAdminUser(context);
       },
     },
     ui: {

@@ -17,10 +17,13 @@
 
 import { createAuth } from '@keystone-6/auth';
 import { randomBytes } from 'crypto';
+import bcrypt from 'bcryptjs';
 
 // see https://keystonejs.com/docs/apis/session for the session docs
 import { statelessSessions } from '@keystone-6/core/session';
 import { BaseListTypeInfo, MaybePromise } from '@keystone-6/core/types';
+import type { Context } from '.keystone/types';
+import { isNil } from 'lodash';
 
 // for a stateless session, a SESSION_SECRET should always be provided
 //   especially in production (statelessSessions will throw if SESSION_SECRET is undefined)
@@ -95,4 +98,26 @@ export function anyAdminOnly({
   session?: BaseListTypeInfo['all']['session'];
 }): MaybePromise<boolean> {
   return !!session && ['serverAdmin', 'datasetAdmin'].includes(session.data.role);
+}
+
+/**
+ * Create (if needed) the server administrator user in the database
+ * at the server startup
+ * TODO: do this only in dev mode ?
+ */
+export async function initializeAdminUser(context: Context): Promise<void> {
+  const name = process.env.ADMIN_USERNAME || 'admin';
+  const adminUser = await context.prisma.user.findUnique({ where: { name } });
+  if (isNil(adminUser)) {
+    const password = bcrypt.hashSync(process.env.ADMIN_PASSWORD || 'password', 10);
+    const email = process.env.ADMIN_EMAIL || 'noreply@ouestware.com';
+    await context.prisma.user.create({
+      data: {
+        name,
+        password,
+        email,
+        role: 'serverAdmin',
+      },
+    });
+  }
 }
