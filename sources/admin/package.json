@@ -2,6 +2,7 @@
   "name": "@tut/admin",
   "version": "1.0.0",
   "scripts": {
+    "clean": "rimraf .keystone node_modules schema.graphql schema.prisma",
     "keystone": "keystone",
     "dev": "keystone dev --host",
     "start": "keystone start --host",

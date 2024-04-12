@@ -38,6 +38,9 @@ services:
   web:
     image: nginx:${NGINX_VERSION}
     restart: ${RESTART_POLICY}
+    depends_on:
+      - project
+      - elasticsearch
     ports:
       - ${NGINX_PORT}:80
     volumes:
