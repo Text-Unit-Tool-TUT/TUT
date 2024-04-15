@@ -5,7 +5,6 @@ import fs from 'node:fs/promises';
 import XLSX from 'xlsx';
 
 import { keys, mapValues } from 'lodash';
-import { serverAdminOnly } from '../auth';
 import { readOriginalFile } from '../datasetModel/readOriginalFile';
 import {
   DataSetSpecifications,
@@ -35,10 +34,9 @@ export async function importOriginalData(req: Request, res: Response) {
     // This was added by the context middleware in ../keystone.ts
     const { context } = req as typeof req & { context: Context };
     const { dataSetId } = req.params;
-
     // check auth
     if (
-      serverAdminOnly(context.session) ||
+      context.session.data.role === 'serverAdmin' ||
       (context.session.data.role === 'datasetAdmin' &&
         context.session.data.datasets.find((d) => d.id === dataSetId))
     ) {
