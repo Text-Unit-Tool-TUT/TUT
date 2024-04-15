@@ -52,9 +52,9 @@ export default withAuth(
         kind: 'local',
         type: 'file',
         storagePath: process.env.DATA_FOLDER || './data',
-        generateUrl: (path) => `/data${path}`,
+        generateUrl: (path) => `/admin/data${path}`,
         serverRoute: {
-          path: '/data',
+          path: '/admin/data',
         },
       },
     },

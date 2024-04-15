@@ -4,8 +4,8 @@ import { FC, useState } from 'react';
 import { Button } from '@keystone-ui/button';
 import { Stack } from '@keystone-ui/core';
 
-import { ImportReport } from '../rest/import';
 import { DataSetInDataTasks } from '../../admin/pages/data-tasks';
+import { ImportReport } from '../rest/import';
 
 export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSet }) => {
   const [report, setReport] = useState<ImportReport | null>(null);
@@ -23,7 +23,7 @@ export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSe
         isDisabled={dataSet.originalData === null}
         onClick={async () => {
           try {
-            const resp = await axios.get<ImportReport>(`/rest/import/${dataSet.id}`);
+            const resp = await axios.get<ImportReport>(`/admin/api/rest/import/${dataSet.id}`);
             setReport(resp.data);
           } catch (error) {
             console.error(error);
