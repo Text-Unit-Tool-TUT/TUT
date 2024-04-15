@@ -3,6 +3,9 @@
   "include": ["src"],
   "compilerOptions": {
     "rootDir":"./src",
+    "declarationDir": null,
+    "declaration": false,
+    "noEmit": true,
     "useDefineForClassFields": true,
     "isolatedModules": true,
   },

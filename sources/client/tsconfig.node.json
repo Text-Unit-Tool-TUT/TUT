@@ -2,6 +2,7 @@
   "extends": "../tsconfig.base.json",
   "include": ["vite.config.ts"],
   "compilerOptions": {
+    "declarationDir": null,
     "rootDir":".",
     "composite": true,
   },

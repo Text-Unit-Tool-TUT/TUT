@@ -17,7 +17,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "clean": "npm run clean --workspaces --if-present && rimraf node_modules dist",
+    "clean": "npm run clean --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
     "dev": "concurrently -n admin,client 'npm run dev --workspace=@tut/admin' 'npm run dev --workspace=@tut/client'",
     "start": "concurrently -n admin,client 'npm run start --workspace=@tut/admin' 'npm run start --workspace=@tut/client'",
