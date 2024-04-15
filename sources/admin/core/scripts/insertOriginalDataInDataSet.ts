@@ -57,11 +57,14 @@ export const insertOriginalDataInDataSet = async (context: Context, dataSet: Dat
                 (_, k) => k === 'OMIT'
               );
               try {
-                const tableName = `${dataSet.slug}_${modelName}` as Uncapitalize<Prisma.ModelName>;
+                const tableName = `${dataSet.slug}_${modelName}`;
                 const fields = keys(dataToInsert);
-                console.log(dataToInsert);
+                const valuesJoin = Prisma.join(fields.map((f) => dataToInsert[f]));
+                //TODO try catch and report
                 const result = await context.prisma.$executeRawUnsafe(
-                  `INSERT INTO ${tableName} ("${fields.join('","')}") VALUES ("${fields.map((f) => dataToInsert[f]).join('","')}")`
+                  `INSERT INTO "${tableName}" ("${fields.join('", "')}") VALUES 
+                  (${valuesJoin.text})`,
+                  ...valuesJoin.values
                 );
                 console.debug(`inserted ${result} rows`);
               } catch (error) {

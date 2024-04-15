@@ -80,6 +80,7 @@ export const lists: Lists = {
       }),
       users: relationship({ ref: 'User.datasets', many: true }),
     },
+    //TODO: delete dataset related tables on deletion
   }),
   ...dataSetsSchemas(),
 };
