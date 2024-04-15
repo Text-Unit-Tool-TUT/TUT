@@ -8,14 +8,19 @@ export const MANDATORY_MODEL_FIELDS: Record<ModelNames, string[]> = {
     'id',
     'label',
     'content',
-    'source_id',
+    //'source_id',
     'document_id',
-    'tags',
-    'media_ids',
+    //'tags',
+    //'media_ids',
     'indexInDocument',
-    'parentID',
+    //'parent_id',
   ],
-  Document: ['id', 'collection_id', 'label', 'media_ids'],
+  Document: [
+    'id',
+    //'collection_id',
+    'label',
+    //'media_ids'
+  ],
 };
 
 export const EXTRA_FIELD_TYPES = ['text', 'number', 'date'] as const; //TODO: more types
