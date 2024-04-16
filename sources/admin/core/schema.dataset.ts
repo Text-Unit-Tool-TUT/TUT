@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { ListSchemaConfig, list } from '@keystone-6/core';
 import { relationship, text } from '@keystone-6/core/fields';
 
-import { datasetAdmin } from './auth';
+import { getIsDatasetAdmin } from './auth';
 import { dataSetFields } from './datasetModel';
 import { DataSetSpecifications } from './datasetModel/specs';
 
@@ -31,9 +31,9 @@ export const dataSetsSchemas = (): ListSchemaConfig => {
     // TextUnit
     const ListName = (list: string) => `${dataset.slug}_${list}`;
     dataSetsSchemas[ListName('TextUnit')] = list({
-      access: datasetAdmin(dataset.slug),
+      access: getIsDatasetAdmin(dataset.slug),
       ui: {
-        isHidden: (props) => !datasetAdmin(dataset.slug)(props),
+        isHidden: (props) => !getIsDatasetAdmin(dataset.slug)(props),
       },
       fields: {
         label: text(),
@@ -63,10 +63,10 @@ export const dataSetsSchemas = (): ListSchemaConfig => {
     });
     // Tag
     dataSetsSchemas[ListName('Tag')] = list({
-      access: datasetAdmin(dataset.slug),
+      access: getIsDatasetAdmin(dataset.slug),
 
       ui: {
-        isHidden: (props) => !datasetAdmin(dataset.slug)(props),
+        isHidden: (props) => !getIsDatasetAdmin(dataset.slug)(props),
       },
       fields: {
         name: text(),
@@ -74,10 +74,10 @@ export const dataSetsSchemas = (): ListSchemaConfig => {
       },
     });
     dataSetsSchemas[ListName('Document')] = list({
-      access: datasetAdmin(dataset.slug),
+      access: getIsDatasetAdmin(dataset.slug),
 
       ui: {
-        isHidden: (props) => !datasetAdmin(dataset.slug)(props),
+        isHidden: (props) => !getIsDatasetAdmin(dataset.slug)(props),
       },
       fields: {
         label: text(),

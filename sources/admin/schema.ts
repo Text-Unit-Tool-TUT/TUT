@@ -2,12 +2,13 @@ import { list } from '@keystone-6/core';
 import { file, password, relationship, select, text, timestamp } from '@keystone-6/core/fields';
 
 import type { Lists } from '.keystone/types';
-import { anyAdminOnly, serverAdminOnly } from './core/auth';
+import { DataSet } from './core/types';
+import { isAnyAdmin, isServerAdmin } from './core/auth';
 import { dataSetsSchemas } from './core/schema.dataset';
 
 export const lists: Lists = {
   User: list({
-    access: anyAdminOnly,
+    access: isServerAdmin,
     fields: {
       name: text({ validation: { isRequired: true }, isIndexed: 'unique' }),
       email: text({
@@ -23,14 +24,14 @@ export const lists: Lists = {
           { value: 'editor', label: 'dataset editor' },
         ],
         access: {
-          update: serverAdminOnly,
+          update: isServerAdmin,
         },
       }),
       datasets: relationship({
         ref: 'DataSet.users',
         many: true,
         access: {
-          update: serverAdminOnly,
+          update: isServerAdmin,
         },
       }),
       createdAt: timestamp({
@@ -41,21 +42,21 @@ export const lists: Lists = {
   DataSet: list({
     access: {
       operation: {
-        create: serverAdminOnly,
-        query: anyAdminOnly,
-        delete: serverAdminOnly,
-        update: anyAdminOnly,
+        create: isServerAdmin,
+        query: isAnyAdmin,
+        delete: isServerAdmin,
+        update: isAnyAdmin,
       },
       filter: {
         query: (props) => {
-          return serverAdminOnly(props)
+          return isServerAdmin(props)
             ? true
-            : { slug: { in: props.session.data.datasets.map((d: any) => d.slug) } };
+            : { slug: { in: props.session.data.datasets.map((d: DataSet) => d.slug) } };
         },
         update: (props) => {
-          return serverAdminOnly(props)
+          return isServerAdmin(props)
             ? true
-            : { slug: { in: props.session.data.datasets.map((d: any) => d.slug) } };
+            : { slug: { in: props.session.data.datasets.map((d: DataSet) => d.slug) } };
         },
       },
     },
@@ -68,7 +69,7 @@ export const lists: Lists = {
         access: {
           create: () => false,
           update: () => false,
-          read: anyAdminOnly,
+          read: isAnyAdmin,
         },
         type: 'enum',
         options: [
