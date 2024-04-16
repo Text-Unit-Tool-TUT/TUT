@@ -5,7 +5,7 @@ const config: CodegenConfig = {
   schema: 'schema.graphql',
   documents: ['./admin/**/*.ts(x)?', './core/rest/**/*.ts(x)?'],
   generates: {
-    './core/gql/': {
+    './core/types/gql/': {
       preset: 'client',
       plugins: [],
     },

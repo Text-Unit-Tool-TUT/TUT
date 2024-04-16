@@ -15,7 +15,7 @@ import {
   MODEL_NAMES,
   ModelNames,
 } from '../datasetModel/specs';
-import { DataSetToImportQuery, DataSetToImportQueryVariables } from '../gql/graphql';
+import { DataSetToImportQuery, DataSetToImportQueryVariables } from '../types/gql/graphql';
 
 export interface ImportErrors {
   dataFileName: string;

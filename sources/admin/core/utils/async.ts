@@ -5,13 +5,14 @@
  * @returns An array of result as a promise
  */
 export async function taskInSeries<T>(tasks: Array<() => Promise<T>>): Promise<Array<T>> {
-  return tasks.reduce((promiseChain, currentTask, index) => {
-    return promiseChain.then((chainResults) => {
-
-      return currentTask().then((currentResult) => {
-
-        return [...chainResults, currentResult];
+  return tasks.reduce(
+    (promiseChain, currentTask) => {
+      return promiseChain.then((chainResults) => {
+        return currentTask().then((currentResult) => {
+          return [...chainResults, currentResult];
+        });
       });
-    });
-  }, Promise.resolve([] as Array<T>));
+    },
+    Promise.resolve([] as Array<T>)
+  );
 }

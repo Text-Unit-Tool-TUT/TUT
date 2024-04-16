@@ -25,12 +25,7 @@ import { BaseListTypeInfo, MaybePromise } from '@keystone-6/core/types';
 import type { Context } from '.keystone/types';
 import { isNil } from 'lodash';
 
-// for a stateless session, a SESSION_SECRET should always be provided
-//   especially in production (statelessSessions will throw if SESSION_SECRET is undefined)
-let sessionSecret = process.env.SESSION_SECRET;
-if (!sessionSecret && process.env.NODE_ENV !== 'production') {
-  sessionSecret = randomBytes(32).toString('hex');
-}
+import { config } from './config';
 
 // withAuth is a function we can use to wrap our base configuration
 const { withAuth } = createAuth({
@@ -56,17 +51,8 @@ const { withAuth } = createAuth({
   },
 });
 
-// statelessSessions uses cookies for session tracking
-//   these cookies have an expiry, in seconds
-//   we use an expiry of 30 days for this starter
-const sessionMaxAge = 60 * 60 * 24 * 30;
-
 // you can find out more at https://keystonejs.com/docs/apis/session#session-api
-const session = statelessSessions({
-  maxAge: sessionMaxAge,
-  secret: sessionSecret!,
-});
-
+const session = statelessSessions(config.session);
 export { session, withAuth };
 
 export function datasetAdmin(dataSetSlug: string) {
@@ -106,16 +92,13 @@ export function anyAdminOnly({
  * TODO: do this only in dev mode ?
  */
 export async function initializeAdminUser(context: Context): Promise<void> {
-  const name = process.env.ADMIN_USERNAME || 'admin';
-  const adminUser = await context.prisma.user.findUnique({ where: { name } });
+  const defaultAdmin = config.defaultAdmin;
+  const adminUser = await context.prisma.user.findUnique({ where: { name: defaultAdmin.name } });
   if (isNil(adminUser)) {
-    const password = bcrypt.hashSync(process.env.ADMIN_PASSWORD || 'password', 10);
-    const email = process.env.ADMIN_EMAIL || 'noreply@ouestware.com';
     await context.prisma.user.create({
       data: {
-        name,
-        password,
-        email,
+        ...defaultAdmin,
+        password: bcrypt.hashSync(defaultAdmin.password, 10),
         role: 'serverAdmin',
       },
     });

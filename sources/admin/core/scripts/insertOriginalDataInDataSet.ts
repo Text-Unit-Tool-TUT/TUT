@@ -1,12 +1,12 @@
+import { keys, mapKeys, omitBy } from 'lodash';
 import { Prisma } from '@prisma/client';
 import XLSX from 'xlsx';
 
 import type { Context } from '.keystone/types';
-import { keys, mapKeys, omitBy } from 'lodash';
 import { readOriginalFile } from '../datasetModel/readOriginalFile';
 import { MANDATORY_MODEL_FIELDS, MODEL_NAMES } from '../datasetModel/specs';
 import { loadExtraFieldsSpec } from '../schema.dataset';
-import { taskInSeries } from './utils';
+import { taskInSeries } from '../utils/async';
 
 interface DataSetPrisma {
   id: string;

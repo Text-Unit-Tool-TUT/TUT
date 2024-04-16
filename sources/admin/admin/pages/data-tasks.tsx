@@ -5,7 +5,7 @@ import { Box, Heading, Stack } from '@keystone-ui/core';
 import { Select } from '@keystone-ui/fields';
 import { useState } from 'react';
 
-import { DataSetsInDataTasksQuery } from '../../core/gql/graphql';
+import { DataSetsInDataTasksQuery } from '../../core/types/gql/graphql';
 import { ImportOriginalData } from '../../core/components/ImportOriginalData';
 
 export type DataSetInDataTasks = NonNullable<DataSetsInDataTasksQuery['dataSets']>[number];
