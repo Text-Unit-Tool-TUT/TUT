@@ -1,17 +1,15 @@
-import type { Context } from '.keystone/types';
-import { DataManager } from './DataManager';
+import { TextUnit } from '../../types';
+import { AbstractDataManager } from './AbstractDataManager';
 
 /**
  * Data Manager for `TextUnit`.
  */
-export class TextUnitManager extends DataManager {
+export class TextUnitManager extends AbstractDataManager<TextUnit> {
   /**
    * Default constructor
-   *
-   * @param context Keystone context
    */
-  constructor(context: Context) {
-    super(context);
+  constructor() {
+    super();
   }
 
   /**
@@ -29,9 +27,20 @@ export class TextUnitManager extends DataManager {
   }
 
   /**
-   * Return the PG SQL query for retrieving all document, or just one if unique is specified.
+   * Find all element of the dataset
    */
-  protected getPgQuery(slug: string, unique = false): string {
-    return `SELECT * FROM "${this.getPgName(slug)}" ${unique ? 'WHERE id = $1' : ''}`;
+  protected async findAll(slug: string): Promise<TextUnit[]> {
+    return await this.postgres.sql<TextUnit[]>`SELECT * FROM "${this.getPgName(slug)}"`;
+  }
+
+  /**
+   * Find a specific element by its ID in the dataset
+   */
+  protected async findById(slug: string, id: string): Promise<TextUnit> {
+    const [element] = await this.postgres.sql<
+      TextUnit[]
+    >`SELECT * FROM "${this.getPgName(slug)}" WHERE id = ${id} LIMIT 1`;
+    if (!element) throw new Error('Not found');
+    return element;
   }
 }

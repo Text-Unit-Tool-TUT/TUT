@@ -1,5 +1,4 @@
 import { Client } from '@elastic/elasticsearch';
-import { config } from '../../config';
 import {
   BulkOperationType,
   IndicesCreateRequest,
@@ -7,6 +6,8 @@ import {
   SearchRequest,
   SearchResponse,
 } from '@elastic/elasticsearch/lib/api/types';
+
+import { config } from '../../config';
 
 export interface BulkError {
   doc: string;
@@ -22,9 +23,24 @@ export class ElasticSearch {
   public client: Client;
 
   /**
+   * Singleton instance
+   */
+  private static instance: ElasticSearch | null = null;
+
+  /**
+   * Singleton getInstance
+   */
+  static getInstance(): ElasticSearch {
+    if (ElasticSearch.instance === null) {
+      ElasticSearch.instance = new ElasticSearch();
+    }
+    return ElasticSearch.instance;
+  }
+
+  /**
    *  ElasticSearch default constructor.
    */
-  constructor() {
+  private constructor() {
     this.client = new Client({ node: config.elasticsearch.url });
   }
 
@@ -114,7 +130,7 @@ export class ElasticSearch {
         await Promise.all(
           Object.keys(alias).map((i) => this.client.indices.deleteAlias({ index: i, name }))
         );
-        previousIndex = Object.keys(alias.body);
+        previousIndex = Object.keys(alias);
       }
     }
 
@@ -144,6 +160,31 @@ export class ElasticSearch {
       });
       return true;
     }
+    return false;
+  }
+
+  /**
+   * Delete an ES alias and its relative indices.
+   *
+   * @param {string} index The name of the alias to delete
+   * @returns {boolean} <code>true</code> if the index was found and deleted, <code>false</code> otherwise.
+   * @throws {Error} When an ES call failed
+   */
+  async deleteAlias(name: string): Promise<boolean> {
+    // Search if the alias exist
+    const exist = await this.client.indices.existsAlias({ name });
+
+    // if it exist
+    if (exist) {
+      // Check if it's on the same index
+      const alias = await this.client.indices.getAlias({ name });
+      await Promise.all(
+        Object.keys(alias).map((i) => this.client.indices.deleteAlias({ index: i, name }))
+      );
+
+      return true;
+    }
+
     return false;
   }
 
@@ -199,7 +240,7 @@ export class ElasticSearch {
   /**
    * Delete a document in the specified ES index.
    */
-  async deleteDocument(index: string, document: T): Promise<void> {
-    await this.client.delete({ index, id: document.id });
+  async deleteDocument(index: string, id: string): Promise<void> {
+    await this.client.delete({ index, id });
   }
 }

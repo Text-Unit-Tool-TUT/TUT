@@ -13,8 +13,8 @@ import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/
  * Therefore it is highly recommended to use the babel or swc plugin for production.
  */
 const documents = {
-  'query DataSetsInDataTasks {\n    dataSets  {\n      id\n      name\n      slug\n      originalData {\n        filename\n        filesize\n      }\n    }\n  }':
-    types.DataSetsInDataTasksDocument,
+    "query DataSetsInDataTasks {\n    dataSets  {\n      id\n      name\n      slug\n      originalData {\n        filename\n        filesize\n      }\n    }\n  }": types.DataSetsInDataTasksDocument,
+    "\n          query DataSetToImport($where: DataSetWhereUniqueInput!) {\n            dataSet(where: $where) {\n              originalData {\n                filename\n                url\n              }\n              name\n              slug\n              id\n            }\n          }\n        ": types.DataSetToImportDocument,
 };
 
 /**
@@ -34,13 +34,14 @@ export function graphql(source: string): unknown;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(
-  source: 'query DataSetsInDataTasks {\n    dataSets  {\n      id\n      name\n      slug\n      originalData {\n        filename\n        filesize\n      }\n    }\n  }'
-): (typeof documents)['query DataSetsInDataTasks {\n    dataSets  {\n      id\n      name\n      slug\n      originalData {\n        filename\n        filesize\n      }\n    }\n  }'];
+export function graphql(source: "query DataSetsInDataTasks {\n    dataSets  {\n      id\n      name\n      slug\n      originalData {\n        filename\n        filesize\n      }\n    }\n  }"): (typeof documents)["query DataSetsInDataTasks {\n    dataSets  {\n      id\n      name\n      slug\n      originalData {\n        filename\n        filesize\n      }\n    }\n  }"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n          query DataSetToImport($where: DataSetWhereUniqueInput!) {\n            dataSet(where: $where) {\n              originalData {\n                filename\n                url\n              }\n              name\n              slug\n              id\n            }\n          }\n        "): (typeof documents)["\n          query DataSetToImport($where: DataSetWhereUniqueInput!) {\n            dataSet(where: $where) {\n              originalData {\n                filename\n                url\n              }\n              name\n              slug\n              id\n            }\n          }\n        "];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};
 }
 
-export type DocumentType<TDocumentNode extends DocumentNode<any, any>> =
-  TDocumentNode extends DocumentNode<infer TType, any> ? TType : never;
+export type DocumentType<TDocumentNode extends DocumentNode<any, any>> = TDocumentNode extends DocumentNode<  infer TType,  any>  ? TType  : never;

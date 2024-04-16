@@ -2,6 +2,8 @@
   "extends": "../tsconfig.base.json",
   "include": ["**/*"],
   "compilerOptions": {
-    "rootDir": "."
+    "rootDir": ".",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
   }
 }

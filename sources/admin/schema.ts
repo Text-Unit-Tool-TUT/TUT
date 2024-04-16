@@ -5,7 +5,9 @@ import type { Lists } from '.keystone/types';
 import { DataSet } from './core/types';
 import { isAnyAdmin, isServerAdmin } from './core/auth';
 import { dataSetsSchemas } from './core/schema.dataset';
+import { DatasetManager } from './core/services/data/Dataset';
 
+const dataSetManager = new DatasetManager();
 export const lists: Lists = {
   User: list({
     access: isServerAdmin,
@@ -81,7 +83,18 @@ export const lists: Lists = {
       }),
       users: relationship({ ref: 'User.datasets', many: true }),
     },
-    //TODO: delete dataset related tables on deletion
+    hooks: {
+      afterOperation: (params) => {
+        switch (params.operation) {
+          case 'delete':
+            dataSetManager.delete(params.originalItem);
+            break;
+          default:
+            dataSetManager.createOrUpdate(params.item.id);
+            break;
+        }
+      },
+    },
   }),
   ...dataSetsSchemas(),
 };

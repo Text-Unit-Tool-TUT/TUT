@@ -1,18 +1,19 @@
 import { keys, values } from 'lodash';
 import fs from 'node:fs';
-
 import { ListSchemaConfig, list } from '@keystone-6/core';
 import { relationship, text } from '@keystone-6/core/fields';
 
 import { getIsDatasetAdmin } from './auth';
 import { dataSetFields } from './datasetModel';
 import { DataSetSpecifications } from './datasetModel/specs';
+import { TextUnitManager } from './services/data/TextUnit';
+import { DocumentManager } from './services/data/Document';
 
 export const loadExtraFieldsSpec = () => {
   let dataSets: Record<string, DataSetSpecifications> = {};
   try {
-    fs.statSync('./datasetModel/extraFields.json');
-    dataSets = JSON.parse(fs.readFileSync('./datasetModel/extraFields.json', 'utf-8'));
+    fs.statSync('./core/datasetModel/extraFields.json');
+    dataSets = JSON.parse(fs.readFileSync('./core/datasetModel/extraFields.json', 'utf-8'));
   } catch {
     //custom schema is empty, nothing to do
     return {};
@@ -28,8 +29,13 @@ export const dataSetsSchemas = (): ListSchemaConfig => {
     return dataSetsSchemas;
 
   values(dataSets).forEach((dataset) => {
-    // TextUnit
     const ListName = (list: string) => `${dataset.slug}_${list}`;
+    // TODO: change this
+    const datasetId = '1';
+
+    // TextUnit
+    // ~~~~~~~~
+    const textUnitManager = new TextUnitManager();
     dataSetsSchemas[ListName('TextUnit')] = list({
       access: getIsDatasetAdmin(dataset.slug),
       ui: {
@@ -60,8 +66,22 @@ export const dataSetsSchemas = (): ListSchemaConfig => {
         }),
         ...dataSetFields(dataset.models.TextUnit),
       },
+      hooks: {
+        beforeOperation: (params) => {
+          if (params.operation === 'delete') {
+            textUnitManager.delete(datasetId, params.item.id);
+          }
+        },
+        afterOperation: (params) => {
+          if (params.operation === 'update' || params.operation === 'create') {
+            textUnitManager.index(datasetId, params.item.id);
+          }
+        },
+      },
     });
+
     // Tag
+    // ~~~
     dataSetsSchemas[ListName('Tag')] = list({
       access: getIsDatasetAdmin(dataset.slug),
 
@@ -73,6 +93,10 @@ export const dataSetsSchemas = (): ListSchemaConfig => {
         textUnits: relationship({ ref: `${ListName('TextUnit')}.tags`, many: true }),
       },
     });
+
+    // Document
+    // ~~~~~~~~
+    const documentManager = new DocumentManager();
     dataSetsSchemas[ListName('Document')] = list({
       access: getIsDatasetAdmin(dataset.slug),
 
@@ -84,7 +108,20 @@ export const dataSetsSchemas = (): ListSchemaConfig => {
         textUnits: relationship({ ref: `${ListName('TextUnit')}.document`, many: true }),
         ...dataSetFields(dataset.models.Document),
       },
+      hooks: {
+        afterOperation: (params) => {
+          switch (params.operation) {
+            case 'delete':
+              documentManager.delete(datasetId, params.originalItem.id);
+              break;
+            default:
+              documentManager.index(datasetId, params.item.id);
+              break;
+          }
+        },
+      },
     });
   });
+
   return dataSetsSchemas;
 };

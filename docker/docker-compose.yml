@@ -17,6 +17,7 @@ services:
       - TAKE_FILE_OWNERSHIP=1
       - ES_JAVA_OPTS=${ELASTICSEARCH_JVM_OPTS}
       - discovery.type=single-node
+      - xpack.security.enabled=false
   project:
     image: node:lts
     entrypoint: /entrypoint.sh
@@ -33,6 +34,7 @@ services:
       - ${PROJECT_PATH}/sources:/sources
     environment:
       - POSTGRES_URL=${POSTGRES_URL}
+      - ELASTICSEARCH_URL=${ELASTICSEARCH_URL}
       - DATA_FOLDER=${DATA_FOLDER}
       - DATA_URL=${DATA_URL}
       - ADMIN_USERNAME=${ADMIN_USERNAME}

@@ -13,7 +13,7 @@ build
 # Keystone
 sources/admin/data
 sources/admin/keystone.db
-sources/admin/datasetModel/extraFields.json
+sources/admin/core/datasetModel/extraFields.json
 sources/admin/.keystone
 sources/admin/schema.prisma
 sources/admin/schema.graphql

@@ -1,18 +1,23 @@
 import { IndicesCreateRequest } from '@elastic/elasticsearch/lib/api/types';
 
-import type { Context } from '.keystone/types';
-import { ElasticSearch } from '../db/Elastichsearch';
 import { indexConfig } from '../../config/elastic-default-indices';
+import { ElasticSearch } from '../db/Elastichsearch';
+import { Postgres } from '../db/Postgres';
+import { DataSet } from '../../types';
 
-export abstract class DataManager {
+export abstract class AbstractDataManager<
+  T extends { id: string; label: string } = { id: string; label: string },
+> {
   /**
-   * Prisma client
+   * PG client
    */
-  protected prisma: Context['prisma'];
+  protected postgres: Postgres;
+
   /**
    * ES Client
    */
   protected elastic: ElasticSearch;
+
   /**
    * ES Index configuration
    */
@@ -20,12 +25,10 @@ export abstract class DataManager {
 
   /**
    * Default constructor
-   *
-   * @param context Keystone context
    */
-  constructor(context: Context, elasticIndexConfig?: Omit<IndicesCreateRequest, 'index'>) {
-    this.prisma = context.prisma;
-    this.elastic = new ElasticSearch();
+  constructor(elasticIndexConfig?: Omit<IndicesCreateRequest, 'index'>) {
+    this.postgres = Postgres.getInstance();
+    this.elastic = ElasticSearch.getInstance();
     this.elasticIndexConfig = elasticIndexConfig || indexConfig;
   }
 
@@ -43,9 +46,13 @@ export abstract class DataManager {
     const indexName = `${aliasName}_${Date.now()}`;
     await this.elastic.createIndex(indexName, this.elasticIndexConfig);
 
-    // Data import
-    const result = await this.prisma.$queryRawUnsafe<Array<{ id: string }>>(this.getPgQuery(slug));
-    await this.elastic.bulkImport(indexName, result);
+    // Data import in ES
+    // Check if the pg table exist before.This can happen at dataset creation
+    const tableExist = await this.postgres.isTableExist(this.getPgName(slug));
+    if (tableExist) {
+      const result = await this.findAll(slug);
+      await this.elastic.bulkImport(indexName, result);
+    }
 
     // Update the alias and delete previous indices
     const prevIndices = await this.elastic.createIndexAlias(aliasName, indexName);
@@ -65,10 +72,8 @@ export abstract class DataManager {
     const slug = await this.getDataSetSlug(datasetId);
 
     // Get the data
-    const element = await this.prisma.$queryRawUnsafe<{ id: string }>(
-      this.getPgQuery(slug, true),
-      id
-    );
+    const element = await this.findById(slug, id);
+    if (!element) throw new Error('Not found');
 
     // Index the data in ES
     this.elastic.indexDocument(this.getEsName(slug), element);
@@ -82,16 +87,20 @@ export abstract class DataManager {
    */
   async delete(datasetId: string, id: string): Promise<void> {
     const slug = await this.getDataSetSlug(datasetId);
-
-    // Delete the doc in ES
     this.elastic.deleteDocument(this.getEsName(slug), id);
   }
 
   /**
-   * Do a reset of the index.
+   * Delete everything
+   * - Delete the index and the alias in ES
+   * - Delete PG tables
    */
-  async deleteAll(datasetId: string): Promise<void> {
-    return this.indexAll(datasetId);
+  async deleteAll(dataset: DataSet): Promise<void> {
+    const slug = dataset.slug;
+    // delete ES index
+    await this.elastic.deleteAlias(this.getEsName(slug));
+    // delete table
+    await this.postgres.sql`DROP TABLE IF EXISTS ${this.postgres.sql(this.getPgName(slug))}`;
   }
 
   /**
@@ -101,8 +110,10 @@ export abstract class DataManager {
    * @param datasetId ID of the dataset
    */
   protected async getDataSetSlug(datasetId: string): Promise<string> {
-    // Retrieve the dataset
-    const dataset = await this.prisma.dataSet.findUniqueOrThrow({ where: { id: datasetId } });
+    const [dataset] = await this.postgres.sql<
+      DataSet[]
+    >`SELECT * FROM "DataSet" WHERE id = ${datasetId} LIMIT 1`;
+    if (!dataset) throw new Error('Not found');
     return dataset.slug;
   }
 
@@ -116,8 +127,6 @@ export abstract class DataManager {
    */
   protected abstract getPgName(slug: string): string;
 
-  /**
-   * Return the PG SQL query for retrieving all document, or just one if unique is specified.
-   */
-  protected abstract getPgQuery(slug: string, unique?: boolean): string;
+  protected abstract findAll(slug: string): Promise<T[]>;
+  protected abstract findById(slug: string, id: string): Promise<T>;
 }

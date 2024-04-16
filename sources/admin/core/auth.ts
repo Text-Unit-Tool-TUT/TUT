@@ -59,7 +59,7 @@ export function isDatasetAdmin({ session }: OperationParams): boolean {
 /**
  * Check if the user in the session is an admin (server or dataset).
  */
-export function isAnyAdmin(session: BaseListTypeInfo['all']['session']): boolean {
+export function isAnyAdmin({ session }: OperationParams): boolean {
   return !!session && ['serverAdmin', 'datasetAdmin'].includes(session.data.role);
 }
 

@@ -40,6 +40,7 @@ export async function importOriginalData(req: Request, res: Response) {
       (context.session.data.role === 'datasetAdmin' &&
         context.session.data.datasets.find((d) => d.id === dataSetId))
     ) {
+      // Why not using the context instead of using the graphql API ?
       const data = await context.graphql.run<DataSetToImportQuery, DataSetToImportQueryVariables>({
         query: gql`
           query DataSetToImport($where: DataSetWhereUniqueInput!) {
@@ -127,7 +128,7 @@ export async function importOriginalData(req: Request, res: Response) {
 
           // generate keystone data format
           if (report.errors.length == 0) {
-            const extraFieldFilename = './datasetModel/extraFields.json';
+            const extraFieldFilename = './core/datasetModel/extraFields.json';
             let existingExtraFields: Record<string, DataSetSpecifications> = {};
             try {
               await fs.stat(extraFieldFilename);

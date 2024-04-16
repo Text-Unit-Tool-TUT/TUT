@@ -7,8 +7,8 @@
     "dev": "keystone dev --host",
     "start": "keystone start --host",
     "build": "keystone build",
-    "postinstall": "keystone build --no-ui",
     "prisma": "keystone prisma",
+    "postinstall": "keystone build --no-ui",
     "prisma:generate": "keystone prisma migrate dev",
     "prisma:status": "keystone prisma migrate status",
     "codegen": "graphql-codegen --config codegen.ts"
@@ -21,6 +21,7 @@
     "@types/lodash": "^4.17.0",
     "axios": "^1.6.8",
     "lodash": "^4.17.21",
+    "postgres": "^3.4.4",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz"
   },
   "devDependencies": {
