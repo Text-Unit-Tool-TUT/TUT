@@ -94,6 +94,7 @@ export const lists: Lists = {
       extraFieldsSchema: json({
         // TODO: make it readonly to all humans
       }),
+      importLog: json({}),
       users: relationship({ ref: 'User.datasets', many: true }),
     },
     hooks: {

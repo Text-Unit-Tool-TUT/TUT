@@ -139,7 +139,7 @@ export class DatasetManager {
     const dataSet = await this.findById(id);
     if (dataSet) {
       const report: ImportReport = {
-        errors: [],
+        headersErrors: [],
         extraFields: mapValues(MANDATORY_MODEL_FIELDS, () => ({})),
       };
       if (dataSet.originalData_filename) {
@@ -153,7 +153,7 @@ export class DatasetManager {
           MODEL_NAMES.forEach((model_name) => {
             //TODO: fuzzy match on sheetname (lower + nospace)
             if (!data.SheetNames.includes(model_name)) {
-              report.errors.push({
+              report.headersErrors.push({
                 dataFileName,
                 model: model_name,
                 message: `${model_name} is missing as a sheet in ${dataFileName}`,
@@ -172,7 +172,7 @@ export class DatasetManager {
                 (f) => !MANDATORY_MODEL_FIELDS[model_name].includes(f)
               );
               if (missingMandatoryFields.length > 0) {
-                report.errors.push({
+                report.headersErrors.push({
                   dataFileName,
                   model: model_name,
                   fields: missingMandatoryFields,
@@ -191,7 +191,7 @@ export class DatasetManager {
                       multiple: fieldIsMultiple === '[]' || undefined,
                     };
                   } else
-                    report.errors.push({
+                    report.headersErrors.push({
                       dataFileName,
                       model: model_name,
                       fields: [ef],
@@ -206,7 +206,7 @@ export class DatasetManager {
         }
 
         // generate keystone data format
-        if (report.errors.length == 0) {
+        if (report.headersErrors.length == 0) {
           //TODO: should we discard to modify an existing schema and demand a dataset reset first?
           //const existingExtraFields = { ...dataSet.extraFieldsSchema };
 
@@ -216,7 +216,8 @@ export class DatasetManager {
           // Flag the data set as ready for insert in DB
           await this.updateStatus(id, 'insert_todo');
         }
-
+        await this.postgres
+          .sql`UPDATE "DataSet" set ${this.postgres.sql({ importLog: report as any })} WHERE id=${id}`; // eslint-disable-line @typescript-eslint/no-explicit-any
         return report;
       } else {
         throw new Error(
@@ -277,7 +278,7 @@ export class DatasetManager {
                 try {
                   //TODO: reuse a generic method fro table name
                   const tableName = `${dataSet.slug}_${modelName}`;
-                  console.log(`start ${JSON.stringify(dataToInsert, null, 2)}`);
+
                   //TODO: batch insert
                   const result = await this.postgres
                     .sql`INSERT INTO ${this.postgres.sql(tableName)} ${this.postgres.sql(dataToInsert)}`;
@@ -293,7 +294,6 @@ export class DatasetManager {
                     ['22', '23'].includes(error.code.slice(0, 2))
                   ) {
                     const impactedField = error.column_name;
-                    console.error(JSON.stringify(error, null, 2));
                     importErrors.push({
                       dataFileName: dataSet.originalData_filename as string,
                       model: modelName,
@@ -308,9 +308,14 @@ export class DatasetManager {
           })
         );
         console.log('Import done');
-        console.log(JSON.stringify(importedRows, null, 2));
-        console.log(JSON.stringify(importErrors, null, 2));
-        // TODO: mark dataset as done
+        const importLog: ImportReport = {
+          ...dataSet.importLog,
+          dataErrors: importErrors,
+          dataInserts: importedRows,
+        };
+        const newStatus: DataSet['status'] = 'ready';
+        await this.postgres
+          .sql`UPDATE "DataSet" SET ${this.postgres.sql({ importLog: importLog as any, status: newStatus })} WHERE id=${id}`; // eslint-disable-line @typescript-eslint/no-explicit-any
       } else {
         throw new Error(`dataSet ${dataSet.originalData_filename} can't be read`);
       }

@@ -3,10 +3,12 @@ import { GraphQLErrorNotice, PageContainer } from '@keystone-6/core/admin-ui/com
 import { useKeystone } from '@keystone-6/core/admin-ui/context';
 import { Box, Heading, Stack } from '@keystone-ui/core';
 import { Select } from '@keystone-ui/fields';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import { DataSetsInDataTasksQuery } from '../../core/types/gql/graphql';
 import { ImportOriginalData } from '../../core/components/ImportOriginalData';
+import { DataSetsInDataTasksQuery } from '../../core/types/gql/graphql';
+
+const localStorageSelectedDataSetKey = 'admin.importTaskPage.selectedDataSet';
 
 export type DataSetInDataTasks = NonNullable<DataSetsInDataTasksQuery['dataSets']>[number];
 const datasetToOption = (dataset: DataSetInDataTasks) => ({
@@ -32,7 +34,20 @@ export default function DataTasks() {
     }
   }`)
   );
+
   console.log(selectedDataSet);
+  useEffect(() => {
+    if (selectedDataSet) localStorage.setItem(localStorageSelectedDataSetKey, selectedDataSet?.id);
+  }, [selectedDataSet]);
+
+  useEffect(() => {
+    //load local storage
+    if (data && data.dataSets) {
+      const selectedId = localStorage.getItem(localStorageSelectedDataSetKey);
+      const _selectedDataset = data.dataSets.find((d) => d.id === selectedId);
+      if (_selectedDataset) selectDataSet(_selectedDataset);
+    }
+  }, [data]);
 
   return (
     <PageContainer header={<Heading type="h3">Data tasks</Heading>}>

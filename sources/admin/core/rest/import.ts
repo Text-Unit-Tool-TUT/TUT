@@ -19,7 +19,7 @@ export async function importOriginalData(req: Request, res: Response) {
       const report = await dataSetManager.generateExtraFieldsSchema(dataSetId);
       if (report) {
         res.json(report).end();
-        if (report.errors.length === 0) {
+        if (report.headersErrors.length === 0) {
           // insert data to be done after restart
           console.log('DataSet ready for insert, restart keystone');
           //kill itself to trigger a restart

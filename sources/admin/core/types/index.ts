@@ -13,6 +13,7 @@ export interface DataSet {
   originalData_filename: string;
   originalData_filesize: number;
   extraFieldsSchema: ExtraFieldSchema;
+  importLog: ImportReport;
 }
 export type DataSetInSession = Pick<DataSet, 'id' | 'slug'>;
 export interface Collection {
@@ -43,7 +44,9 @@ export interface Media {
 
 export interface ImportReport {
   extraFields: Record<ModelNames, Record<string, FieldType>>;
-  errors: ImportErrors[];
+  headersErrors: ImportErrors[];
+  dataErrors?: ImportErrors[];
+  dataInserts?: Record<ModelNames, number>;
 }
 
 export interface ImportErrors {
