@@ -1,9 +1,9 @@
 import { IndicesCreateRequest } from '@elastic/elasticsearch/lib/api/types';
 
 import { indexConfig } from '../../config/elastic-default-indices';
-import { ElasticSearch } from '../db/Elastichsearch';
-import { Postgres } from '../db/Postgres';
 import { DataSet } from '../../types';
+import { ElasticSearch } from '../db/Elasticsearch';
+import { Postgres } from '../db/Postgres';
 
 export abstract class AbstractDataManager<
   T extends { id: string; label: string } = { id: string; label: string },
