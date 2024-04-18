@@ -64,5 +64,5 @@ export interface FieldType {
 
 export interface DataSetSpecifications {
   slug: string;
-  extraFieldsSchema: Record<ModelNames, Record<string, FieldType>>;
+  extraFieldsSchema: Record<ModelNames, Record<string, FieldType>> | null;
 }

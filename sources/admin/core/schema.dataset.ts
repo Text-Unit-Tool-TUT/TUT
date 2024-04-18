@@ -53,7 +53,7 @@ export const generateDataSetsSchemas = (): ListSchemaConfig => {
             inlineCreate: { fields: ['name'] },
           },
         }),
-        ...dataSetFields(dataSetExtraFieldsSchema.extraFieldsSchema.TextUnit),
+        ...dataSetFields(dataSetExtraFieldsSchema.extraFieldsSchema?.TextUnit),
       },
       hooks: {
         beforeOperation: (params) => {
@@ -95,7 +95,7 @@ export const generateDataSetsSchemas = (): ListSchemaConfig => {
       fields: {
         label: text(),
         textUnits: relationship({ ref: `${ListName('TextUnit')}.document`, many: true }),
-        ...dataSetFields(dataSetExtraFieldsSchema.extraFieldsSchema.Document),
+        ...dataSetFields(dataSetExtraFieldsSchema.extraFieldsSchema?.Document),
       },
       hooks: {
         afterOperation: (params) => {
