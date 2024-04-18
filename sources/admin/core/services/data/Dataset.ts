@@ -84,9 +84,18 @@ export class DatasetManager {
     // Delete all (/!\ order is important)
     await this.mediaManager.deleteAll(dataset);
     await this.sourceManager.deleteAll(dataset);
+    // TextUnit has a many to many relationships to tags to handle multivalued fields
+    // as those are data dependent on TextUnit we probably do not want a dedicated manager
+    // thus we must delete those tables
+    // putting custom sql queries here for now waiting for proper solution
+    await this.postgres
+      .sql`DROP TABLE IF EXISTS ${this.postgres.sql(`_${dataset.slug}_Tag_textUnits`)}`;
+    await this.postgres.sql`DROP TABLE IF EXISTS  ${this.postgres.sql(`${dataset.slug}_Tag`)}`;
     await this.textunitManager.deleteAll(dataset);
     await this.documentManager.deleteAll(dataset);
     await this.collectionManager.deleteAll(dataset);
+    // remove extraField specifications
+    await writeExtraFieldSchemaFile();
   }
 
   /**

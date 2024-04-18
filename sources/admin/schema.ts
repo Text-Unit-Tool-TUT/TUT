@@ -100,7 +100,10 @@ export const lists: Lists = {
       afterOperation: (params) => {
         switch (params.operation) {
           case 'delete':
-            dataSetManager.delete(params.originalItem);
+            dataSetManager.delete(params.originalItem).then(() => {
+              // we must restart for dataset sub-tables to disappear from admin
+              process.exit();
+            });
             break;
           default:
             dataSetManager.createOrUpdate(params.item.id);
