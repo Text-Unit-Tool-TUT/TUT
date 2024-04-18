@@ -38,8 +38,9 @@ type OperationParams = { session?: BaseListTypeInfo['all']['session'] };
 export function getIsDatasetAdmin(dataSetSlug: string): ({ session }: OperationParams) => boolean {
   return ({ session }) =>
     session !== undefined &&
-    session.data.role === 'datasetAdmin' &&
-    session.data.datasets.find((d: DataSetInSession) => d.slug === dataSetSlug) !== undefined;
+    (session.data.role === 'serverAdmin' ||
+      (session.data.role === 'datasetAdmin' &&
+        session.data.datasets.find((d: DataSetInSession) => d.slug === dataSetSlug) !== undefined));
 }
 
 /**
