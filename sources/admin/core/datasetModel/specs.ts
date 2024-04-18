@@ -22,16 +22,3 @@ export const MANDATORY_MODEL_FIELDS: Record<ModelNames, string[]> = {
     //'media_ids'
   ],
 };
-
-export const EXTRA_FIELD_TYPES = ['text', 'number', 'date'] as const; //TODO: more types
-export const EXTRA_FIELD_TYPES_STR = EXTRA_FIELD_TYPES as unknown as string[];
-export type ExtraFieldTypes = (typeof EXTRA_FIELD_TYPES)[number];
-export interface FieldType {
-  type: ExtraFieldTypes;
-  multiple?: true;
-}
-
-export interface DataSetSpecifications {
-  slug: string;
-  models: Record<ModelNames, Record<string, FieldType>>;
-}

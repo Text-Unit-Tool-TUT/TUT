@@ -1,5 +1,5 @@
-import { config } from '@keystone-6/core';
 import type { Context } from '.keystone/types';
+import { config } from '@keystone-6/core';
 
 // to keep this file tidy, we define our schema in a different file
 import { lists } from './schema';
@@ -8,7 +8,7 @@ import { lists } from './schema';
 // when you write your list-level access control functions, as they typically rely on session data
 import { initializeAdminUser, session, withAuth } from './core/auth';
 import { importOriginalData } from './core/rest/import';
-import { insertOriginalDataInDataSet } from './core/scripts/insertOriginalDataInDataSet';
+import { DatasetManager } from './core/services/data/Dataset';
 
 export default withAuth(
   config({
@@ -25,12 +25,21 @@ export default withAuth(
         const dataSetToInsert = await context.prisma.dataSet.findMany({
           where: { status: 'insert_todo', originalData_filename: { not: null } },
         });
-        await Promise.all(
-          dataSetToInsert.map(async (dataSet) => {
-            console.log(`inserting ${dataSet.originalData_filename} in ${dataSet.slug}`);
-            await insertOriginalDataInDataSet(context, dataSet);
-          })
-        );
+        if (dataSetToInsert.length > 0) {
+          const datasetManager = new DatasetManager();
+          await Promise.all(
+            dataSetToInsert.map(async (dataSet) => {
+              console.log(`inserting ${dataSet.originalData_filename} in ${dataSet.slug}`);
+              try {
+                return await datasetManager.insertOriginalData(dataSet.id);
+              } catch (error) {
+                console.error(`could not insert data into dataset ${dataSet.slug}`);
+                console.error(error);
+                return 0;
+              }
+            })
+          );
+        }
       },
     },
     ui: {

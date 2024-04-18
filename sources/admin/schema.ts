@@ -1,13 +1,22 @@
 import { list } from '@keystone-6/core';
-import { file, password, relationship, select, text, timestamp } from '@keystone-6/core/fields';
+import {
+  file,
+  json,
+  password,
+  relationship,
+  select,
+  text,
+  timestamp,
+} from '@keystone-6/core/fields';
 
 import type { Lists } from '.keystone/types';
-import { DataSet } from './core/types';
 import { isAnyAdmin, isServerAdmin } from './core/auth';
-import { dataSetsSchemas } from './core/schema.dataset';
+import { generateDataSetsSchemas } from './core/schema.dataset';
 import { DatasetManager } from './core/services/data/Dataset';
+import { DataSetInSession } from './core/types';
 
 const dataSetManager = new DatasetManager();
+
 export const lists: Lists = {
   User: list({
     access: isServerAdmin,
@@ -53,12 +62,12 @@ export const lists: Lists = {
         query: (props) => {
           return isServerAdmin(props)
             ? true
-            : { slug: { in: props.session.data.datasets.map((d: DataSet) => d.slug) } };
+            : { slug: { in: props.session.data.datasets.map((d: DataSetInSession) => d.slug) } };
         },
         update: (props) => {
           return isServerAdmin(props)
             ? true
-            : { slug: { in: props.session.data.datasets.map((d: DataSet) => d.slug) } };
+            : { slug: { in: props.session.data.datasets.map((d: DataSetInSession) => d.slug) } };
         },
       },
     },
@@ -73,6 +82,7 @@ export const lists: Lists = {
           update: () => false,
           read: isAnyAdmin,
         },
+        // TODO: make it readonly to all humans
         type: 'enum',
         options: [
           { label: 'Empty', value: 'empty' },
@@ -80,6 +90,9 @@ export const lists: Lists = {
           { label: 'Ready', value: 'ready' },
         ],
         defaultValue: 'empty',
+      }),
+      extraFieldsSchema: json({
+        // TODO: make it readonly to all humans
       }),
       users: relationship({ ref: 'User.datasets', many: true }),
     },
@@ -96,5 +109,5 @@ export const lists: Lists = {
       },
     },
   }),
-  ...dataSetsSchemas(),
+  ...generateDataSetsSchemas(),
 };

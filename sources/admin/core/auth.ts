@@ -1,12 +1,12 @@
-import { isNil } from 'lodash';
-import bcrypt from 'bcryptjs';
 import { createAuth } from '@keystone-6/auth';
 import { statelessSessions } from '@keystone-6/core/session';
-import { BaseListTypeInfo, MaybePromise } from '@keystone-6/core/types';
+import { BaseListTypeInfo } from '@keystone-6/core/types';
+import bcrypt from 'bcryptjs';
+import { isNil } from 'lodash';
 
 import type { Context } from '.keystone/types';
 import { config } from './config';
-import { DataSet } from './types';
+import { DataSetInSession } from './types';
 
 // withAuth is a function we can use to wrap our base configuration
 const { withAuth } = createAuth({
@@ -39,7 +39,7 @@ export function getIsDatasetAdmin(dataSetSlug: string): ({ session }: OperationP
   return ({ session }) =>
     session !== undefined &&
     session.data.role === 'datasetAdmin' &&
-    session.data.datasets.find((d: DataSet) => d.slug === dataSetSlug) !== undefined;
+    session.data.datasets.find((d: DataSetInSession) => d.slug === dataSetSlug) !== undefined;
 }
 
 /**

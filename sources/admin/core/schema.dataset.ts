@@ -1,35 +1,23 @@
-import { keys, values } from 'lodash';
-import fs from 'node:fs';
 import { ListSchemaConfig, list } from '@keystone-6/core';
 import { relationship, text } from '@keystone-6/core/fields';
 
-import { getIsDatasetAdmin } from './auth';
+import { keys, values } from 'lodash';
+import { getIsDatasetAdmin, isServerAdmin } from './auth';
 import { dataSetFields } from './datasetModel';
-import { DataSetSpecifications } from './datasetModel/specs';
-import { TextUnitManager } from './services/data/TextUnit';
 import { DocumentManager } from './services/data/Document';
+import { TextUnitManager } from './services/data/TextUnit';
+import { readExtraFieldsSchemaFromFile } from './services/extraFields/serialisation';
 
-export const loadExtraFieldsSpec = () => {
-  let dataSets: Record<string, DataSetSpecifications> = {};
-  try {
-    fs.statSync('./core/datasetModel/extraFields.json');
-    dataSets = JSON.parse(fs.readFileSync('./core/datasetModel/extraFields.json', 'utf-8'));
-  } catch {
-    //custom schema is empty, nothing to do
-    return {};
-  }
-  return dataSets;
-};
-
-export const dataSetsSchemas = (): ListSchemaConfig => {
+export const generateDataSetsSchemas = (): ListSchemaConfig => {
   const dataSetsSchemas: ListSchemaConfig = {};
-  const dataSets: Record<string, DataSetSpecifications> = loadExtraFieldsSpec();
-  if (keys(dataSets).length === 0)
+
+  const extraFieldsSchemaByDataSet = readExtraFieldsSchemaFromFile();
+  if (keys(extraFieldsSchemaByDataSet).length === 0)
     //custom schema is empty, nothing to do
     return dataSetsSchemas;
 
-  values(dataSets).forEach((dataset) => {
-    const ListName = (list: string) => `${dataset.slug}_${list}`;
+  values(extraFieldsSchemaByDataSet).forEach((dataSetExtraFieldsSchema) => {
+    const ListName = (list: string) => `${dataSetExtraFieldsSchema.slug}_${list}`;
     // TODO: change this
     const datasetId = '1';
 
@@ -37,9 +25,10 @@ export const dataSetsSchemas = (): ListSchemaConfig => {
     // ~~~~~~~~
     const textUnitManager = new TextUnitManager();
     dataSetsSchemas[ListName('TextUnit')] = list({
-      access: getIsDatasetAdmin(dataset.slug),
+      access: getIsDatasetAdmin(dataSetExtraFieldsSchema.slug),
       ui: {
-        isHidden: (props) => !getIsDatasetAdmin(dataset.slug)(props),
+        isHidden: (props) =>
+          !isServerAdmin(props) && !getIsDatasetAdmin(dataSetExtraFieldsSchema.slug)(props),
       },
       fields: {
         label: text(),
@@ -64,7 +53,7 @@ export const dataSetsSchemas = (): ListSchemaConfig => {
             inlineCreate: { fields: ['name'] },
           },
         }),
-        ...dataSetFields(dataset.models.TextUnit),
+        ...dataSetFields(dataSetExtraFieldsSchema.extraFieldsSchema.TextUnit),
       },
       hooks: {
         beforeOperation: (params) => {
@@ -83,10 +72,10 @@ export const dataSetsSchemas = (): ListSchemaConfig => {
     // Tag
     // ~~~
     dataSetsSchemas[ListName('Tag')] = list({
-      access: getIsDatasetAdmin(dataset.slug),
+      access: getIsDatasetAdmin(dataSetExtraFieldsSchema.slug),
 
       ui: {
-        isHidden: (props) => !getIsDatasetAdmin(dataset.slug)(props),
+        isHidden: (props) => !getIsDatasetAdmin(dataSetExtraFieldsSchema.slug)(props),
       },
       fields: {
         name: text(),
@@ -98,15 +87,15 @@ export const dataSetsSchemas = (): ListSchemaConfig => {
     // ~~~~~~~~
     const documentManager = new DocumentManager();
     dataSetsSchemas[ListName('Document')] = list({
-      access: getIsDatasetAdmin(dataset.slug),
+      access: getIsDatasetAdmin(dataSetExtraFieldsSchema.slug),
 
       ui: {
-        isHidden: (props) => !getIsDatasetAdmin(dataset.slug)(props),
+        isHidden: (props) => !getIsDatasetAdmin(dataSetExtraFieldsSchema.slug)(props),
       },
       fields: {
         label: text(),
         textUnits: relationship({ ref: `${ListName('TextUnit')}.document`, many: true }),
-        ...dataSetFields(dataset.models.Document),
+        ...dataSetFields(dataSetExtraFieldsSchema.extraFieldsSchema.Document),
       },
       hooks: {
         afterOperation: (params) => {

@@ -4,14 +4,15 @@
   "scripts": {
     "clean": "rimraf .keystone node_modules schema.graphql schema.prisma",
     "keystone": "keystone",
-    "dev": "keystone dev --host",
+    "dev": "pm2 start 'keystone build --no-ui && keystone dev --host' --name admin-dev && pm2 log admin-dev",
+    "prestart": "keystone build --no-ui --frozen",
     "start": "keystone start --host",
     "build": "keystone build",
     "prisma": "keystone prisma",
-    "postinstall": "keystone build --no-ui",
     "prisma:generate": "keystone prisma migrate dev",
     "prisma:status": "keystone prisma migrate status",
-    "codegen": "graphql-codegen --config codegen.ts"
+    "codegen": "graphql-codegen --config codegen.ts",
+    "pm2": "pm2"
   },
   "dependencies": {
     "@elastic/elasticsearch": "^8.13.1",
@@ -21,6 +22,7 @@
     "@types/lodash": "^4.17.0",
     "axios": "^1.6.8",
     "lodash": "^4.17.21",
+    "pm2": "^5.3.1",
     "postgres": "^3.4.4",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz"
   },
