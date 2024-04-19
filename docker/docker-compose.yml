@@ -19,7 +19,7 @@ services:
       - discovery.type=single-node
       - xpack.security.enabled=false
   project:
-    image: node:lts
+    build: .
     entrypoint: /entrypoint.sh
     user: node
     restart: ${RESTART_POLICY}

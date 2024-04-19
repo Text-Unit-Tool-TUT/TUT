@@ -1,5 +1,6 @@
 import type { Context } from '.keystone/types';
 import { config } from '@keystone-6/core';
+import { exec } from 'child_process';
 
 // to keep this file tidy, we define our schema in a different file
 import { lists } from './schema';
@@ -31,7 +32,11 @@ export default withAuth(
             dataSetToInsert.map(async (dataSet) => {
               console.log(`inserting ${dataSet.originalData_filename} in ${dataSet.slug}`);
               try {
-                return await datasetManager.insertOriginalData(dataSet.id);
+                await datasetManager.insertOriginalData(dataSet.id);
+                // generate embeddings for newly created textunit
+                await exec(
+                  `npm run pm2 -- start "./core/services/embeddings/.venv/bin/python ./core/services/embeddings/embeddings.py ${dataSet.slug}" --no-autorestart --name ${dataSet.slug}_embeddings`
+                );
               } catch (error) {
                 console.error(`could not insert data into dataset ${dataSet.slug}`);
                 console.error(error);

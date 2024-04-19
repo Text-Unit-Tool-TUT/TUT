@@ -1,5 +1,5 @@
 import { ListSchemaConfig, list } from '@keystone-6/core';
-import { relationship, text } from '@keystone-6/core/fields';
+import { json, relationship, text } from '@keystone-6/core/fields';
 
 import { keys, values } from 'lodash';
 import { getIsDatasetAdmin, isServerAdmin } from './auth';
@@ -33,6 +33,7 @@ export const generateDataSetsSchemas = (): ListSchemaConfig => {
       fields: {
         label: text(),
         content: text({ validation: { isRequired: true } }),
+        vector: json(),
         //TODO: media
         document: relationship({
           ref: `${ListName('Document')}.textUnits`,
