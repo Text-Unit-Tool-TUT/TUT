@@ -1,9 +1,7 @@
-import { ModelNames } from '../datasetModel/specs';
-
 export * from './gql';
 export * from './gql/graphql';
 
-export type ExtraFieldSchema = Record<ModelNames, Record<string, FieldType>>;
+export type ExtraFieldSchema = Record<ModelNameType, Record<string, FieldType>>;
 
 export interface DataSet {
   id: string;
@@ -30,6 +28,9 @@ export interface Document {
 export interface TextUnit {
   id: string;
   label: string;
+  content: string;
+  indexInDocument: string;
+  vector: number[];
 }
 
 export interface Source {
@@ -43,10 +44,10 @@ export interface Media {
 }
 
 export interface ImportReport {
-  extraFields: Record<ModelNames, Record<string, FieldType>>;
+  extraFields: Record<ModelNameType, Record<string, FieldType>>;
   headersErrors: ImportErrors[];
   dataErrors?: ImportErrors[];
-  dataInserts?: Record<ModelNames, number>;
+  dataInserts?: Record<ModelNameType, number>;
 }
 
 export interface ImportErrors {
@@ -57,6 +58,9 @@ export interface ImportErrors {
   message: string;
 }
 
+// EXTRA FIELD TYPES
+// ~~~~~~~~~~~~~~~~~
+
 export const EXTRA_FIELD_TYPES = ['text', 'number', 'date'] as const; //TODO: more types
 export const EXTRA_FIELD_TYPES_STR = EXTRA_FIELD_TYPES as unknown as string[];
 export type ExtraFieldTypes = (typeof EXTRA_FIELD_TYPES)[number];
@@ -64,8 +68,34 @@ export interface FieldType {
   type: ExtraFieldTypes;
   multiple?: true;
 }
+export type ProcessedDataTypes = string | number | string[] | number[];
 
 export interface DataSetSpecifications {
   slug: string;
-  extraFieldsSchema: Record<ModelNames, Record<string, FieldType>> | null;
+  extraFieldsSchema: Record<ModelNameType, Record<string, FieldType>> | null;
 }
+
+// order in MODEL_NAMES must follow database insertion strategy: leaf first to respect foreign key constraints
+export const MODEL_NAMES = ['Media', 'Collection', 'Source', 'Document', 'TextUnit'] as const;
+export const MODEL_NAMES_STR = MODEL_NAMES as unknown as string[];
+export type ModelNameType = (typeof MODEL_NAMES)[number]; //TODO: mode models
+
+// Original Data Mandatory Headers
+export const MANDATORY_MODEL_FIELDS: Record<ModelNameType, string[]> = {
+  TextUnit: [
+    'id',
+    'label',
+    'content',
+    'indexInDocument',
+    'tags',
+    // those Foreign Key fields will be renamed with the '_id' suffix to meet Keystone schema
+    'document_id',
+    'source_id',
+    'parent_id',
+    'media_ids',
+  ],
+  Document: ['id', 'collection_id', 'label', 'media_ids'],
+  Collection: ['id', 'label', 'media_ids'],
+  Source: ['id', 'label', 'media_ids'],
+  Media: ['id', 'label', 'alt', 'filepath', 'type'],
+};

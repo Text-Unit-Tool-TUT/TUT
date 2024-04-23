@@ -33,13 +33,13 @@ def generate_embeddings(dataSet_slug):
                     SQL("SELECT id,content FROM {} WHERE vector is null").format(table)
                 )
                 for row in read_cursor:
+                    # TODO: print progression every w items?
 
                     id, content = row
                     embeddings = model.encode(
                         content,
                         precision="binary",
                     )
-                    print(id, content, embeddings)
                     serialiazable_vector = (
                         embeddings.tolist()
                         if isinstance(embeddings, numpy.ndarray)
@@ -60,3 +60,6 @@ if __name__ == "__main__":
     parser.add_argument("dataset_slug")
     args = parser.parse_args()
     generate_embeddings(args.dataset_slug)
+    # TODO: change dataset status + trigger indexing
+    # solution 1: use GQL
+    # solution 2: create an index all bash script and start it with pm2

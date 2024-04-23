@@ -1,13 +1,20 @@
 import { IndicesCreateRequest } from '@elastic/elasticsearch/lib/api/types';
+import { omit } from 'lodash';
 
 import { indexConfig } from '../../config/elastic-default-indices';
-import { DataSet } from '../../types';
+import { DataSet, ModelNameType, ProcessedDataTypes } from '../../types';
 import { ElasticSearch } from '../db/Elasticsearch';
 import { Postgres } from '../db/Postgres';
+import { mediaManyToManyTableNames } from './mediaManyToMany';
 
-export abstract class AbstractDataManager<
+abstract class AbstractDataManager<
   T extends { id: string; label: string } = { id: string; label: string },
 > {
+  /**
+   * Model name
+   */
+  protected modelName: ModelNameType;
+
   /**
    * PG client
    */
@@ -26,7 +33,8 @@ export abstract class AbstractDataManager<
   /**
    * Default constructor
    */
-  constructor(elasticIndexConfig?: Omit<IndicesCreateRequest, 'index'>) {
+  constructor(modelName: ModelNameType, elasticIndexConfig?: Omit<IndicesCreateRequest, 'index'>) {
+    this.modelName = modelName;
     this.postgres = Postgres.getInstance();
     this.elastic = ElasticSearch.getInstance();
     this.elasticIndexConfig = elasticIndexConfig || indexConfig;
@@ -51,6 +59,7 @@ export abstract class AbstractDataManager<
     const tableExist = await this.postgres.isTableExist(this.getPgName(slug));
     if (tableExist) {
       const result = await this.findAll(slug);
+      console.log(`bulk insert ${result.length}`);
       await this.elastic.bulkImport(indexName, result);
     }
 
@@ -100,7 +109,7 @@ export abstract class AbstractDataManager<
     // delete ES index
     await this.elastic.deleteAlias(this.getEsName(slug));
     // delete table
-    await this.postgres.sql`DROP TABLE IF EXISTS ${this.postgres.sql(this.getPgName(slug))}`;
+    await this.postgres.sql`DROP TABLE IF EXISTS ${this.getPgName(slug)} CASCADE`;
   }
 
   /**
@@ -120,13 +129,76 @@ export abstract class AbstractDataManager<
   /**
    * Return the ES alias name based on the slug.
    */
-  protected abstract getEsName(slug: string): string;
+  protected getEsName(slug: string): string {
+    return `${slug}_${this.modelName.toLowerCase()}`;
+  }
 
   /**
    * Return the PG table name based on the slug.
    */
-  protected abstract getPgName(slug: string): string;
+  protected getPgName(slug: string) {
+    return this.postgres.sql(`${slug}_${this.modelName}`);
+  }
+  /**
+   * Return the Keystone/prisma table name based on the slug.
+   */
+  public getKeystoneName(slug: string) {
+    return `${slug}_${this.modelName}`;
+  }
 
-  protected abstract findAll(slug: string): Promise<T[]>;
-  protected abstract findById(slug: string, id: string): Promise<T>;
+  /**
+   * Find all element of the dataset
+   */
+  protected async findAll(slug: string): Promise<T[]> {
+    return await this.postgres.sql<T[]>`SELECT * FROM ${this.getPgName(slug)}`;
+  }
+
+  /**
+   * Find a specific element by its ID in the dataset
+   */
+  protected async findById(slug: string, id: string): Promise<T> {
+    const [element] = await this.postgres.sql<
+      T[]
+    >`SELECT * FROM ${this.getPgName(slug)} WHERE id = ${id} LIMIT 1`;
+    if (!element) throw new Error('Not found');
+    return element;
+  }
+
+  /**
+   * Insert Media to Model
+   */
+  protected async addMediaTo(slug: string, mediaId: string | number, modelId: string | number) {
+    // Keystone/prisma implicit manytomany tables use a structure defined by alphabetic order or linked table names
+    // A field refers to the lower table name in alphabetic order
+    // B field refers to the later table name in alphabetic order
+    if (this.modelName !== 'Media') {
+      const A = 'Media' < this.modelName ? mediaId : modelId;
+      const B = 'Media' < this.modelName ? modelId : mediaId;
+
+      const r = await this.postgres
+        .sql`INSERT INTO ${this.postgres.sql(mediaManyToManyTableNames[this.modelName](slug))} ${this.postgres.sql({ A, B })}`;
+      return r;
+    }
+    throw new Error('Cant add Media to itself');
+  }
+
+  /**
+   * Insert one row
+   */
+  public async insertOne(slug: string, data: Record<string, ProcessedDataTypes>) {
+    const r = await this.postgres
+      .sql`INSERT INTO ${this.getPgName(slug)} ${this.postgres.sql(omit(data, ['medias']))}`;
+    // handle many to many with Media table
+
+    if (this.modelName !== 'Media' && data.medias && Array.isArray(data.medias)) {
+      Promise.all(
+        data.medias.map(async (mediaId) => {
+          return await this.addMediaTo(slug, mediaId, data.id as string | number);
+        })
+      );
+    }
+    return r;
+  }
 }
+
+export default AbstractDataManager;

@@ -24,11 +24,11 @@ TextUnit:
 - label: string
 - content: string
 - tags: string[]
-- media: FK(Media)[]
-- documentId: FK(Document)
+- media_ids: FK(Media)[]
+- document_id: FK(Document)
 - indexInDocument: number
-- sourceId: FK(Source)
-- parentId: FK(TextUnit)
+- source_id: FK(Source)
+- parent_id: FK(TextUnit)
 
 Media:
 
@@ -42,19 +42,20 @@ Document:
 
 - id: string
 - label: string
-- media: FK(Media)[]
+- collection_id: FK(collection)
+- media_ids: FK(Media)[]
 
 Collection: 
 
 - id: string
 - label: string
-- media: FK(Media)[]
+- media_ids: FK(Media)[]
 
 Source:
 
 - id: string
 - label: string
-- media: FK(Media)[]
+- media_ids: FK(Media)[]
 
 NOTE: FK: Foreign Key
 

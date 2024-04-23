@@ -1,7 +1,7 @@
 import pg from 'postgres';
 
-import { config } from '../../config';
 import { isNil } from 'lodash';
+import { config } from '../../config';
 
 export class Postgres {
   /**
@@ -34,10 +34,10 @@ export class Postgres {
   /**
    * Check if the given table exists in the db.
    */
-  async isTableExist(name: string): Promise<boolean> {
+  async isTableExist(name: pg.Helper<string>): Promise<boolean> {
     const [row] = await this.sql<
       Array<{ result: string | null }>
-    >`SELECT to_regclass('public."${this.sql(name)}"') AS result`;
+    >`SELECT to_regclass('public.${name}') AS result`;
     if (!row || isNil(row.result)) return false;
     return true;
   }

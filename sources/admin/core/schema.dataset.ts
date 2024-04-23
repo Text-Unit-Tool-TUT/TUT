@@ -1,12 +1,16 @@
 import { ListSchemaConfig, list } from '@keystone-6/core';
-import { json, relationship, text } from '@keystone-6/core/fields';
+import { json, relationship, select, text } from '@keystone-6/core/fields';
 
 import { keys, values } from 'lodash';
 import { getIsDatasetAdmin, isServerAdmin } from './auth';
-import { dataSetFields } from './datasetModel';
+import { CollectionManager } from './services/data/Collection';
 import { DocumentManager } from './services/data/Document';
+import { MediaManager } from './services/data/Media';
+import { SourceManager } from './services/data/Source';
 import { TextUnitManager } from './services/data/TextUnit';
-import { readExtraFieldsSchemaFromFile } from './services/extraFields/serialisation';
+import { keystoneFields } from './services/tabularData/dataSetFields';
+import { readExtraFieldsSchemaFromFile } from './services/tabularData/extraFieldsSerialisation';
+import { ModelNameType } from './types';
 
 export const generateDataSetsSchemas = (): ListSchemaConfig => {
   const dataSetsSchemas: ListSchemaConfig = {};
@@ -17,7 +21,7 @@ export const generateDataSetsSchemas = (): ListSchemaConfig => {
     return dataSetsSchemas;
 
   values(extraFieldsSchemaByDataSet).forEach((dataSetExtraFieldsSchema) => {
-    const ListName = (list: string) => `${dataSetExtraFieldsSchema.slug}_${list}`;
+    const ListName = (list: ModelNameType) => `${dataSetExtraFieldsSchema.slug}_${list}`;
     // TODO: change this
     const datasetId = '1';
 
@@ -39,22 +43,23 @@ export const generateDataSetsSchemas = (): ListSchemaConfig => {
           ref: `${ListName('Document')}.textUnits`,
         }),
         indexInDocument: text(),
-        // TODO: source
-        // TODO: parentID
-
-        tags: relationship({
-          ref: `${ListName('Tag')}.textUnits`,
-          many: true,
-          ui: {
-            displayMode: 'cards',
-            cardFields: ['name'],
-            inlineEdit: { fields: ['name'] },
-            linkToItem: true,
-            inlineConnect: true,
-            inlineCreate: { fields: ['name'] },
-          },
-        }),
-        ...dataSetFields(dataSetExtraFieldsSchema.extraFieldsSchema?.TextUnit),
+        source: relationship({ ref: `${ListName('Source')}.textUnits` }),
+        parent: relationship({ ref: ListName('TextUnit') }),
+        medias: relationship({ ref: `${ListName('Media')}.textUnits`, many: true }),
+        tags: json(),
+        // tags: relationship({
+        //   ref: `${ListName('Tag')}.textUnits`,
+        //   many: true,
+        //   ui: {
+        //     displayMode: 'cards',
+        //     cardFields: ['name'],
+        //     inlineEdit: { fields: ['name'] },
+        //     linkToItem: true,
+        //     inlineConnect: true,
+        //     inlineCreate: { fields: ['name'] },
+        //   },
+        // }),
+        ...keystoneFields(dataSetExtraFieldsSchema.extraFieldsSchema?.TextUnit),
       },
       hooks: {
         beforeOperation: (params) => {
@@ -70,19 +75,48 @@ export const generateDataSetsSchemas = (): ListSchemaConfig => {
       },
     });
 
-    // Tag
-    // ~~~
-    dataSetsSchemas[ListName('Tag')] = list({
+    // Source
+    // ~~~~~~~~
+    const sourceManager = new SourceManager();
+    dataSetsSchemas[ListName('Source')] = list({
       access: getIsDatasetAdmin(dataSetExtraFieldsSchema.slug),
 
       ui: {
         isHidden: (props) => !getIsDatasetAdmin(dataSetExtraFieldsSchema.slug)(props),
       },
       fields: {
-        name: text(),
-        textUnits: relationship({ ref: `${ListName('TextUnit')}.tags`, many: true }),
+        label: text(),
+        textUnits: relationship({ ref: `${ListName('TextUnit')}.source`, many: true }),
+        medias: relationship({ ref: `${ListName('Media')}.sources`, many: true }),
+        ...keystoneFields(dataSetExtraFieldsSchema.extraFieldsSchema?.Source),
+      },
+      hooks: {
+        afterOperation: (params) => {
+          switch (params.operation) {
+            case 'delete':
+              sourceManager.delete(datasetId, params.originalItem.id);
+              break;
+            default:
+              sourceManager.index(datasetId, params.item.id);
+              break;
+          }
+        },
       },
     });
+
+    // Tag
+    // ~~~
+    // dataSetsSchemas[ListName('Tag')] = list({
+    //   access: getIsDatasetAdmin(dataSetExtraFieldsSchema.slug),
+
+    //   ui: {
+    //     isHidden: (props) => !getIsDatasetAdmin(dataSetExtraFieldsSchema.slug)(props),
+    //   },
+    //   fields: {
+    //     name: text(),
+    //     textUnits: relationship({ ref: `${ListName('TextUnit')}.tags`, many: true }),
+    //   },
+    // });
 
     // Document
     // ~~~~~~~~
@@ -96,7 +130,9 @@ export const generateDataSetsSchemas = (): ListSchemaConfig => {
       fields: {
         label: text(),
         textUnits: relationship({ ref: `${ListName('TextUnit')}.document`, many: true }),
-        ...dataSetFields(dataSetExtraFieldsSchema.extraFieldsSchema?.Document),
+        collection: relationship({ ref: `${ListName('Collection')}.documents` }),
+        medias: relationship({ ref: `${ListName('Media')}.documents`, many: true }),
+        ...keystoneFields(dataSetExtraFieldsSchema.extraFieldsSchema?.Document),
       },
       hooks: {
         afterOperation: (params) => {
@@ -106,6 +142,73 @@ export const generateDataSetsSchemas = (): ListSchemaConfig => {
               break;
             default:
               documentManager.index(datasetId, params.item.id);
+              break;
+          }
+        },
+      },
+    });
+    // Collection
+    // ~~~~~~~~
+    const collectionManager = new CollectionManager();
+    dataSetsSchemas[ListName('Collection')] = list({
+      access: getIsDatasetAdmin(dataSetExtraFieldsSchema.slug),
+
+      ui: {
+        isHidden: (props) => !getIsDatasetAdmin(dataSetExtraFieldsSchema.slug)(props),
+      },
+      fields: {
+        label: text(),
+        documents: relationship({ ref: `${ListName('Document')}.collection`, many: true }),
+        medias: relationship({ ref: `${ListName('Media')}.collections`, many: true }),
+        ...keystoneFields(dataSetExtraFieldsSchema.extraFieldsSchema?.Collection),
+      },
+      hooks: {
+        afterOperation: (params) => {
+          switch (params.operation) {
+            case 'delete':
+              collectionManager.delete(datasetId, params.originalItem.id);
+              break;
+            default:
+              collectionManager.index(datasetId, params.item.id);
+              break;
+          }
+        },
+      },
+    });
+    // Medias
+    // ~~~~~~~~
+    const mediaManager = new MediaManager();
+    dataSetsSchemas[ListName('Media')] = list({
+      access: getIsDatasetAdmin(dataSetExtraFieldsSchema.slug),
+
+      ui: {
+        isHidden: (props) => !getIsDatasetAdmin(dataSetExtraFieldsSchema.slug)(props),
+      },
+      fields: {
+        label: text(),
+        alt: text(),
+        filepath: text(),
+        type: select({
+          options: [
+            { value: 'image', label: 'image' },
+            { value: 'video', label: 'video' },
+            { value: 'audio', label: 'audio' },
+          ],
+        }),
+        textUnits: relationship({ ref: `${ListName('TextUnit')}.medias`, many: true }),
+        documents: relationship({ ref: `${ListName('Document')}.medias`, many: true }),
+        collections: relationship({ ref: `${ListName('Collection')}.medias`, many: true }),
+        sources: relationship({ ref: `${ListName('Source')}.medias`, many: true }),
+        ...keystoneFields(dataSetExtraFieldsSchema.extraFieldsSchema?.Collection),
+      },
+      hooks: {
+        afterOperation: (params) => {
+          switch (params.operation) {
+            case 'delete':
+              mediaManager.delete(datasetId, params.originalItem.id);
+              break;
+            default:
+              mediaManager.index(datasetId, params.item.id);
               break;
           }
         },

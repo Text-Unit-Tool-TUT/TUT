@@ -1,14 +1,11 @@
 import { keyBy, mapValues, pick } from 'lodash';
 import fs from 'node:fs';
 
-import { DataSetSpecifications } from '../../types';
-import { DatasetManager } from '../data/Dataset';
+import { DataSet, DataSetSpecifications } from '../../types';
 
-const extraFieldSchemasByDataSetFilePath = './core/datasetModel/extraFields.json';
+const extraFieldSchemasByDataSetFilePath = './extraFields.json';
 
-export async function writeExtraFieldSchemaFile() {
-  const datasetManager = new DatasetManager();
-  const dataSets = await datasetManager.listAll();
+export function writeExtraFieldSchemaFile(dataSets: DataSet[]) {
   const extraFieldsSchemaByDataSet: Record<string, DataSetSpecifications> = mapValues(
     keyBy(dataSets, (d) => d.slug),
     (d) => pick(d, ['slug', 'extraFieldsSchema'])

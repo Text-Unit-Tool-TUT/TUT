@@ -1,19 +1,9 @@
-import { fromPairs, mapKeys, mapValues, omitBy } from 'lodash';
-import { PostgresError } from 'postgres';
-import XLSX from 'xlsx';
-
-import { readOriginalFile } from '../../datasetModel/readOriginalFile';
-import { MANDATORY_MODEL_FIELDS, MODEL_NAMES, ModelNames } from '../../datasetModel/specs';
-import {
-  DataSet,
-  EXTRA_FIELD_TYPES_STR,
-  ExtraFieldTypes,
-  ImportErrors,
-  ImportReport,
-} from '../../types';
-import { taskInSeries } from '../../utils/async';
+import { DataSet, ImportReport, ModelNameType, ProcessedDataTypes } from '../../types';
 import { Postgres } from '../db/Postgres';
-import { writeExtraFieldSchemaFile } from '../extraFields/serialisation';
+import { computeExtraFieldsFromOriginalFile } from '../tabularData/computeExtraFieldsFromOriginalFile';
+import { writeExtraFieldSchemaFile } from '../tabularData/extraFieldsSerialisation';
+import { insertOriginalDataFile } from '../tabularData/insertOriginalData';
+import AbstractDataManager from './AbstractDataManager';
 import { CollectionManager } from './Collection';
 import { DocumentManager } from './Document';
 import { MediaManager } from './Media';
@@ -46,6 +36,8 @@ export class DatasetManager {
    */
   private mediaManager: MediaManager;
 
+  private dataManagers: Record<ModelNameType, AbstractDataManager>;
+
   /**
    * Default constructor.
    */
@@ -56,6 +48,14 @@ export class DatasetManager {
     this.textunitManager = new TextUnitManager();
     this.sourceManager = new SourceManager();
     this.mediaManager = new MediaManager();
+
+    this.dataManagers = {
+      Collection: this.collectionManager,
+      Document: this.documentManager,
+      TextUnit: this.textunitManager,
+      Source: this.sourceManager,
+      Media: this.mediaManager,
+    };
   }
 
   /**
@@ -84,18 +84,11 @@ export class DatasetManager {
     // Delete all (/!\ order is important)
     await this.mediaManager.deleteAll(dataset);
     await this.sourceManager.deleteAll(dataset);
-    // TextUnit has a many to many relationships to tags to handle multivalued fields
-    // as those are data dependent on TextUnit we probably do not want a dedicated manager
-    // thus we must delete those tables
-    // putting custom sql queries here for now waiting for proper solution
-    await this.postgres
-      .sql`DROP TABLE IF EXISTS ${this.postgres.sql(`_${dataset.slug}_Tag_textUnits`)}`;
-    await this.postgres.sql`DROP TABLE IF EXISTS  ${this.postgres.sql(`${dataset.slug}_Tag`)}`;
-    await this.textunitManager.deleteAll(dataset);
-    await this.documentManager.deleteAll(dataset);
     await this.collectionManager.deleteAll(dataset);
+    await this.documentManager.deleteAll(dataset);
+    await this.textunitManager.deleteAll(dataset);
     // remove extraField specifications
-    await writeExtraFieldSchemaFile();
+    await writeExtraFieldSchemaFile(await this.listAll());
   }
 
   /**
@@ -124,7 +117,7 @@ export class DatasetManager {
       .sql`UPDATE "DataSet" SET "extraFieldsSchema"=${extraFieldsSchema as any} WHERE id = ${id}`; // eslint-disable-line  @typescript-eslint/no-explicit-any
     if (result.count === 0) throw new Error('Not found');
     //sync serialisation version
-    writeExtraFieldSchemaFile();
+    await writeExtraFieldSchemaFile(await this.listAll());
     return result.count;
   }
 
@@ -138,72 +131,10 @@ export class DatasetManager {
   async generateExtraFieldsSchema(id: string): Promise<ImportReport | null> {
     const dataSet = await this.findById(id);
     if (dataSet) {
-      const report: ImportReport = {
-        headersErrors: [],
-        extraFields: mapValues(MANDATORY_MODEL_FIELDS, () => ({})),
-      };
       if (dataSet.originalData_filename) {
         const dataFileName = dataSet.originalData_filename;
 
-        const data = readOriginalFile(dataFileName);
-
-        if (data) {
-          //TODO: move tabular data management in dedicated service
-          // read and check headers
-          MODEL_NAMES.forEach((model_name) => {
-            //TODO: fuzzy match on sheetname (lower + nospace)
-            if (!data.SheetNames.includes(model_name)) {
-              report.headersErrors.push({
-                dataFileName,
-                model: model_name,
-                message: `${model_name} is missing as a sheet in ${dataFileName}`,
-              });
-              return;
-            } else {
-              const sheet = data.Sheets[model_name];
-              const rows = XLSX.utils.sheet_to_json<string[]>(sheet, { header: 1 });
-
-              // check headers
-              const headers = rows[0];
-              const missingMandatoryFields = MANDATORY_MODEL_FIELDS[model_name].filter(
-                (f) => !headers.includes(f)
-              );
-              const extraFields = headers.filter(
-                (f) => !MANDATORY_MODEL_FIELDS[model_name].includes(f)
-              );
-              if (missingMandatoryFields.length > 0) {
-                report.headersErrors.push({
-                  dataFileName,
-                  model: model_name,
-                  fields: missingMandatoryFields,
-                  message: `${missingMandatoryFields.join(', ')} mandatory fields are missing`,
-                });
-                return;
-              }
-              extraFields.forEach((ef) => {
-                // parse extraField type
-                const r = ef.match(/^(.*?):(.*?)(\[\])?$/);
-                if (r) {
-                  const [_, fieldname, fieldType, fieldIsMultiple] = r;
-                  if (EXTRA_FIELD_TYPES_STR.includes(fieldType)) {
-                    report.extraFields[model_name][fieldname] = {
-                      type: fieldType as ExtraFieldTypes,
-                      multiple: fieldIsMultiple === '[]' || undefined,
-                    };
-                  } else
-                    report.headersErrors.push({
-                      dataFileName,
-                      model: model_name,
-                      fields: [ef],
-                      message: `Column name "${ef}" does not respect mandatory syntax 'field:type' or 'field:type[]' type must be one of ${EXTRA_FIELD_TYPES_STR}`,
-                    });
-                }
-              });
-            }
-          });
-        } else {
-          throw new Error('unsupported original data file type');
-        }
+        const report = computeExtraFieldsFromOriginalFile(dataFileName);
 
         // generate keystone data format
         if (report.headersErrors.length == 0) {
@@ -233,95 +164,33 @@ export class DatasetManager {
   async insertOriginalData(id: string): Promise<number> {
     const dataSet = await this.findById(id);
     if (dataSet.originalData_filename !== null) {
-      const extraFields = dataSet.extraFieldsSchema;
-      const data = readOriginalFile(dataSet.originalData_filename);
-      const importErrors: ImportErrors[] = [];
-      const importedRows = fromPairs(MODEL_NAMES.map((m) => [m, 0])) as Record<ModelNames, number>;
-      if (data) {
-        //TODO: tabular data management in dedicated service
-        // loop on model
-        // insertion strategy: leaf first to respect foreign key constraints
-        await taskInSeries(
-          MODEL_NAMES.map((modelName) => async (): Promise<void> => {
-            console.log(`start ${modelName}`);
-            const sheet = data.Sheets[modelName];
-            const rows = XLSX.utils.sheet_to_json<Record<string, string | number | null>>(sheet);
-            await taskInSeries(
-              rows.map((row, rowIndex) => async () => {
-                //todo handle format for CSV and multiple values for all format
-                // todo handle foreign key with a connect https://www.prisma.io/docs/orm/prisma-client/queries/relation-queries#connect-a-single-record
-                const dataToInsert = omitBy(
-                  mapKeys(row, (_, key) => {
-                    if (key) {
-                      if (key in extraFields[modelName]) return key;
-                      if (MANDATORY_MODEL_FIELDS[modelName].includes(key)) {
-                        switch (key) {
-                          case 'source_id':
-                            return 'source';
-                          case 'document_id':
-                            return 'document';
-                          case 'collection_id':
-                            return 'collection';
-                          case 'parent_id':
-                            return 'parent';
-                          case 'media_ids':
-                            return 'medias';
-                          default:
-                            return key;
-                        }
-                      }
-                    }
-                    return 'OMIT';
-                  }),
-                  (_, k) => k === 'OMIT'
-                );
-                try {
-                  //TODO: reuse a generic method fro table name
-                  const tableName = `${dataSet.slug}_${modelName}`;
-
-                  //TODO: batch insert
-                  const result = await this.postgres
-                    .sql`INSERT INTO ${this.postgres.sql(tableName)} ${this.postgres.sql(dataToInsert)}`;
-                  if (result.count === 0) throw new Error('Not found');
-
-                  // actually errors are not thrown but returned.. Anyway we will soon migrate to use the DB service instead
-                  console.log(`inserted ${result.count}`);
-                  importedRows[modelName] += 1;
-                } catch (error) {
-                  // error class 22 are Data Exception see https://www.postgresql.org/docs/current/errcodes-appendix.html
-                  if (
-                    error instanceof PostgresError &&
-                    ['22', '23'].includes(error.code.slice(0, 2))
-                  ) {
-                    const impactedField = error.column_name;
-                    importErrors.push({
-                      dataFileName: dataSet.originalData_filename as string,
-                      model: modelName,
-                      line: rowIndex,
-                      fields: impactedField !== undefined ? [impactedField] : undefined,
-                      message: error.detail || error.message,
-                    });
-                  } else console.error(JSON.stringify(error, null, 2));
-                }
-              })
-            );
-          })
+      try {
+        const { dataErrors, dataInserts } = await insertOriginalDataFile(
+          dataSet.extraFieldsSchema,
+          dataSet.originalData_filename,
+          // delegate data insertion to dataManagers
+          (modelName: ModelNameType, dataToInsert: Record<string, ProcessedDataTypes>) => {
+            return this.dataManagers[modelName].insertOne(dataSet.slug, dataToInsert);
+          }
         );
-        console.log('Import done');
         const importLog: ImportReport = {
           ...dataSet.importLog,
-          dataErrors: importErrors,
-          dataInserts: importedRows,
+          dataErrors,
+          dataInserts,
         };
         const newStatus: DataSet['status'] = 'ready';
         await this.postgres
           .sql`UPDATE "DataSet" SET ${this.postgres.sql({ importLog: importLog as any, status: newStatus })} WHERE id=${id}`; // eslint-disable-line @typescript-eslint/no-explicit-any
-      } else {
-        throw new Error(`dataSet ${dataSet.originalData_filename} can't be read`);
+
+        return 0;
+      } catch (error) {
+        console.error(error);
+        console.error(`Could not import ${dataSet.originalData_filename} into ${dataSet.slug}`);
+        return 1;
       }
     } else {
-      throw new Error(`dataSet ${dataSet.slug} is not described in extraFields.json`);
+      console.error(`Can't insert: undefined original data filename into ${dataSet.slug}`);
+      return 1;
     }
-    return 0;
   }
 }

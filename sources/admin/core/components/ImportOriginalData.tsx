@@ -13,7 +13,7 @@ export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSe
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [loadingReport, setLoadingReport] = useState<NodeJS.Timeout | null>(null);
 
-  const [importLogQuery, { data, loading: loadingImportLog }] = useLazyQuery<
+  const [importLogQuery, { data }] = useLazyQuery<
     DataSetImportLogQuery,
     DataSetImportLogQueryVariables
   >(

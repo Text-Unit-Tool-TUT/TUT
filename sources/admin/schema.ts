@@ -13,7 +13,9 @@ import type { Lists } from '.keystone/types';
 import { isAnyAdmin, isServerAdmin } from './core/auth';
 import { generateDataSetsSchemas } from './core/schema.dataset';
 import { DatasetManager } from './core/services/data/Dataset';
-import { DataSetInSession } from './core/types';
+import { DataSet, DataSetInSession } from './core/types';
+import { slugify } from './core/utils/slugs';
+import { readOnlyFieldUI } from './core/utils/ui';
 
 const dataSetManager = new DatasetManager();
 
@@ -73,8 +75,25 @@ export const lists: Lists = {
     },
     fields: {
       name: text({ validation: { isRequired: true }, isIndexed: 'unique' }),
-      slug: text({ validation: { isRequired: true }, isIndexed: 'unique' }),
-      //TODO: add hook to generate slug
+      slug: text({
+        ui: {
+          ...readOnlyFieldUI,
+        },
+        //validation: { isRequired: true },
+        isIndexed: 'unique',
+        hooks: {
+          resolveInput: async ({ resolvedData, fieldKey, operation }) => {
+            console.log('in slug hook');
+            // create slug on dataSet creation
+            // if we would want to let the user change the slug after creation we must adapt hooks to reset the dataset
+            if (operation === 'create' && resolvedData.name) {
+              const slug = slugify(resolvedData.name);
+              return slug;
+            }
+            return resolvedData[fieldKey];
+          },
+        },
+      }),
       originalData: file({ storage: 'originalData' }),
       status: select({
         access: {
@@ -82,7 +101,9 @@ export const lists: Lists = {
           update: () => false,
           read: isAnyAdmin,
         },
-        // TODO: make it readonly to all humans
+        ui: {
+          ...readOnlyFieldUI,
+        },
         type: 'enum',
         options: [
           { label: 'Empty', value: 'empty' },
@@ -92,16 +113,23 @@ export const lists: Lists = {
         defaultValue: 'empty',
       }),
       extraFieldsSchema: json({
-        // TODO: make it readonly to all humans
+        ui: {
+          ...readOnlyFieldUI,
+        },
       }),
-      importLog: json({}),
+      importLog: json({
+        ui: {
+          ...readOnlyFieldUI,
+        },
+      }),
       users: relationship({ ref: 'User.datasets', many: true }),
     },
     hooks: {
       afterOperation: (params) => {
         switch (params.operation) {
           case 'delete':
-            dataSetManager.delete(params.originalItem).then(() => {
+            // enum on status is nullable on prisma mode not in our type => forcing cast
+            dataSetManager.delete(params.originalItem as unknown as DataSet).then(() => {
               // we must restart for dataset sub-tables to disappear from admin
               process.exit();
             });

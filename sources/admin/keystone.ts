@@ -40,7 +40,6 @@ export default withAuth(
               } catch (error) {
                 console.error(`could not insert data into dataset ${dataSet.slug}`);
                 console.error(error);
-                return 0;
               }
             })
           );

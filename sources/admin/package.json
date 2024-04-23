@@ -2,10 +2,12 @@
   "name": "@tut/admin",
   "version": "1.0.0",
   "scripts": {
+    "compile": "tsc",
     "clean": "rimraf .keystone node_modules schema.graphql schema.prisma",
     "keystone": "keystone",
-    "dev": "pm2 start 'keystone build --no-ui && keystone dev --host' --name admin-dev && pm2 log admin-dev",
-    "prestart": "keystone build --no-ui --frozen",
+    "extrafields:generate": "tsx scripts/extrafieldsGenerate.ts",
+    "dev": "pm2 start 'keystone dev --host' --name admin-dev && pm2 log admin-dev",
+    "postinstall": "keystone build --no-ui --frozen",
     "start": "keystone start --host",
     "build": "keystone build",
     "prisma": "keystone prisma",
@@ -24,6 +26,8 @@
     "lodash": "^4.17.21",
     "pm2": "^5.3.1",
     "postgres": "^3.4.4",
+    "react-calendar": "^4.8.0",
+    "tsx": "^4.7.2",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz"
   },
   "devDependencies": {
