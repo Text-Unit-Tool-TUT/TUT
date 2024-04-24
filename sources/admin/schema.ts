@@ -107,8 +107,10 @@ export const lists: Lists = {
         type: 'enum',
         options: [
           { label: 'Empty', value: 'empty' },
-          { label: 'Data insert to be done', value: 'insert_todo' },
-          { label: 'Ready', value: 'ready' },
+          { label: 'Data validated', value: 'data_checked' },
+          { label: 'Imported', value: 'imported' },
+          { label: 'Embeddings calculated', value: 'embeddings_done' },
+          { label: 'Ready', value: 'indexed' },
         ],
         defaultValue: 'empty',
       }),
@@ -135,7 +137,7 @@ export const lists: Lists = {
             });
             break;
           default:
-            dataSetManager.createOrUpdate(params.item.id);
+            dataSetManager.index(params.item.id);
             break;
         }
       },

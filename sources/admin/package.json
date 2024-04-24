@@ -7,7 +7,7 @@
     "keystone": "keystone",
     "extrafields:generate": "tsx scripts/extrafieldsGenerate.ts",
     "dev": "pm2 start 'keystone dev --host' --name admin-dev && pm2 log admin-dev",
-    "postinstall": "keystone build --no-ui --frozen",
+    "postinstall": "keystone build --no-ui",
     "start": "keystone start --host",
     "build": "keystone build",
     "prisma": "keystone prisma",

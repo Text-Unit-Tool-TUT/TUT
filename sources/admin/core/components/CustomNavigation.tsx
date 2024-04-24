@@ -4,7 +4,7 @@ export function CustomNavigation({ lists, authenticatedItem }: NavigationProps) 
   return (
     <NavigationContainer authenticatedItem={authenticatedItem}>
       <NavItem href="/">Dashboard</NavItem>
-      <NavItem href="/data-tasks">Imports</NavItem>
+      <NavItem href="/data-tasks">Tasks</NavItem>
       <ListNavItems lists={lists} />
     </NavigationContainer>
   );

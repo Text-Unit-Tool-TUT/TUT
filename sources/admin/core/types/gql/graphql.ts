@@ -14,7 +14,6 @@ export type Scalars = {
   Boolean: { input: boolean; output: boolean; }
   Int: { input: number; output: number; }
   Float: { input: number; output: number; }
-  CalendarDay: { input: any; output: any; }
   DateTime: { input: any; output: any; }
   /** The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf). */
   JSON: { input: any; output: any; }
@@ -23,17 +22,6 @@ export type Scalars = {
 };
 
 export type AuthenticatedItem = User;
-
-export type CalendarDayNullableFilter = {
-  equals?: InputMaybe<Scalars['CalendarDay']['input']>;
-  gt?: InputMaybe<Scalars['CalendarDay']['input']>;
-  gte?: InputMaybe<Scalars['CalendarDay']['input']>;
-  in?: InputMaybe<Array<Scalars['CalendarDay']['input']>>;
-  lt?: InputMaybe<Scalars['CalendarDay']['input']>;
-  lte?: InputMaybe<Scalars['CalendarDay']['input']>;
-  not?: InputMaybe<CalendarDayNullableFilter>;
-  notIn?: InputMaybe<Array<Scalars['CalendarDay']['input']>>;
-};
 
 export type CreateInitialUserInput = {
   email?: InputMaybe<Scalars['String']['input']>;
@@ -105,9 +93,11 @@ export type DataSetRelateToManyForUpdateInput = {
 };
 
 export enum DataSetStatusType {
+  DataChecked = 'data_checked',
+  EmbeddingsDone = 'embeddings_done',
   Empty = 'empty',
-  InsertTodo = 'insert_todo',
-  Ready = 'ready'
+  Imported = 'imported',
+  Indexed = 'indexed'
 }
 
 export type DataSetStatusTypeNullableFilter = {
@@ -320,35 +310,47 @@ export type Mutation = {
   createDataSet?: Maybe<DataSet>;
   createDataSets?: Maybe<Array<Maybe<DataSet>>>;
   createInitialUser: UserAuthenticationWithPasswordSuccess;
-  createTestDocuments?: Maybe<Array<Maybe<Test_Document>>>;
-  createTestTags?: Maybe<Array<Maybe<Test_Tag>>>;
-  createTestTextUnits?: Maybe<Array<Maybe<Test_TextUnit>>>;
   createUser?: Maybe<User>;
   createUsers?: Maybe<Array<Maybe<User>>>;
-  createtest_Document?: Maybe<Test_Document>;
-  createtest_Tag?: Maybe<Test_Tag>;
-  createtest_TextUnit?: Maybe<Test_TextUnit>;
+  createWillagencyCollections?: Maybe<Array<Maybe<Willagency_Collection>>>;
+  createWillagencyDocuments?: Maybe<Array<Maybe<Willagency_Document>>>;
+  createWillagencyMedias?: Maybe<Array<Maybe<Willagency_Media>>>;
+  createWillagencySources?: Maybe<Array<Maybe<Willagency_Source>>>;
+  createWillagencyTextUnits?: Maybe<Array<Maybe<Willagency_TextUnit>>>;
+  createwillagency_Collection?: Maybe<Willagency_Collection>;
+  createwillagency_Document?: Maybe<Willagency_Document>;
+  createwillagency_Media?: Maybe<Willagency_Media>;
+  createwillagency_Source?: Maybe<Willagency_Source>;
+  createwillagency_TextUnit?: Maybe<Willagency_TextUnit>;
   deleteDataSet?: Maybe<DataSet>;
   deleteDataSets?: Maybe<Array<Maybe<DataSet>>>;
-  deleteTestDocuments?: Maybe<Array<Maybe<Test_Document>>>;
-  deleteTestTags?: Maybe<Array<Maybe<Test_Tag>>>;
-  deleteTestTextUnits?: Maybe<Array<Maybe<Test_TextUnit>>>;
   deleteUser?: Maybe<User>;
   deleteUsers?: Maybe<Array<Maybe<User>>>;
-  deletetest_Document?: Maybe<Test_Document>;
-  deletetest_Tag?: Maybe<Test_Tag>;
-  deletetest_TextUnit?: Maybe<Test_TextUnit>;
+  deleteWillagencyCollections?: Maybe<Array<Maybe<Willagency_Collection>>>;
+  deleteWillagencyDocuments?: Maybe<Array<Maybe<Willagency_Document>>>;
+  deleteWillagencyMedias?: Maybe<Array<Maybe<Willagency_Media>>>;
+  deleteWillagencySources?: Maybe<Array<Maybe<Willagency_Source>>>;
+  deleteWillagencyTextUnits?: Maybe<Array<Maybe<Willagency_TextUnit>>>;
+  deletewillagency_Collection?: Maybe<Willagency_Collection>;
+  deletewillagency_Document?: Maybe<Willagency_Document>;
+  deletewillagency_Media?: Maybe<Willagency_Media>;
+  deletewillagency_Source?: Maybe<Willagency_Source>;
+  deletewillagency_TextUnit?: Maybe<Willagency_TextUnit>;
   endSession: Scalars['Boolean']['output'];
   updateDataSet?: Maybe<DataSet>;
   updateDataSets?: Maybe<Array<Maybe<DataSet>>>;
-  updateTestDocuments?: Maybe<Array<Maybe<Test_Document>>>;
-  updateTestTags?: Maybe<Array<Maybe<Test_Tag>>>;
-  updateTestTextUnits?: Maybe<Array<Maybe<Test_TextUnit>>>;
   updateUser?: Maybe<User>;
   updateUsers?: Maybe<Array<Maybe<User>>>;
-  updatetest_Document?: Maybe<Test_Document>;
-  updatetest_Tag?: Maybe<Test_Tag>;
-  updatetest_TextUnit?: Maybe<Test_TextUnit>;
+  updateWillagencyCollections?: Maybe<Array<Maybe<Willagency_Collection>>>;
+  updateWillagencyDocuments?: Maybe<Array<Maybe<Willagency_Document>>>;
+  updateWillagencyMedias?: Maybe<Array<Maybe<Willagency_Media>>>;
+  updateWillagencySources?: Maybe<Array<Maybe<Willagency_Source>>>;
+  updateWillagencyTextUnits?: Maybe<Array<Maybe<Willagency_TextUnit>>>;
+  updatewillagency_Collection?: Maybe<Willagency_Collection>;
+  updatewillagency_Document?: Maybe<Willagency_Document>;
+  updatewillagency_Media?: Maybe<Willagency_Media>;
+  updatewillagency_Source?: Maybe<Willagency_Source>;
+  updatewillagency_TextUnit?: Maybe<Willagency_TextUnit>;
 };
 
 
@@ -373,21 +375,6 @@ export type MutationCreateInitialUserArgs = {
 };
 
 
-export type MutationCreateTestDocumentsArgs = {
-  data: Array<Test_DocumentCreateInput>;
-};
-
-
-export type MutationCreateTestTagsArgs = {
-  data: Array<Test_TagCreateInput>;
-};
-
-
-export type MutationCreateTestTextUnitsArgs = {
-  data: Array<Test_TextUnitCreateInput>;
-};
-
-
 export type MutationCreateUserArgs = {
   data: UserCreateInput;
 };
@@ -398,18 +385,53 @@ export type MutationCreateUsersArgs = {
 };
 
 
-export type MutationCreatetest_DocumentArgs = {
-  data: Test_DocumentCreateInput;
+export type MutationCreateWillagencyCollectionsArgs = {
+  data: Array<Willagency_CollectionCreateInput>;
 };
 
 
-export type MutationCreatetest_TagArgs = {
-  data: Test_TagCreateInput;
+export type MutationCreateWillagencyDocumentsArgs = {
+  data: Array<Willagency_DocumentCreateInput>;
 };
 
 
-export type MutationCreatetest_TextUnitArgs = {
-  data: Test_TextUnitCreateInput;
+export type MutationCreateWillagencyMediasArgs = {
+  data: Array<Willagency_MediaCreateInput>;
+};
+
+
+export type MutationCreateWillagencySourcesArgs = {
+  data: Array<Willagency_SourceCreateInput>;
+};
+
+
+export type MutationCreateWillagencyTextUnitsArgs = {
+  data: Array<Willagency_TextUnitCreateInput>;
+};
+
+
+export type MutationCreatewillagency_CollectionArgs = {
+  data: Willagency_CollectionCreateInput;
+};
+
+
+export type MutationCreatewillagency_DocumentArgs = {
+  data: Willagency_DocumentCreateInput;
+};
+
+
+export type MutationCreatewillagency_MediaArgs = {
+  data: Willagency_MediaCreateInput;
+};
+
+
+export type MutationCreatewillagency_SourceArgs = {
+  data: Willagency_SourceCreateInput;
+};
+
+
+export type MutationCreatewillagency_TextUnitArgs = {
+  data: Willagency_TextUnitCreateInput;
 };
 
 
@@ -423,21 +445,6 @@ export type MutationDeleteDataSetsArgs = {
 };
 
 
-export type MutationDeleteTestDocumentsArgs = {
-  where: Array<Test_DocumentWhereUniqueInput>;
-};
-
-
-export type MutationDeleteTestTagsArgs = {
-  where: Array<Test_TagWhereUniqueInput>;
-};
-
-
-export type MutationDeleteTestTextUnitsArgs = {
-  where: Array<Test_TextUnitWhereUniqueInput>;
-};
-
-
 export type MutationDeleteUserArgs = {
   where: UserWhereUniqueInput;
 };
@@ -448,18 +455,53 @@ export type MutationDeleteUsersArgs = {
 };
 
 
-export type MutationDeletetest_DocumentArgs = {
-  where: Test_DocumentWhereUniqueInput;
+export type MutationDeleteWillagencyCollectionsArgs = {
+  where: Array<Willagency_CollectionWhereUniqueInput>;
 };
 
 
-export type MutationDeletetest_TagArgs = {
-  where: Test_TagWhereUniqueInput;
+export type MutationDeleteWillagencyDocumentsArgs = {
+  where: Array<Willagency_DocumentWhereUniqueInput>;
 };
 
 
-export type MutationDeletetest_TextUnitArgs = {
-  where: Test_TextUnitWhereUniqueInput;
+export type MutationDeleteWillagencyMediasArgs = {
+  where: Array<Willagency_MediaWhereUniqueInput>;
+};
+
+
+export type MutationDeleteWillagencySourcesArgs = {
+  where: Array<Willagency_SourceWhereUniqueInput>;
+};
+
+
+export type MutationDeleteWillagencyTextUnitsArgs = {
+  where: Array<Willagency_TextUnitWhereUniqueInput>;
+};
+
+
+export type MutationDeletewillagency_CollectionArgs = {
+  where: Willagency_CollectionWhereUniqueInput;
+};
+
+
+export type MutationDeletewillagency_DocumentArgs = {
+  where: Willagency_DocumentWhereUniqueInput;
+};
+
+
+export type MutationDeletewillagency_MediaArgs = {
+  where: Willagency_MediaWhereUniqueInput;
+};
+
+
+export type MutationDeletewillagency_SourceArgs = {
+  where: Willagency_SourceWhereUniqueInput;
+};
+
+
+export type MutationDeletewillagency_TextUnitArgs = {
+  where: Willagency_TextUnitWhereUniqueInput;
 };
 
 
@@ -474,21 +516,6 @@ export type MutationUpdateDataSetsArgs = {
 };
 
 
-export type MutationUpdateTestDocumentsArgs = {
-  data: Array<Test_DocumentUpdateArgs>;
-};
-
-
-export type MutationUpdateTestTagsArgs = {
-  data: Array<Test_TagUpdateArgs>;
-};
-
-
-export type MutationUpdateTestTextUnitsArgs = {
-  data: Array<Test_TextUnitUpdateArgs>;
-};
-
-
 export type MutationUpdateUserArgs = {
   data: UserUpdateInput;
   where: UserWhereUniqueInput;
@@ -500,21 +527,58 @@ export type MutationUpdateUsersArgs = {
 };
 
 
-export type MutationUpdatetest_DocumentArgs = {
-  data: Test_DocumentUpdateInput;
-  where: Test_DocumentWhereUniqueInput;
+export type MutationUpdateWillagencyCollectionsArgs = {
+  data: Array<Willagency_CollectionUpdateArgs>;
 };
 
 
-export type MutationUpdatetest_TagArgs = {
-  data: Test_TagUpdateInput;
-  where: Test_TagWhereUniqueInput;
+export type MutationUpdateWillagencyDocumentsArgs = {
+  data: Array<Willagency_DocumentUpdateArgs>;
 };
 
 
-export type MutationUpdatetest_TextUnitArgs = {
-  data: Test_TextUnitUpdateInput;
-  where: Test_TextUnitWhereUniqueInput;
+export type MutationUpdateWillagencyMediasArgs = {
+  data: Array<Willagency_MediaUpdateArgs>;
+};
+
+
+export type MutationUpdateWillagencySourcesArgs = {
+  data: Array<Willagency_SourceUpdateArgs>;
+};
+
+
+export type MutationUpdateWillagencyTextUnitsArgs = {
+  data: Array<Willagency_TextUnitUpdateArgs>;
+};
+
+
+export type MutationUpdatewillagency_CollectionArgs = {
+  data: Willagency_CollectionUpdateInput;
+  where: Willagency_CollectionWhereUniqueInput;
+};
+
+
+export type MutationUpdatewillagency_DocumentArgs = {
+  data: Willagency_DocumentUpdateInput;
+  where: Willagency_DocumentWhereUniqueInput;
+};
+
+
+export type MutationUpdatewillagency_MediaArgs = {
+  data: Willagency_MediaUpdateInput;
+  where: Willagency_MediaWhereUniqueInput;
+};
+
+
+export type MutationUpdatewillagency_SourceArgs = {
+  data: Willagency_SourceUpdateInput;
+  where: Willagency_SourceWhereUniqueInput;
+};
+
+
+export type MutationUpdatewillagency_TextUnitArgs = {
+  data: Willagency_TextUnitUpdateInput;
+  where: Willagency_TextUnitWhereUniqueInput;
 };
 
 export type NestedStringFilter = {
@@ -548,18 +612,24 @@ export type Query = {
   dataSets?: Maybe<Array<DataSet>>;
   dataSetsCount?: Maybe<Scalars['Int']['output']>;
   keystone: KeystoneMeta;
-  testDocuments?: Maybe<Array<Test_Document>>;
-  testDocumentsCount?: Maybe<Scalars['Int']['output']>;
-  testTags?: Maybe<Array<Test_Tag>>;
-  testTagsCount?: Maybe<Scalars['Int']['output']>;
-  testTextUnits?: Maybe<Array<Test_TextUnit>>;
-  testTextUnitsCount?: Maybe<Scalars['Int']['output']>;
-  test_Document?: Maybe<Test_Document>;
-  test_Tag?: Maybe<Test_Tag>;
-  test_TextUnit?: Maybe<Test_TextUnit>;
   user?: Maybe<User>;
   users?: Maybe<Array<User>>;
   usersCount?: Maybe<Scalars['Int']['output']>;
+  willagencyCollections?: Maybe<Array<Willagency_Collection>>;
+  willagencyCollectionsCount?: Maybe<Scalars['Int']['output']>;
+  willagencyDocuments?: Maybe<Array<Willagency_Document>>;
+  willagencyDocumentsCount?: Maybe<Scalars['Int']['output']>;
+  willagencyMedias?: Maybe<Array<Willagency_Media>>;
+  willagencyMediasCount?: Maybe<Scalars['Int']['output']>;
+  willagencySources?: Maybe<Array<Willagency_Source>>;
+  willagencySourcesCount?: Maybe<Scalars['Int']['output']>;
+  willagencyTextUnits?: Maybe<Array<Willagency_TextUnit>>;
+  willagencyTextUnitsCount?: Maybe<Scalars['Int']['output']>;
+  willagency_Collection?: Maybe<Willagency_Collection>;
+  willagency_Document?: Maybe<Willagency_Document>;
+  willagency_Media?: Maybe<Willagency_Media>;
+  willagency_Source?: Maybe<Willagency_Source>;
+  willagency_TextUnit?: Maybe<Willagency_TextUnit>;
 };
 
 
@@ -582,63 +652,6 @@ export type QueryDataSetsCountArgs = {
 };
 
 
-export type QueryTestDocumentsArgs = {
-  cursor?: InputMaybe<Test_DocumentWhereUniqueInput>;
-  orderBy?: Array<Test_DocumentOrderByInput>;
-  skip?: Scalars['Int']['input'];
-  take?: InputMaybe<Scalars['Int']['input']>;
-  where?: Test_DocumentWhereInput;
-};
-
-
-export type QueryTestDocumentsCountArgs = {
-  where?: Test_DocumentWhereInput;
-};
-
-
-export type QueryTestTagsArgs = {
-  cursor?: InputMaybe<Test_TagWhereUniqueInput>;
-  orderBy?: Array<Test_TagOrderByInput>;
-  skip?: Scalars['Int']['input'];
-  take?: InputMaybe<Scalars['Int']['input']>;
-  where?: Test_TagWhereInput;
-};
-
-
-export type QueryTestTagsCountArgs = {
-  where?: Test_TagWhereInput;
-};
-
-
-export type QueryTestTextUnitsArgs = {
-  cursor?: InputMaybe<Test_TextUnitWhereUniqueInput>;
-  orderBy?: Array<Test_TextUnitOrderByInput>;
-  skip?: Scalars['Int']['input'];
-  take?: InputMaybe<Scalars['Int']['input']>;
-  where?: Test_TextUnitWhereInput;
-};
-
-
-export type QueryTestTextUnitsCountArgs = {
-  where?: Test_TextUnitWhereInput;
-};
-
-
-export type QueryTest_DocumentArgs = {
-  where: Test_DocumentWhereUniqueInput;
-};
-
-
-export type QueryTest_TagArgs = {
-  where: Test_TagWhereUniqueInput;
-};
-
-
-export type QueryTest_TextUnitArgs = {
-  where: Test_TextUnitWhereUniqueInput;
-};
-
-
 export type QueryUserArgs = {
   where: UserWhereUniqueInput;
 };
@@ -655,6 +668,101 @@ export type QueryUsersArgs = {
 
 export type QueryUsersCountArgs = {
   where?: UserWhereInput;
+};
+
+
+export type QueryWillagencyCollectionsArgs = {
+  cursor?: InputMaybe<Willagency_CollectionWhereUniqueInput>;
+  orderBy?: Array<Willagency_CollectionOrderByInput>;
+  skip?: Scalars['Int']['input'];
+  take?: InputMaybe<Scalars['Int']['input']>;
+  where?: Willagency_CollectionWhereInput;
+};
+
+
+export type QueryWillagencyCollectionsCountArgs = {
+  where?: Willagency_CollectionWhereInput;
+};
+
+
+export type QueryWillagencyDocumentsArgs = {
+  cursor?: InputMaybe<Willagency_DocumentWhereUniqueInput>;
+  orderBy?: Array<Willagency_DocumentOrderByInput>;
+  skip?: Scalars['Int']['input'];
+  take?: InputMaybe<Scalars['Int']['input']>;
+  where?: Willagency_DocumentWhereInput;
+};
+
+
+export type QueryWillagencyDocumentsCountArgs = {
+  where?: Willagency_DocumentWhereInput;
+};
+
+
+export type QueryWillagencyMediasArgs = {
+  cursor?: InputMaybe<Willagency_MediaWhereUniqueInput>;
+  orderBy?: Array<Willagency_MediaOrderByInput>;
+  skip?: Scalars['Int']['input'];
+  take?: InputMaybe<Scalars['Int']['input']>;
+  where?: Willagency_MediaWhereInput;
+};
+
+
+export type QueryWillagencyMediasCountArgs = {
+  where?: Willagency_MediaWhereInput;
+};
+
+
+export type QueryWillagencySourcesArgs = {
+  cursor?: InputMaybe<Willagency_SourceWhereUniqueInput>;
+  orderBy?: Array<Willagency_SourceOrderByInput>;
+  skip?: Scalars['Int']['input'];
+  take?: InputMaybe<Scalars['Int']['input']>;
+  where?: Willagency_SourceWhereInput;
+};
+
+
+export type QueryWillagencySourcesCountArgs = {
+  where?: Willagency_SourceWhereInput;
+};
+
+
+export type QueryWillagencyTextUnitsArgs = {
+  cursor?: InputMaybe<Willagency_TextUnitWhereUniqueInput>;
+  orderBy?: Array<Willagency_TextUnitOrderByInput>;
+  skip?: Scalars['Int']['input'];
+  take?: InputMaybe<Scalars['Int']['input']>;
+  where?: Willagency_TextUnitWhereInput;
+};
+
+
+export type QueryWillagencyTextUnitsCountArgs = {
+  where?: Willagency_TextUnitWhereInput;
+};
+
+
+export type QueryWillagency_CollectionArgs = {
+  where: Willagency_CollectionWhereUniqueInput;
+};
+
+
+export type QueryWillagency_DocumentArgs = {
+  where: Willagency_DocumentWhereUniqueInput;
+};
+
+
+export type QueryWillagency_MediaArgs = {
+  where: Willagency_MediaWhereUniqueInput;
+};
+
+
+export type QueryWillagency_SourceArgs = {
+  where: Willagency_SourceWhereUniqueInput;
+};
+
+
+export type QueryWillagency_TextUnitArgs = {
+  where: Willagency_TextUnitWhereUniqueInput;
 };
 
 export enum QueryMode {
@@ -798,244 +906,654 @@ export type UserWhereUniqueInput = {
   name?: InputMaybe<Scalars['String']['input']>;
 };
 
-export type Test_Document = {
-  __typename?: 'test_Document';
+export type Willagency_Collection = {
+  __typename?: 'willagency_Collection';
+  audience?: Maybe<Scalars['String']['output']>;
+  documents?: Maybe<Array<Willagency_Document>>;
+  documentsCount?: Maybe<Scalars['Int']['output']>;
+  genre?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  id_nr?: Maybe<Scalars['String']['output']>;
+  label?: Maybe<Scalars['String']['output']>;
+  language?: Maybe<Scalars['String']['output']>;
+  medias?: Maybe<Array<Willagency_Media>>;
+  mediasCount?: Maybe<Scalars['Int']['output']>;
+  projekt_tags?: Maybe<Scalars['JSON']['output']>;
+};
+
+
+export type Willagency_CollectionDocumentsArgs = {
+  cursor?: InputMaybe<Willagency_DocumentWhereUniqueInput>;
+  orderBy?: Array<Willagency_DocumentOrderByInput>;
+  skip?: Scalars['Int']['input'];
+  take?: InputMaybe<Scalars['Int']['input']>;
+  where?: Willagency_DocumentWhereInput;
+};
+
+
+export type Willagency_CollectionDocumentsCountArgs = {
+  where?: Willagency_DocumentWhereInput;
+};
+
+
+export type Willagency_CollectionMediasArgs = {
+  cursor?: InputMaybe<Willagency_MediaWhereUniqueInput>;
+  orderBy?: Array<Willagency_MediaOrderByInput>;
+  skip?: Scalars['Int']['input'];
+  take?: InputMaybe<Scalars['Int']['input']>;
+  where?: Willagency_MediaWhereInput;
+};
+
+
+export type Willagency_CollectionMediasCountArgs = {
+  where?: Willagency_MediaWhereInput;
+};
+
+export type Willagency_CollectionCreateInput = {
+  audience?: InputMaybe<Scalars['String']['input']>;
+  documents?: InputMaybe<Willagency_DocumentRelateToManyForCreateInput>;
+  genre?: InputMaybe<Scalars['String']['input']>;
+  id_nr?: InputMaybe<Scalars['String']['input']>;
+  label?: InputMaybe<Scalars['String']['input']>;
+  language?: InputMaybe<Scalars['String']['input']>;
+  medias?: InputMaybe<Willagency_MediaRelateToManyForCreateInput>;
+  projekt_tags?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+export type Willagency_CollectionManyRelationFilter = {
+  every?: InputMaybe<Willagency_CollectionWhereInput>;
+  none?: InputMaybe<Willagency_CollectionWhereInput>;
+  some?: InputMaybe<Willagency_CollectionWhereInput>;
+};
+
+export type Willagency_CollectionOrderByInput = {
+  audience?: InputMaybe<OrderDirection>;
+  genre?: InputMaybe<OrderDirection>;
+  id?: InputMaybe<OrderDirection>;
+  id_nr?: InputMaybe<OrderDirection>;
+  label?: InputMaybe<OrderDirection>;
+  language?: InputMaybe<OrderDirection>;
+};
+
+export type Willagency_CollectionRelateToManyForCreateInput = {
+  connect?: InputMaybe<Array<Willagency_CollectionWhereUniqueInput>>;
+  create?: InputMaybe<Array<Willagency_CollectionCreateInput>>;
+};
+
+export type Willagency_CollectionRelateToManyForUpdateInput = {
+  connect?: InputMaybe<Array<Willagency_CollectionWhereUniqueInput>>;
+  create?: InputMaybe<Array<Willagency_CollectionCreateInput>>;
+  disconnect?: InputMaybe<Array<Willagency_CollectionWhereUniqueInput>>;
+  set?: InputMaybe<Array<Willagency_CollectionWhereUniqueInput>>;
+};
+
+export type Willagency_CollectionRelateToOneForCreateInput = {
+  connect?: InputMaybe<Willagency_CollectionWhereUniqueInput>;
+  create?: InputMaybe<Willagency_CollectionCreateInput>;
+};
+
+export type Willagency_CollectionRelateToOneForUpdateInput = {
+  connect?: InputMaybe<Willagency_CollectionWhereUniqueInput>;
+  create?: InputMaybe<Willagency_CollectionCreateInput>;
+  disconnect?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type Willagency_CollectionUpdateArgs = {
+  data: Willagency_CollectionUpdateInput;
+  where: Willagency_CollectionWhereUniqueInput;
+};
+
+export type Willagency_CollectionUpdateInput = {
+  audience?: InputMaybe<Scalars['String']['input']>;
+  documents?: InputMaybe<Willagency_DocumentRelateToManyForUpdateInput>;
+  genre?: InputMaybe<Scalars['String']['input']>;
+  id_nr?: InputMaybe<Scalars['String']['input']>;
+  label?: InputMaybe<Scalars['String']['input']>;
+  language?: InputMaybe<Scalars['String']['input']>;
+  medias?: InputMaybe<Willagency_MediaRelateToManyForUpdateInput>;
+  projekt_tags?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+export type Willagency_CollectionWhereInput = {
+  AND?: InputMaybe<Array<Willagency_CollectionWhereInput>>;
+  NOT?: InputMaybe<Array<Willagency_CollectionWhereInput>>;
+  OR?: InputMaybe<Array<Willagency_CollectionWhereInput>>;
+  audience?: InputMaybe<StringNullableFilter>;
+  documents?: InputMaybe<Willagency_DocumentManyRelationFilter>;
+  genre?: InputMaybe<StringNullableFilter>;
+  id?: InputMaybe<IdFilter>;
+  id_nr?: InputMaybe<StringNullableFilter>;
+  label?: InputMaybe<StringFilter>;
+  language?: InputMaybe<StringNullableFilter>;
+  medias?: InputMaybe<Willagency_MediaManyRelationFilter>;
+};
+
+export type Willagency_CollectionWhereUniqueInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type Willagency_Document = {
+  __typename?: 'willagency_Document';
+  collection?: Maybe<Willagency_Collection>;
   id: Scalars['ID']['output'];
   label?: Maybe<Scalars['String']['output']>;
-  project_start?: Maybe<Scalars['CalendarDay']['output']>;
-  textUnits?: Maybe<Array<Test_TextUnit>>;
+  medias?: Maybe<Array<Willagency_Media>>;
+  mediasCount?: Maybe<Scalars['Int']['output']>;
+  project_start?: Maybe<Scalars['String']['output']>;
+  textUnits?: Maybe<Array<Willagency_TextUnit>>;
   textUnitsCount?: Maybe<Scalars['Int']['output']>;
 };
 
 
-export type Test_DocumentTextUnitsArgs = {
-  cursor?: InputMaybe<Test_TextUnitWhereUniqueInput>;
-  orderBy?: Array<Test_TextUnitOrderByInput>;
+export type Willagency_DocumentMediasArgs = {
+  cursor?: InputMaybe<Willagency_MediaWhereUniqueInput>;
+  orderBy?: Array<Willagency_MediaOrderByInput>;
   skip?: Scalars['Int']['input'];
   take?: InputMaybe<Scalars['Int']['input']>;
-  where?: Test_TextUnitWhereInput;
+  where?: Willagency_MediaWhereInput;
 };
 
 
-export type Test_DocumentTextUnitsCountArgs = {
-  where?: Test_TextUnitWhereInput;
+export type Willagency_DocumentMediasCountArgs = {
+  where?: Willagency_MediaWhereInput;
 };
 
-export type Test_DocumentCreateInput = {
+
+export type Willagency_DocumentTextUnitsArgs = {
+  cursor?: InputMaybe<Willagency_TextUnitWhereUniqueInput>;
+  orderBy?: Array<Willagency_TextUnitOrderByInput>;
+  skip?: Scalars['Int']['input'];
+  take?: InputMaybe<Scalars['Int']['input']>;
+  where?: Willagency_TextUnitWhereInput;
+};
+
+
+export type Willagency_DocumentTextUnitsCountArgs = {
+  where?: Willagency_TextUnitWhereInput;
+};
+
+export type Willagency_DocumentCreateInput = {
+  collection?: InputMaybe<Willagency_CollectionRelateToOneForCreateInput>;
   label?: InputMaybe<Scalars['String']['input']>;
-  project_start?: InputMaybe<Scalars['CalendarDay']['input']>;
-  textUnits?: InputMaybe<Test_TextUnitRelateToManyForCreateInput>;
+  medias?: InputMaybe<Willagency_MediaRelateToManyForCreateInput>;
+  project_start?: InputMaybe<Scalars['String']['input']>;
+  textUnits?: InputMaybe<Willagency_TextUnitRelateToManyForCreateInput>;
 };
 
-export type Test_DocumentOrderByInput = {
+export type Willagency_DocumentManyRelationFilter = {
+  every?: InputMaybe<Willagency_DocumentWhereInput>;
+  none?: InputMaybe<Willagency_DocumentWhereInput>;
+  some?: InputMaybe<Willagency_DocumentWhereInput>;
+};
+
+export type Willagency_DocumentOrderByInput = {
   id?: InputMaybe<OrderDirection>;
   label?: InputMaybe<OrderDirection>;
   project_start?: InputMaybe<OrderDirection>;
 };
 
-export type Test_DocumentRelateToOneForCreateInput = {
-  connect?: InputMaybe<Test_DocumentWhereUniqueInput>;
-  create?: InputMaybe<Test_DocumentCreateInput>;
+export type Willagency_DocumentRelateToManyForCreateInput = {
+  connect?: InputMaybe<Array<Willagency_DocumentWhereUniqueInput>>;
+  create?: InputMaybe<Array<Willagency_DocumentCreateInput>>;
 };
 
-export type Test_DocumentRelateToOneForUpdateInput = {
-  connect?: InputMaybe<Test_DocumentWhereUniqueInput>;
-  create?: InputMaybe<Test_DocumentCreateInput>;
+export type Willagency_DocumentRelateToManyForUpdateInput = {
+  connect?: InputMaybe<Array<Willagency_DocumentWhereUniqueInput>>;
+  create?: InputMaybe<Array<Willagency_DocumentCreateInput>>;
+  disconnect?: InputMaybe<Array<Willagency_DocumentWhereUniqueInput>>;
+  set?: InputMaybe<Array<Willagency_DocumentWhereUniqueInput>>;
+};
+
+export type Willagency_DocumentRelateToOneForCreateInput = {
+  connect?: InputMaybe<Willagency_DocumentWhereUniqueInput>;
+  create?: InputMaybe<Willagency_DocumentCreateInput>;
+};
+
+export type Willagency_DocumentRelateToOneForUpdateInput = {
+  connect?: InputMaybe<Willagency_DocumentWhereUniqueInput>;
+  create?: InputMaybe<Willagency_DocumentCreateInput>;
   disconnect?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
-export type Test_DocumentUpdateArgs = {
-  data: Test_DocumentUpdateInput;
-  where: Test_DocumentWhereUniqueInput;
+export type Willagency_DocumentUpdateArgs = {
+  data: Willagency_DocumentUpdateInput;
+  where: Willagency_DocumentWhereUniqueInput;
 };
 
-export type Test_DocumentUpdateInput = {
+export type Willagency_DocumentUpdateInput = {
+  collection?: InputMaybe<Willagency_CollectionRelateToOneForUpdateInput>;
   label?: InputMaybe<Scalars['String']['input']>;
-  project_start?: InputMaybe<Scalars['CalendarDay']['input']>;
-  textUnits?: InputMaybe<Test_TextUnitRelateToManyForUpdateInput>;
+  medias?: InputMaybe<Willagency_MediaRelateToManyForUpdateInput>;
+  project_start?: InputMaybe<Scalars['String']['input']>;
+  textUnits?: InputMaybe<Willagency_TextUnitRelateToManyForUpdateInput>;
 };
 
-export type Test_DocumentWhereInput = {
-  AND?: InputMaybe<Array<Test_DocumentWhereInput>>;
-  NOT?: InputMaybe<Array<Test_DocumentWhereInput>>;
-  OR?: InputMaybe<Array<Test_DocumentWhereInput>>;
+export type Willagency_DocumentWhereInput = {
+  AND?: InputMaybe<Array<Willagency_DocumentWhereInput>>;
+  NOT?: InputMaybe<Array<Willagency_DocumentWhereInput>>;
+  OR?: InputMaybe<Array<Willagency_DocumentWhereInput>>;
+  collection?: InputMaybe<Willagency_CollectionWhereInput>;
   id?: InputMaybe<IdFilter>;
   label?: InputMaybe<StringFilter>;
-  project_start?: InputMaybe<CalendarDayNullableFilter>;
-  textUnits?: InputMaybe<Test_TextUnitManyRelationFilter>;
+  medias?: InputMaybe<Willagency_MediaManyRelationFilter>;
+  project_start?: InputMaybe<StringNullableFilter>;
+  textUnits?: InputMaybe<Willagency_TextUnitManyRelationFilter>;
 };
 
-export type Test_DocumentWhereUniqueInput = {
+export type Willagency_DocumentWhereUniqueInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type Test_Tag = {
-  __typename?: 'test_Tag';
+export type Willagency_Media = {
+  __typename?: 'willagency_Media';
+  alt?: Maybe<Scalars['String']['output']>;
+  audience?: Maybe<Scalars['String']['output']>;
+  collections?: Maybe<Array<Willagency_Collection>>;
+  collectionsCount?: Maybe<Scalars['Int']['output']>;
+  documents?: Maybe<Array<Willagency_Document>>;
+  documentsCount?: Maybe<Scalars['Int']['output']>;
+  filepath?: Maybe<Scalars['String']['output']>;
+  genre?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
-  name?: Maybe<Scalars['String']['output']>;
-  textUnits?: Maybe<Array<Test_TextUnit>>;
+  id_nr?: Maybe<Scalars['String']['output']>;
+  label?: Maybe<Scalars['String']['output']>;
+  language?: Maybe<Scalars['String']['output']>;
+  projekt_tags?: Maybe<Scalars['JSON']['output']>;
+  sources?: Maybe<Array<Willagency_Source>>;
+  sourcesCount?: Maybe<Scalars['Int']['output']>;
+  textUnits?: Maybe<Array<Willagency_TextUnit>>;
   textUnitsCount?: Maybe<Scalars['Int']['output']>;
+  type?: Maybe<Scalars['String']['output']>;
 };
 
 
-export type Test_TagTextUnitsArgs = {
-  cursor?: InputMaybe<Test_TextUnitWhereUniqueInput>;
-  orderBy?: Array<Test_TextUnitOrderByInput>;
+export type Willagency_MediaCollectionsArgs = {
+  cursor?: InputMaybe<Willagency_CollectionWhereUniqueInput>;
+  orderBy?: Array<Willagency_CollectionOrderByInput>;
   skip?: Scalars['Int']['input'];
   take?: InputMaybe<Scalars['Int']['input']>;
-  where?: Test_TextUnitWhereInput;
+  where?: Willagency_CollectionWhereInput;
 };
 
 
-export type Test_TagTextUnitsCountArgs = {
-  where?: Test_TextUnitWhereInput;
+export type Willagency_MediaCollectionsCountArgs = {
+  where?: Willagency_CollectionWhereInput;
 };
 
-export type Test_TagCreateInput = {
-  name?: InputMaybe<Scalars['String']['input']>;
-  textUnits?: InputMaybe<Test_TextUnitRelateToManyForCreateInput>;
+
+export type Willagency_MediaDocumentsArgs = {
+  cursor?: InputMaybe<Willagency_DocumentWhereUniqueInput>;
+  orderBy?: Array<Willagency_DocumentOrderByInput>;
+  skip?: Scalars['Int']['input'];
+  take?: InputMaybe<Scalars['Int']['input']>;
+  where?: Willagency_DocumentWhereInput;
 };
 
-export type Test_TagManyRelationFilter = {
-  every?: InputMaybe<Test_TagWhereInput>;
-  none?: InputMaybe<Test_TagWhereInput>;
-  some?: InputMaybe<Test_TagWhereInput>;
+
+export type Willagency_MediaDocumentsCountArgs = {
+  where?: Willagency_DocumentWhereInput;
 };
 
-export type Test_TagOrderByInput = {
+
+export type Willagency_MediaSourcesArgs = {
+  cursor?: InputMaybe<Willagency_SourceWhereUniqueInput>;
+  orderBy?: Array<Willagency_SourceOrderByInput>;
+  skip?: Scalars['Int']['input'];
+  take?: InputMaybe<Scalars['Int']['input']>;
+  where?: Willagency_SourceWhereInput;
+};
+
+
+export type Willagency_MediaSourcesCountArgs = {
+  where?: Willagency_SourceWhereInput;
+};
+
+
+export type Willagency_MediaTextUnitsArgs = {
+  cursor?: InputMaybe<Willagency_TextUnitWhereUniqueInput>;
+  orderBy?: Array<Willagency_TextUnitOrderByInput>;
+  skip?: Scalars['Int']['input'];
+  take?: InputMaybe<Scalars['Int']['input']>;
+  where?: Willagency_TextUnitWhereInput;
+};
+
+
+export type Willagency_MediaTextUnitsCountArgs = {
+  where?: Willagency_TextUnitWhereInput;
+};
+
+export type Willagency_MediaCreateInput = {
+  alt?: InputMaybe<Scalars['String']['input']>;
+  audience?: InputMaybe<Scalars['String']['input']>;
+  collections?: InputMaybe<Willagency_CollectionRelateToManyForCreateInput>;
+  documents?: InputMaybe<Willagency_DocumentRelateToManyForCreateInput>;
+  filepath?: InputMaybe<Scalars['String']['input']>;
+  genre?: InputMaybe<Scalars['String']['input']>;
+  id_nr?: InputMaybe<Scalars['String']['input']>;
+  label?: InputMaybe<Scalars['String']['input']>;
+  language?: InputMaybe<Scalars['String']['input']>;
+  projekt_tags?: InputMaybe<Scalars['JSON']['input']>;
+  sources?: InputMaybe<Willagency_SourceRelateToManyForCreateInput>;
+  textUnits?: InputMaybe<Willagency_TextUnitRelateToManyForCreateInput>;
+  type?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type Willagency_MediaManyRelationFilter = {
+  every?: InputMaybe<Willagency_MediaWhereInput>;
+  none?: InputMaybe<Willagency_MediaWhereInput>;
+  some?: InputMaybe<Willagency_MediaWhereInput>;
+};
+
+export type Willagency_MediaOrderByInput = {
+  alt?: InputMaybe<OrderDirection>;
+  audience?: InputMaybe<OrderDirection>;
+  filepath?: InputMaybe<OrderDirection>;
+  genre?: InputMaybe<OrderDirection>;
   id?: InputMaybe<OrderDirection>;
-  name?: InputMaybe<OrderDirection>;
+  id_nr?: InputMaybe<OrderDirection>;
+  label?: InputMaybe<OrderDirection>;
+  language?: InputMaybe<OrderDirection>;
+  type?: InputMaybe<OrderDirection>;
 };
 
-export type Test_TagRelateToManyForCreateInput = {
-  connect?: InputMaybe<Array<Test_TagWhereUniqueInput>>;
-  create?: InputMaybe<Array<Test_TagCreateInput>>;
+export type Willagency_MediaRelateToManyForCreateInput = {
+  connect?: InputMaybe<Array<Willagency_MediaWhereUniqueInput>>;
+  create?: InputMaybe<Array<Willagency_MediaCreateInput>>;
 };
 
-export type Test_TagRelateToManyForUpdateInput = {
-  connect?: InputMaybe<Array<Test_TagWhereUniqueInput>>;
-  create?: InputMaybe<Array<Test_TagCreateInput>>;
-  disconnect?: InputMaybe<Array<Test_TagWhereUniqueInput>>;
-  set?: InputMaybe<Array<Test_TagWhereUniqueInput>>;
+export type Willagency_MediaRelateToManyForUpdateInput = {
+  connect?: InputMaybe<Array<Willagency_MediaWhereUniqueInput>>;
+  create?: InputMaybe<Array<Willagency_MediaCreateInput>>;
+  disconnect?: InputMaybe<Array<Willagency_MediaWhereUniqueInput>>;
+  set?: InputMaybe<Array<Willagency_MediaWhereUniqueInput>>;
 };
 
-export type Test_TagUpdateArgs = {
-  data: Test_TagUpdateInput;
-  where: Test_TagWhereUniqueInput;
+export type Willagency_MediaUpdateArgs = {
+  data: Willagency_MediaUpdateInput;
+  where: Willagency_MediaWhereUniqueInput;
 };
 
-export type Test_TagUpdateInput = {
-  name?: InputMaybe<Scalars['String']['input']>;
-  textUnits?: InputMaybe<Test_TextUnitRelateToManyForUpdateInput>;
+export type Willagency_MediaUpdateInput = {
+  alt?: InputMaybe<Scalars['String']['input']>;
+  audience?: InputMaybe<Scalars['String']['input']>;
+  collections?: InputMaybe<Willagency_CollectionRelateToManyForUpdateInput>;
+  documents?: InputMaybe<Willagency_DocumentRelateToManyForUpdateInput>;
+  filepath?: InputMaybe<Scalars['String']['input']>;
+  genre?: InputMaybe<Scalars['String']['input']>;
+  id_nr?: InputMaybe<Scalars['String']['input']>;
+  label?: InputMaybe<Scalars['String']['input']>;
+  language?: InputMaybe<Scalars['String']['input']>;
+  projekt_tags?: InputMaybe<Scalars['JSON']['input']>;
+  sources?: InputMaybe<Willagency_SourceRelateToManyForUpdateInput>;
+  textUnits?: InputMaybe<Willagency_TextUnitRelateToManyForUpdateInput>;
+  type?: InputMaybe<Scalars['String']['input']>;
 };
 
-export type Test_TagWhereInput = {
-  AND?: InputMaybe<Array<Test_TagWhereInput>>;
-  NOT?: InputMaybe<Array<Test_TagWhereInput>>;
-  OR?: InputMaybe<Array<Test_TagWhereInput>>;
+export type Willagency_MediaWhereInput = {
+  AND?: InputMaybe<Array<Willagency_MediaWhereInput>>;
+  NOT?: InputMaybe<Array<Willagency_MediaWhereInput>>;
+  OR?: InputMaybe<Array<Willagency_MediaWhereInput>>;
+  alt?: InputMaybe<StringFilter>;
+  audience?: InputMaybe<StringNullableFilter>;
+  collections?: InputMaybe<Willagency_CollectionManyRelationFilter>;
+  documents?: InputMaybe<Willagency_DocumentManyRelationFilter>;
+  filepath?: InputMaybe<StringFilter>;
+  genre?: InputMaybe<StringNullableFilter>;
   id?: InputMaybe<IdFilter>;
-  name?: InputMaybe<StringFilter>;
-  textUnits?: InputMaybe<Test_TextUnitManyRelationFilter>;
+  id_nr?: InputMaybe<StringNullableFilter>;
+  label?: InputMaybe<StringFilter>;
+  language?: InputMaybe<StringNullableFilter>;
+  sources?: InputMaybe<Willagency_SourceManyRelationFilter>;
+  textUnits?: InputMaybe<Willagency_TextUnitManyRelationFilter>;
+  type?: InputMaybe<StringNullableFilter>;
 };
 
-export type Test_TagWhereUniqueInput = {
+export type Willagency_MediaWhereUniqueInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type Test_TextUnit = {
-  __typename?: 'test_TextUnit';
+export type Willagency_Source = {
+  __typename?: 'willagency_Source';
+  age?: Maybe<Scalars['Int']['output']>;
+  city?: Maybe<Scalars['String']['output']>;
+  country?: Maybe<Scalars['String']['output']>;
+  date_of_birth?: Maybe<Scalars['String']['output']>;
+  gender?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  label?: Maybe<Scalars['String']['output']>;
+  medias?: Maybe<Array<Willagency_Media>>;
+  mediasCount?: Maybe<Scalars['Int']['output']>;
+  textUnits?: Maybe<Array<Willagency_TextUnit>>;
+  textUnitsCount?: Maybe<Scalars['Int']['output']>;
+  type?: Maybe<Scalars['String']['output']>;
+};
+
+
+export type Willagency_SourceMediasArgs = {
+  cursor?: InputMaybe<Willagency_MediaWhereUniqueInput>;
+  orderBy?: Array<Willagency_MediaOrderByInput>;
+  skip?: Scalars['Int']['input'];
+  take?: InputMaybe<Scalars['Int']['input']>;
+  where?: Willagency_MediaWhereInput;
+};
+
+
+export type Willagency_SourceMediasCountArgs = {
+  where?: Willagency_MediaWhereInput;
+};
+
+
+export type Willagency_SourceTextUnitsArgs = {
+  cursor?: InputMaybe<Willagency_TextUnitWhereUniqueInput>;
+  orderBy?: Array<Willagency_TextUnitOrderByInput>;
+  skip?: Scalars['Int']['input'];
+  take?: InputMaybe<Scalars['Int']['input']>;
+  where?: Willagency_TextUnitWhereInput;
+};
+
+
+export type Willagency_SourceTextUnitsCountArgs = {
+  where?: Willagency_TextUnitWhereInput;
+};
+
+export type Willagency_SourceCreateInput = {
+  age?: InputMaybe<Scalars['Int']['input']>;
+  city?: InputMaybe<Scalars['String']['input']>;
+  country?: InputMaybe<Scalars['String']['input']>;
+  date_of_birth?: InputMaybe<Scalars['String']['input']>;
+  gender?: InputMaybe<Scalars['String']['input']>;
+  label?: InputMaybe<Scalars['String']['input']>;
+  medias?: InputMaybe<Willagency_MediaRelateToManyForCreateInput>;
+  textUnits?: InputMaybe<Willagency_TextUnitRelateToManyForCreateInput>;
+  type?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type Willagency_SourceManyRelationFilter = {
+  every?: InputMaybe<Willagency_SourceWhereInput>;
+  none?: InputMaybe<Willagency_SourceWhereInput>;
+  some?: InputMaybe<Willagency_SourceWhereInput>;
+};
+
+export type Willagency_SourceOrderByInput = {
+  age?: InputMaybe<OrderDirection>;
+  city?: InputMaybe<OrderDirection>;
+  country?: InputMaybe<OrderDirection>;
+  date_of_birth?: InputMaybe<OrderDirection>;
+  gender?: InputMaybe<OrderDirection>;
+  id?: InputMaybe<OrderDirection>;
+  label?: InputMaybe<OrderDirection>;
+  type?: InputMaybe<OrderDirection>;
+};
+
+export type Willagency_SourceRelateToManyForCreateInput = {
+  connect?: InputMaybe<Array<Willagency_SourceWhereUniqueInput>>;
+  create?: InputMaybe<Array<Willagency_SourceCreateInput>>;
+};
+
+export type Willagency_SourceRelateToManyForUpdateInput = {
+  connect?: InputMaybe<Array<Willagency_SourceWhereUniqueInput>>;
+  create?: InputMaybe<Array<Willagency_SourceCreateInput>>;
+  disconnect?: InputMaybe<Array<Willagency_SourceWhereUniqueInput>>;
+  set?: InputMaybe<Array<Willagency_SourceWhereUniqueInput>>;
+};
+
+export type Willagency_SourceRelateToOneForCreateInput = {
+  connect?: InputMaybe<Willagency_SourceWhereUniqueInput>;
+  create?: InputMaybe<Willagency_SourceCreateInput>;
+};
+
+export type Willagency_SourceRelateToOneForUpdateInput = {
+  connect?: InputMaybe<Willagency_SourceWhereUniqueInput>;
+  create?: InputMaybe<Willagency_SourceCreateInput>;
+  disconnect?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type Willagency_SourceUpdateArgs = {
+  data: Willagency_SourceUpdateInput;
+  where: Willagency_SourceWhereUniqueInput;
+};
+
+export type Willagency_SourceUpdateInput = {
+  age?: InputMaybe<Scalars['Int']['input']>;
+  city?: InputMaybe<Scalars['String']['input']>;
+  country?: InputMaybe<Scalars['String']['input']>;
+  date_of_birth?: InputMaybe<Scalars['String']['input']>;
+  gender?: InputMaybe<Scalars['String']['input']>;
+  label?: InputMaybe<Scalars['String']['input']>;
+  medias?: InputMaybe<Willagency_MediaRelateToManyForUpdateInput>;
+  textUnits?: InputMaybe<Willagency_TextUnitRelateToManyForUpdateInput>;
+  type?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type Willagency_SourceWhereInput = {
+  AND?: InputMaybe<Array<Willagency_SourceWhereInput>>;
+  NOT?: InputMaybe<Array<Willagency_SourceWhereInput>>;
+  OR?: InputMaybe<Array<Willagency_SourceWhereInput>>;
+  age?: InputMaybe<IntNullableFilter>;
+  city?: InputMaybe<StringNullableFilter>;
+  country?: InputMaybe<StringNullableFilter>;
+  date_of_birth?: InputMaybe<StringNullableFilter>;
+  gender?: InputMaybe<StringNullableFilter>;
+  id?: InputMaybe<IdFilter>;
+  label?: InputMaybe<StringFilter>;
+  medias?: InputMaybe<Willagency_MediaManyRelationFilter>;
+  textUnits?: InputMaybe<Willagency_TextUnitManyRelationFilter>;
+  type?: InputMaybe<StringNullableFilter>;
+};
+
+export type Willagency_SourceWhereUniqueInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type Willagency_TextUnit = {
+  __typename?: 'willagency_TextUnit';
   content?: Maybe<Scalars['String']['output']>;
-  document?: Maybe<Test_Document>;
+  document?: Maybe<Willagency_Document>;
   id: Scalars['ID']['output'];
   indexInDocument?: Maybe<Scalars['String']['output']>;
   label?: Maybe<Scalars['String']['output']>;
-  nb?: Maybe<Scalars['Int']['output']>;
-  tags?: Maybe<Array<Test_Tag>>;
-  tagsCount?: Maybe<Scalars['Int']['output']>;
-  test?: Maybe<Scalars['String']['output']>;
+  medias?: Maybe<Array<Willagency_Media>>;
+  mediasCount?: Maybe<Scalars['Int']['output']>;
+  parent?: Maybe<Willagency_TextUnit>;
+  source?: Maybe<Willagency_Source>;
+  tags?: Maybe<Scalars['JSON']['output']>;
+  vector?: Maybe<Scalars['JSON']['output']>;
 };
 
 
-export type Test_TextUnitTagsArgs = {
-  cursor?: InputMaybe<Test_TagWhereUniqueInput>;
-  orderBy?: Array<Test_TagOrderByInput>;
+export type Willagency_TextUnitMediasArgs = {
+  cursor?: InputMaybe<Willagency_MediaWhereUniqueInput>;
+  orderBy?: Array<Willagency_MediaOrderByInput>;
   skip?: Scalars['Int']['input'];
   take?: InputMaybe<Scalars['Int']['input']>;
-  where?: Test_TagWhereInput;
+  where?: Willagency_MediaWhereInput;
 };
 
 
-export type Test_TextUnitTagsCountArgs = {
-  where?: Test_TagWhereInput;
+export type Willagency_TextUnitMediasCountArgs = {
+  where?: Willagency_MediaWhereInput;
 };
 
-export type Test_TextUnitCreateInput = {
+export type Willagency_TextUnitCreateInput = {
   content?: InputMaybe<Scalars['String']['input']>;
-  document?: InputMaybe<Test_DocumentRelateToOneForCreateInput>;
+  document?: InputMaybe<Willagency_DocumentRelateToOneForCreateInput>;
   indexInDocument?: InputMaybe<Scalars['String']['input']>;
   label?: InputMaybe<Scalars['String']['input']>;
-  nb?: InputMaybe<Scalars['Int']['input']>;
-  tags?: InputMaybe<Test_TagRelateToManyForCreateInput>;
-  test?: InputMaybe<Scalars['String']['input']>;
+  medias?: InputMaybe<Willagency_MediaRelateToManyForCreateInput>;
+  parent?: InputMaybe<Willagency_TextUnitRelateToOneForCreateInput>;
+  source?: InputMaybe<Willagency_SourceRelateToOneForCreateInput>;
+  tags?: InputMaybe<Scalars['JSON']['input']>;
+  vector?: InputMaybe<Scalars['JSON']['input']>;
 };
 
-export type Test_TextUnitManyRelationFilter = {
-  every?: InputMaybe<Test_TextUnitWhereInput>;
-  none?: InputMaybe<Test_TextUnitWhereInput>;
-  some?: InputMaybe<Test_TextUnitWhereInput>;
+export type Willagency_TextUnitManyRelationFilter = {
+  every?: InputMaybe<Willagency_TextUnitWhereInput>;
+  none?: InputMaybe<Willagency_TextUnitWhereInput>;
+  some?: InputMaybe<Willagency_TextUnitWhereInput>;
 };
 
-export type Test_TextUnitOrderByInput = {
+export type Willagency_TextUnitOrderByInput = {
   content?: InputMaybe<OrderDirection>;
   id?: InputMaybe<OrderDirection>;
   indexInDocument?: InputMaybe<OrderDirection>;
   label?: InputMaybe<OrderDirection>;
-  nb?: InputMaybe<OrderDirection>;
-  test?: InputMaybe<OrderDirection>;
 };
 
-export type Test_TextUnitRelateToManyForCreateInput = {
-  connect?: InputMaybe<Array<Test_TextUnitWhereUniqueInput>>;
-  create?: InputMaybe<Array<Test_TextUnitCreateInput>>;
+export type Willagency_TextUnitRelateToManyForCreateInput = {
+  connect?: InputMaybe<Array<Willagency_TextUnitWhereUniqueInput>>;
+  create?: InputMaybe<Array<Willagency_TextUnitCreateInput>>;
 };
 
-export type Test_TextUnitRelateToManyForUpdateInput = {
-  connect?: InputMaybe<Array<Test_TextUnitWhereUniqueInput>>;
-  create?: InputMaybe<Array<Test_TextUnitCreateInput>>;
-  disconnect?: InputMaybe<Array<Test_TextUnitWhereUniqueInput>>;
-  set?: InputMaybe<Array<Test_TextUnitWhereUniqueInput>>;
+export type Willagency_TextUnitRelateToManyForUpdateInput = {
+  connect?: InputMaybe<Array<Willagency_TextUnitWhereUniqueInput>>;
+  create?: InputMaybe<Array<Willagency_TextUnitCreateInput>>;
+  disconnect?: InputMaybe<Array<Willagency_TextUnitWhereUniqueInput>>;
+  set?: InputMaybe<Array<Willagency_TextUnitWhereUniqueInput>>;
 };
 
-export type Test_TextUnitUpdateArgs = {
-  data: Test_TextUnitUpdateInput;
-  where: Test_TextUnitWhereUniqueInput;
+export type Willagency_TextUnitRelateToOneForCreateInput = {
+  connect?: InputMaybe<Willagency_TextUnitWhereUniqueInput>;
+  create?: InputMaybe<Willagency_TextUnitCreateInput>;
 };
 
-export type Test_TextUnitUpdateInput = {
+export type Willagency_TextUnitRelateToOneForUpdateInput = {
+  connect?: InputMaybe<Willagency_TextUnitWhereUniqueInput>;
+  create?: InputMaybe<Willagency_TextUnitCreateInput>;
+  disconnect?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type Willagency_TextUnitUpdateArgs = {
+  data: Willagency_TextUnitUpdateInput;
+  where: Willagency_TextUnitWhereUniqueInput;
+};
+
+export type Willagency_TextUnitUpdateInput = {
   content?: InputMaybe<Scalars['String']['input']>;
-  document?: InputMaybe<Test_DocumentRelateToOneForUpdateInput>;
+  document?: InputMaybe<Willagency_DocumentRelateToOneForUpdateInput>;
   indexInDocument?: InputMaybe<Scalars['String']['input']>;
   label?: InputMaybe<Scalars['String']['input']>;
-  nb?: InputMaybe<Scalars['Int']['input']>;
-  tags?: InputMaybe<Test_TagRelateToManyForUpdateInput>;
-  test?: InputMaybe<Scalars['String']['input']>;
+  medias?: InputMaybe<Willagency_MediaRelateToManyForUpdateInput>;
+  parent?: InputMaybe<Willagency_TextUnitRelateToOneForUpdateInput>;
+  source?: InputMaybe<Willagency_SourceRelateToOneForUpdateInput>;
+  tags?: InputMaybe<Scalars['JSON']['input']>;
+  vector?: InputMaybe<Scalars['JSON']['input']>;
 };
 
-export type Test_TextUnitWhereInput = {
-  AND?: InputMaybe<Array<Test_TextUnitWhereInput>>;
-  NOT?: InputMaybe<Array<Test_TextUnitWhereInput>>;
-  OR?: InputMaybe<Array<Test_TextUnitWhereInput>>;
+export type Willagency_TextUnitWhereInput = {
+  AND?: InputMaybe<Array<Willagency_TextUnitWhereInput>>;
+  NOT?: InputMaybe<Array<Willagency_TextUnitWhereInput>>;
+  OR?: InputMaybe<Array<Willagency_TextUnitWhereInput>>;
   content?: InputMaybe<StringFilter>;
-  document?: InputMaybe<Test_DocumentWhereInput>;
+  document?: InputMaybe<Willagency_DocumentWhereInput>;
   id?: InputMaybe<IdFilter>;
   indexInDocument?: InputMaybe<StringFilter>;
   label?: InputMaybe<StringFilter>;
-  nb?: InputMaybe<IntNullableFilter>;
-  tags?: InputMaybe<Test_TagManyRelationFilter>;
-  test?: InputMaybe<StringNullableFilter>;
+  medias?: InputMaybe<Willagency_MediaManyRelationFilter>;
+  parent?: InputMaybe<Willagency_TextUnitWhereInput>;
+  source?: InputMaybe<Willagency_SourceWhereInput>;
 };
 
-export type Test_TextUnitWhereUniqueInput = {
+export type Willagency_TextUnitWhereUniqueInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
@@ -1049,8 +1567,8 @@ export type DataSetImportLogQueryVariables = Exact<{
 }>;
 
 
-export type DataSetImportLogQuery = { __typename?: 'Query', dataSet?: { __typename?: 'DataSet', importLog?: any | null } | null };
+export type DataSetImportLogQuery = { __typename?: 'Query', dataSet?: { __typename?: 'DataSet', status?: DataSetStatusType | null, importLog?: any | null, extraFieldsSchema?: any | null } | null };
 
 
 export const DataSetsInDataTasksDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"DataSetsInDataTasks"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"dataSets"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"originalData"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"filename"}},{"kind":"Field","name":{"kind":"Name","value":"filesize"}}]}}]}}]}}]} as unknown as DocumentNode<DataSetsInDataTasksQuery, DataSetsInDataTasksQueryVariables>;
-export const DataSetImportLogDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"DataSetImportLog"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"where"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DataSetWhereUniqueInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"dataSet"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"Variable","name":{"kind":"Name","value":"where"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"importLog"}}]}}]}}]} as unknown as DocumentNode<DataSetImportLogQuery, DataSetImportLogQueryVariables>;
+export const DataSetImportLogDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"DataSetImportLog"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"where"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DataSetWhereUniqueInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"dataSet"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"Variable","name":{"kind":"Name","value":"where"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"importLog"}},{"kind":"Field","name":{"kind":"Name","value":"extraFieldsSchema"}}]}}]}}]} as unknown as DocumentNode<DataSetImportLogQuery, DataSetImportLogQueryVariables>;

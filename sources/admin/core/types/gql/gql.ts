@@ -14,7 +14,7 @@ import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/
  */
 const documents = {
     "query DataSetsInDataTasks {\n    dataSets  {\n      id\n      name\n      slug\n      originalData {\n        filename\n        filesize\n      }\n    }\n  }": types.DataSetsInDataTasksDocument,
-    "\n      query DataSetImportLog($where: DataSetWhereUniqueInput!) {\n        dataSet(where: $where) {\n          importLog\n        }\n      }\n    ": types.DataSetImportLogDocument,
+    "\n      query DataSetImportLog($where: DataSetWhereUniqueInput!) {\n        dataSet(where: $where) {\n          status\n          importLog\n          extraFieldsSchema\n        }\n      }\n    ": types.DataSetImportLogDocument,
 };
 
 /**
@@ -38,7 +38,7 @@ export function graphql(source: "query DataSetsInDataTasks {\n    dataSets  {\n 
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n      query DataSetImportLog($where: DataSetWhereUniqueInput!) {\n        dataSet(where: $where) {\n          importLog\n        }\n      }\n    "): (typeof documents)["\n      query DataSetImportLog($where: DataSetWhereUniqueInput!) {\n        dataSet(where: $where) {\n          importLog\n        }\n      }\n    "];
+export function graphql(source: "\n      query DataSetImportLog($where: DataSetWhereUniqueInput!) {\n        dataSet(where: $where) {\n          status\n          importLog\n          extraFieldsSchema\n        }\n      }\n    "): (typeof documents)["\n      query DataSetImportLog($where: DataSetWhereUniqueInput!) {\n        dataSet(where: $where) {\n          status\n          importLog\n          extraFieldsSchema\n        }\n      }\n    "];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};

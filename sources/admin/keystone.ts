@@ -1,6 +1,5 @@
 import type { Context } from '.keystone/types';
 import { config } from '@keystone-6/core';
-import { exec } from 'child_process';
 
 // to keep this file tidy, we define our schema in a different file
 import { lists } from './schema';
@@ -8,7 +7,12 @@ import { lists } from './schema';
 // authentication is configured separately here too, but you might move this elsewhere
 // when you write your list-level access control functions, as they typically rely on session data
 import { initializeAdminUser, session, withAuth } from './core/auth';
+import { hasRestAPIAccess } from './core/rest/checkAuth';
+import { checkOriginalData } from './core/rest/checkOriginalData';
+import { generateEmbeddings, getEmbeddingsProcessStatus } from './core/rest/embeddings';
 import { importOriginalData } from './core/rest/import';
+import { indexDataSet } from './core/rest/indexDataSet';
+import { resetDataSet } from './core/rest/reset';
 import { DatasetManager } from './core/services/data/Dataset';
 
 export default withAuth(
@@ -24,7 +28,8 @@ export default withAuth(
         await initializeAdminUser(context);
         // is there data insertions to be done on some datasets
         const dataSetToInsert = await context.prisma.dataSet.findMany({
-          where: { status: 'insert_todo', originalData_filename: { not: null } },
+          // TODO: add a new status to trigger insertion at start-up
+          where: { status: 'data_checked', originalData_filename: { not: null } },
         });
         if (dataSetToInsert.length > 0) {
           const datasetManager = new DatasetManager();
@@ -33,10 +38,6 @@ export default withAuth(
               console.log(`inserting ${dataSet.originalData_filename} in ${dataSet.slug}`);
               try {
                 await datasetManager.insertOriginalData(dataSet.id);
-                // generate embeddings for newly created textunit
-                await exec(
-                  `npm run pm2 -- start "./core/services/embeddings/.venv/bin/python ./core/services/embeddings/embeddings.py ${dataSet.slug}" --no-autorestart --name ${dataSet.slug}_embeddings`
-                );
               } catch (error) {
                 console.error(`could not insert data into dataset ${dataSet.slug}`);
                 console.error(error);
@@ -72,9 +73,14 @@ export default withAuth(
             req,
             res
           );
-          next();
+          hasRestAPIAccess(req, res, next);
         });
+        app.get('/admin/api/rest/check/:dataSetId', checkOriginalData);
         app.get('/admin/api/rest/import/:dataSetId', importOriginalData);
+        app.get('/admin/api/rest/reset/:dataSetId', resetDataSet);
+        app.get('/admin/api/rest/embeddings-generate/:dataSetId', generateEmbeddings);
+        app.get('/admin/api/rest/embeddings-status/:dataSetId', getEmbeddingsProcessStatus);
+        app.get('/admin/api/rest/index-dataset/:dataSetId', indexDataSet);
       },
     },
   })

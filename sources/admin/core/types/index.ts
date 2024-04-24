@@ -3,11 +3,13 @@ export * from './gql/graphql';
 
 export type ExtraFieldSchema = Record<ModelNameType, Record<string, FieldType>>;
 
+export type DataSetStatus = 'empty' | 'data_checked' | 'imported' | 'embeddings_done' | 'indexed';
+
 export interface DataSet {
   id: string;
   name: string;
   slug: string;
-  status: 'empty' | 'insert_todo' | 'ready';
+  status: DataSetStatus;
   originalData_filename: string;
   originalData_filesize: number;
   extraFieldsSchema: ExtraFieldSchema;

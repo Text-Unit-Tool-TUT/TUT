@@ -50,6 +50,11 @@ def generate_embeddings(dataSet_slug):
                         SQL("UPDATE {} SET vector=%s WHERE id=%s").format(table),
                         [Json(serialiazable_vector), id],
                     )
+                print("done")
+                write_cursor.execute(
+                    SQL('UPDATE "DataSet" SET status=%s WHERE slug=%s'),
+                    ["embeddings_done", dataSet_slug],
+                )
 
 
 if __name__ == "__main__":

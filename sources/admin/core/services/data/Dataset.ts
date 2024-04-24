@@ -64,7 +64,7 @@ export class DatasetManager {
    * NB: at next startup,  dataset tables are auto-created by keystone, and
    * a custom script is run to import the data and index them in ES
    */
-  async createOrUpdate(id: string): Promise<void> {
+  async index(id: string): Promise<void> {
     const dataset = await this.findById(id);
 
     // Create the index
@@ -90,6 +90,19 @@ export class DatasetManager {
     // remove extraField specifications
     await writeExtraFieldSchemaFile(await this.listAll());
   }
+  /**
+   * Reset the given dataSet:
+   * - delete all ES and extra PG tables
+   * - reset status to empty
+   * - reset extraFields schema
+   * - reset importLog
+   */
+  async reset(dataset: DataSet): Promise<void> {
+    await this.updateExtraFieldSchema(dataset.id, null);
+    await this.updateStatus(dataset.id, 'empty');
+    await this.updateImportLog(dataset.id, null);
+    await this.delete(dataset);
+  }
 
   /**
    * Retrieve a dataset by its ID.
@@ -111,19 +124,25 @@ export class DatasetManager {
     return datasets;
   }
 
-  async updateExtraFieldSchema(id: string, extraFieldsSchema: DataSet['extraFieldsSchema']) {
+  async updateExtraFieldSchema(id: string, extraFieldsSchema: DataSet['extraFieldsSchema'] | null) {
     // casting as any because of type inference issue in postgres see https://github.com/porsager/postgres/issues/587 and https://github.com/porsager/postgres/pull/392
     const result = await this.postgres
       .sql`UPDATE "DataSet" SET "extraFieldsSchema"=${extraFieldsSchema as any} WHERE id = ${id}`; // eslint-disable-line  @typescript-eslint/no-explicit-any
     if (result.count === 0) throw new Error('Not found');
     //sync serialisation version
-    await writeExtraFieldSchemaFile(await this.listAll());
+    writeExtraFieldSchemaFile(await this.listAll());
     return result.count;
   }
 
   async updateStatus(id: string, status: DataSet['status']) {
     const result = await this.postgres
       .sql`UPDATE "DataSet" SET "status"=${status} WHERE id = ${id}`;
+    if (result.count === 0) throw new Error('Not found');
+    return result.count;
+  }
+  async updateImportLog(id: string, importLog: DataSet['importLog'] | null) {
+    const result = await this.postgres
+      .sql`UPDATE "DataSet" SET "importLog"=${importLog as any} WHERE id = ${id}`; // eslint-disable-line  @typescript-eslint/no-explicit-any
     if (result.count === 0) throw new Error('Not found');
     return result.count;
   }
@@ -145,7 +164,7 @@ export class DatasetManager {
           await this.updateExtraFieldSchema(id, report.extraFields);
 
           // Flag the data set as ready for insert in DB
-          await this.updateStatus(id, 'insert_todo');
+          await this.updateStatus(id, 'data_checked');
         }
         await this.postgres
           .sql`UPDATE "DataSet" set ${this.postgres.sql({ importLog: report as any })} WHERE id=${id}`; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -178,7 +197,7 @@ export class DatasetManager {
           dataErrors,
           dataInserts,
         };
-        const newStatus: DataSet['status'] = 'ready';
+        const newStatus: DataSet['status'] = 'imported';
         await this.postgres
           .sql`UPDATE "DataSet" SET ${this.postgres.sql({ importLog: importLog as any, status: newStatus })} WHERE id=${id}`; // eslint-disable-line @typescript-eslint/no-explicit-any
 

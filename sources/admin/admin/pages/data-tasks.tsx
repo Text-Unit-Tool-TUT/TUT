@@ -5,7 +5,7 @@ import { Box, Heading, Stack } from '@keystone-ui/core';
 import { Select } from '@keystone-ui/fields';
 import { useEffect, useState } from 'react';
 
-import { ImportOriginalData } from '../../core/components/ImportOriginalData';
+import { ImportOriginalData } from '../../core/components/dataSetTasks';
 import { DataSetsInDataTasksQuery } from '../../core/types/gql/graphql';
 
 const localStorageSelectedDataSetKey = 'admin.importTaskPage.selectedDataSet';
@@ -34,8 +34,6 @@ export default function DataTasks() {
     }
   }`)
   );
-
-  console.log(selectedDataSet);
   useEffect(() => {
     if (selectedDataSet) localStorage.setItem(localStorageSelectedDataSetKey, selectedDataSet?.id);
   }, [selectedDataSet]);
