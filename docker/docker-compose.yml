@@ -41,6 +41,7 @@ services:
       - ADMIN_PASSWORD=${ADMIN_PASSWORD}
       - ADMIN_EMAIL=${ADMIN_EMAIL}
       - SESSION_SECRET=${SESSION_SECRET}
+      - MODE=${MODE}
   web:
     image: nginx:${NGINX_VERSION}
     restart: ${RESTART_POLICY}
