@@ -7,6 +7,13 @@ export type DataLoader<Params, Payload> = (
 ) => Promise<Payload>;
 
 // Business specific data types:
+export interface Dataset {
+  id: string;
+  label?: string;
+  description?: string;
+  textUnitsCount?: number;
+}
+
 export interface TextUnit {
   id: string;
   label: string;

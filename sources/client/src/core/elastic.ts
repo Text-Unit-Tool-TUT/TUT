@@ -1,6 +1,7 @@
 import { type Client } from '@elastic/elasticsearch';
+import { faker } from '@faker-js/faker';
 
-import { TextUnit } from '../types';
+import { Dataset, TextUnit } from '../types';
 import { fakeTextUnit, fakeTextUnits } from '../utils/data';
 import { wait } from '../utils/promises';
 
@@ -34,7 +35,7 @@ export async function searchTextsUnits(
   //
   // return hits.flatMap((d) => (d._source ? [d._source] : []));
 
-  await wait(1000);
+  await wait(100);
   return fakeTextUnits(10);
 }
 
@@ -54,8 +55,21 @@ export async function loadTextUnit(
   // if (!_source) throw new Error(`TextUnit with id ${unitId} not found in dataset ${dataset}.`);
   //
   // return _source;
+  await wait(100);
   return {
     ...fakeTextUnit(),
     id: input.unitId,
   };
+}
+
+export async function loadDatasets(_client: Client): Promise<Dataset[]> {
+  await wait(100);
+  return faker.word
+    .words({ count: { min: 1, max: 8 } })
+    .split(' ')
+    .map((id) => ({
+      id,
+      label: id,
+      textUnitsCount: faker.number.int({ min: 17, max: 134687 }),
+    }));
 }

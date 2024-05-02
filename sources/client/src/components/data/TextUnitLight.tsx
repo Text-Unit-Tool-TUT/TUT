@@ -7,7 +7,7 @@ import { TextUnit } from '../../types';
 const TextUnitLight: FC<{ dataset: string; textUnit: TextUnit }> = ({ dataset, textUnit }) => {
   return (
     <article className="mb-4">
-      <h2 className="fs-4">
+      <h2 className="fs-4 mb-0">
         <a href={getTextUnitURL(dataset, textUnit.id)}>{textUnit.label}</a>
       </h2>
 
@@ -16,7 +16,7 @@ const TextUnitLight: FC<{ dataset: string; textUnit: TextUnit }> = ({ dataset, t
       {!!textUnit.tags?.length && (
         <ul className="list-unstyled">
           {textUnit.tags.map((tag) => (
-            <span key={tag} className="badge rounded-pill bg-primary me-2">
+            <span key={tag} className="badge rounded-pill bg-primary me-2 small">
               {tag}
             </span>
           ))}

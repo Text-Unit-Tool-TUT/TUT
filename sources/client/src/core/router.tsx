@@ -1,11 +1,13 @@
 import { createBrowserRouter } from 'react-router-dom';
 
-import Index from '../components/homepage';
+import Dataset from '../components/dataset';
+import HomePage from '../components/homepage';
+import { homePageLoader } from '../components/homepage/homePageLoader';
 import TextPage from '../components/textpage';
 import { textPageLoader } from '../components/textpage/textPageLoader';
 import { AppContextType } from './context';
 
-export function getHomePageURL(dataset: string) {
+export function getDatasetURL(dataset: string) {
   return `/${dataset}`;
 }
 
@@ -16,8 +18,13 @@ export function getTextUnitURL(dataset: string, unitId: string) {
 export function getRouter(ctx: AppContextType) {
   return createBrowserRouter([
     {
-      path: getHomePageURL(':dataset'),
-      element: <Index />,
+      path: '/',
+      element: <HomePage />,
+      loader: (params) => homePageLoader(ctx, params),
+    },
+    {
+      path: getDatasetURL(':dataset'),
+      element: <Dataset />,
     },
     {
       path: getTextUnitURL(':dataset', ':unitId'),
