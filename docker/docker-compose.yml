@@ -35,6 +35,9 @@ services:
       - ${PROJECT_PATH}/sources:/sources
     environment:
       - POSTGRES_URL=${POSTGRES_URL}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
       - ELASTICSEARCH_URL=${ELASTICSEARCH_URL}
       - DATA_FOLDER=${DATA_FOLDER}
       - DATA_URL=${DATA_URL}
