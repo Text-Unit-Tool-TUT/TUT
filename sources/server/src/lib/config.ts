@@ -1,5 +1,3 @@
-console.log('CONFIG.TS');
-
 export default {
   server: {
     port: process.env.SERVER_PORT || 3000,

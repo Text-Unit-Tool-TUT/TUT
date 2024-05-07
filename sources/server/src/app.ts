@@ -8,7 +8,7 @@ import express, {
 import swaggerUi from 'swagger-ui-express';
 import { ValidateError } from 'tsoa';
 
-import { RegisterRoutes } from '../build/routes';
+import { RegisterRoutes } from './generated/routes';
 
 export const app = express();
 
@@ -22,7 +22,7 @@ app.use(json());
 
 // Expose Swagger doc endpoint
 app.use('/swagger', swaggerUi.serve, async (_req: ExRequest, res: ExResponse) => {
-  return res.send(swaggerUi.generateHTML(await import('../build/swagger.json')));
+  return res.send(swaggerUi.generateHTML(await import('./generated/swagger.json')));
 });
 
 // Improve errors handling
