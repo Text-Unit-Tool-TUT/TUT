@@ -11,7 +11,8 @@
   },
   "workspaces": [
     "admin",
-    "client"
+    "client",
+    "server"
   ],
   "engines": {
     "node": ">=20"
@@ -19,11 +20,12 @@
   "scripts": {
     "clean": "npm run clean --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
-    "dev": "concurrently -n admin,client 'npm run dev --workspace=@tut/admin' 'npm run dev --workspace=@tut/client'",
-    "start": "concurrently -n admin,client 'npm run start --workspace=@tut/admin' 'npm run start --workspace=@tut/client'",
+    "dev": "concurrently -n admin,client,server 'npm run dev --workspace=@tut/admin' 'npm run dev --workspace=@tut/client' 'npm run dev --workspace=@tut/server'",
+    "start": "concurrently -n admin,client,server 'npm run start --workspace=@tut/admin' 'npm run start --workspace=@tut/client' 'npm run start --workspace=@tut/server'",
     "test": "npm run test --workspaces --if-present"
   },
   "devDependencies": {
+    "@trivago/prettier-plugin-sort-imports": "^4.3.0",
     "@types/react": "^18.2.40",
     "@types/react-dom": "^18.2.0",
     "@typescript-eslint/eslint-plugin": "^7.3.1",

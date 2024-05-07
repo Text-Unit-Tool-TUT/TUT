@@ -1,0 +1,44 @@
+import { MsearchResponseItem } from '@elastic/elasticsearch/lib/api/types';
+
+import { client } from '../lib/elastic';
+import { Document, FullDocument, TextUnit } from '../types';
+
+export class DocumentsService {
+  public async get(dataset: string, id: string): Promise<FullDocument> {
+    const { responses } = await client.msearch({
+      searches: [
+        { index: `${dataset}_document` },
+        {
+          query: {
+            ids: {
+              values: [id],
+            },
+          },
+        },
+        { index: `${dataset}_textunit` },
+        {
+          query: {
+            term: {
+              'document.keyword': {
+                value: id,
+              },
+            },
+          },
+        },
+      ],
+    });
+
+    const [docResp, unitsResp] = responses as [
+      MsearchResponseItem<Document>,
+      MsearchResponseItem<TextUnit>,
+    ];
+
+    if ('error' in docResp) throw new Error(docResp.error.type);
+    if ('error' in unitsResp) throw new Error(unitsResp.error.type);
+
+    return {
+      document: docResp.hits.hits[0]._source as Document,
+      textUnits: unitsResp.hits.hits.map((hit) => hit._source as TextUnit),
+    };
+  }
+}
