@@ -2,14 +2,13 @@ import { IndicesCreateRequest } from '@elastic/elasticsearch/lib/api/types';
 import { omit } from 'lodash';
 
 import { indexConfig } from '../../config/elastic-default-indices';
-import { DataSet, ModelNameType, ProcessedDataTypes } from '../../types';
+import { DataSet, Media, ModelNameType, ProcessedDataTypes } from '../../types';
 import { ElasticSearch } from '../db/Elasticsearch';
 import { Postgres } from '../db/Postgres';
+import { getESMappings } from './elasticMappings';
 import { mediaManyToManyTableNames } from './mediaManyToMany';
 
-abstract class AbstractDataManager<
-  T extends { id: string; label: string } = { id: string; label: string },
-> {
+abstract class AbstractDataManager<T extends { id: string; label: string }, ES extends T = T> {
   /**
    * Model name
    */
@@ -37,6 +36,7 @@ abstract class AbstractDataManager<
     this.modelName = modelName;
     this.postgres = Postgres.getInstance();
     this.elastic = ElasticSearch.getInstance();
+
     this.elasticIndexConfig = elasticIndexConfig || indexConfig;
   }
 
@@ -52,15 +52,18 @@ abstract class AbstractDataManager<
     // Create the new index
     const aliasName = this.getEsName(slug);
     const indexName = `${aliasName}_${Date.now()}`;
-    await this.elastic.createIndex(indexName, this.elasticIndexConfig);
+
+    const config = await getESMappings(datasetId, this.modelName);
+    console.log(JSON.stringify(config, null, 2));
+    await this.elastic.createIndex(indexName, config);
 
     // Data import in ES
     // Check if the pg table exist before.This can happen at dataset creation
     const tableExist = await this.postgres.isTableExist(this.getPgName(slug));
     if (tableExist) {
-      const result = await this.findAll(slug);
+      const result = await this.getElasticPayload(slug);
       console.log(`bulk insert ${result.length}`);
-      await this.elastic.bulkImport(indexName, result);
+      await this.elastic.bulkImport<ES>(indexName, result);
     }
 
     // Update the alias and delete previous indices
@@ -81,11 +84,11 @@ abstract class AbstractDataManager<
     const slug = await this.getDataSetSlug(datasetId);
 
     // Get the data
-    const element = await this.findById(slug, id);
+    const [element] = await this.getElasticPayload(slug, id);
     if (!element) throw new Error('Not found');
 
     // Index the data in ES
-    this.elastic.indexDocument(this.getEsName(slug), element);
+    this.elastic.indexDocument<ES>(this.getEsName(slug), element);
   }
 
   /**
@@ -165,6 +168,16 @@ abstract class AbstractDataManager<
   }
 
   /**
+   * ES data payload
+   */
+  protected getElasticPayload(slug: string, id?: string): Promise<ES[]> {
+    // by default return the postgres version
+    return this.postgres.sql<
+      ES[]
+    >`SELECT * FROM ${this.getPgName(slug)} ${id !== undefined ? this.postgres.sql` WHERE id = ${id} LIMIT 1` : this.postgres.sql``}`;
+  }
+
+  /**
    * Insert Media to Model
    */
   protected async addMediaTo(slug: string, mediaId: string | number, modelId: string | number) {
@@ -181,6 +194,28 @@ abstract class AbstractDataManager<
     }
     throw new Error('Cant add Media to itself');
   }
+  /**
+   * Get Medias of Model
+   */
+
+  protected async getMedias(slug: string, modelId: string | number) {
+    // Keystone/prisma implicit manytomany tables use a structure defined by alphabetic order or linked table names
+    // A field refers to the lower table name in alphabetic order
+    // B field refers to the later table name in alphabetic order
+    if (this.modelName !== 'Media') {
+      const modelManyToManyField = 'Media' < this.modelName ? 'B' : 'A';
+      const mediaManyToManyField = 'Media' < this.modelName ? 'A' : 'B';
+
+      const medias = await this.postgres.sql<
+        Media[]
+      >`SELECT media.* FROM ${this.postgres.sql(mediaManyToManyTableNames[this.modelName](slug))}
+        LEFT JOIN ${this.postgres.sql(`${slug}_Media`)} media ON media.id = ${this.postgres.sql(mediaManyToManyField)}
+        WHERE
+        ${this.postgres.sql(modelManyToManyField)} = ${modelId}`;
+      return medias;
+    }
+    throw new Error('Cant add Media to itself');
+  }
 
   /**
    * Insert one row
@@ -194,7 +229,7 @@ abstract class AbstractDataManager<
       Promise.all(
         data.medias.map(async (mediaId) => {
           return await this.addMediaTo(slug, mediaId, data.id as string | number);
-        })
+        }),
       );
     }
     return r;

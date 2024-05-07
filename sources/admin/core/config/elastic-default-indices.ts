@@ -38,21 +38,27 @@ export const indexConfig: Omit<IndicesCreateRequest, 'index'> = {
         type: 'keyword',
         store: true,
       },
+      textunit: {
+        properties: {
+          content: {
+            type: 'text',
+            fielddata: true,
+            analyzer: 'TopAnalyzer',
+            search_analyzer: 'TopAnalyzer',
+          },
+          vector: {
+            type: 'dense_vector',
+            dims: 96,
+          },
+        },
+      },
     },
     dynamic_templates: [
       {
         strings: {
           match_mapping_type: 'string',
           mapping: {
-            type: 'text',
-            fielddata: true,
-            analyzer: 'TopAnalyzer',
-            search_analyzer: 'TopAnalyzer',
-            fields: {
-              raw: {
-                type: 'keyword',
-              },
-            },
+            type: 'keyword',
           },
         },
       },

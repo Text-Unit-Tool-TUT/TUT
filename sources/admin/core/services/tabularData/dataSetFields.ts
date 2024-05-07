@@ -1,15 +1,14 @@
-import { isNaN, mapValues } from 'lodash';
-
 import { BaseFields } from '@keystone-6/core';
 import { integer, json, text } from '@keystone-6/core/fields';
 import { BaseListTypeInfo } from '@keystone-6/core/types';
+import { isNaN, mapValues } from 'lodash';
 
 import { isoDate } from '../../components/IsoDateField';
 import { EXTRA_FIELD_TYPES_STR, ExtraFieldTypes, FieldType, ProcessedDataTypes } from '../../types';
 import { slugify } from '../../utils/slugs';
 
 export const keystoneFields = (
-  specifications?: Record<string, FieldType>
+  specifications?: Record<string, FieldType>,
 ): BaseFields<BaseListTypeInfo> => {
   if (!specifications) return {};
   const extraModel = mapValues(specifications, (fieldType) => {
@@ -51,8 +50,8 @@ export function castFieldValue(_value: string | number, spec: FieldType): Proces
       values = values.map((value) => {
         try {
           //TODO: should we return a real date or a string representation is better?
-          new Date(value);
-          return value;
+          const date = new Date(value);
+          return date.toISOString();
         } catch (error) {
           console.log(error);
           throw new Error(`value ${value} is not a valid date`);
@@ -78,6 +77,6 @@ export const castFieldKey = (key: string) => {
     }
   }
   throw new Error(
-    `Column name "${key}" does not respect mandatory syntax 'field:type' or 'field:type[]' type must be one of ${EXTRA_FIELD_TYPES_STR}`
+    `Column name "${key}" does not respect mandatory syntax 'field:type' or 'field:type[]' type must be one of ${EXTRA_FIELD_TYPES_STR}`,
   );
 };

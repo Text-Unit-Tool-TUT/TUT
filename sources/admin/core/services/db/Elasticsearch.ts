@@ -112,7 +112,7 @@ export class ElasticSearch {
   async createIndexAlias(
     name: string,
     index: string,
-    body?: Omit<IndicesPutAliasRequest, 'index' | 'name'>
+    body?: Omit<IndicesPutAliasRequest, 'index' | 'name'>,
   ): Promise<string[] | null> {
     let previousIndex: string[] | null = null;
     let needToBeCreated = true;
@@ -128,7 +128,7 @@ export class ElasticSearch {
         needToBeCreated = false;
       } else {
         await Promise.all(
-          Object.keys(alias).map((i) => this.client.indices.deleteAlias({ index: i, name }))
+          Object.keys(alias).map((i) => this.client.indices.deleteAlias({ index: i, name })),
         );
         previousIndex = Object.keys(alias);
       }
@@ -179,7 +179,7 @@ export class ElasticSearch {
       // Check if it's on the same index
       const alias = await this.client.indices.getAlias({ name });
       await Promise.all(
-        Object.keys(alias).map((i) => this.client.indices.deleteAlias({ index: i, name }))
+        Object.keys(alias).map((i) => this.client.indices.deleteAlias({ index: i, name })),
       );
 
       return true;
@@ -196,7 +196,7 @@ export class ElasticSearch {
    */
   async bulkImport<T extends { id: string }>(
     index: string,
-    data: Array<T>
+    data: Array<T>,
   ): Promise<BulkErrorReport> {
     const report: BulkErrorReport = [];
 
@@ -233,7 +233,7 @@ export class ElasticSearch {
   /**
    * Index a document in the specified ES index.
    */
-  async indexDocument<T extends { id: string }>(index: string, document: T): Promise<void> {
+  async indexDocument<ES extends { id: string }>(index: string, document: ES): Promise<void> {
     await this.client.index({ index, document });
   }
 

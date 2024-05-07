@@ -33,7 +33,24 @@ export interface TextUnit {
   content: string;
   indexInDocument: string;
   vector: number[];
+  document: string;
+  source: string;
+  parent: string;
+  medias: string[];
+  tags: string[];
 }
+
+export type WithExtraFields<T> = T & Record<string, ProcessedDataTypes>;
+
+export type TextUnitExtraEs = {
+  id: string;
+  textunit: WithExtraFields<TextUnit>;
+  document: WithExtraFields<Document>;
+  collection: WithExtraFields<Collection>;
+  source: WithExtraFields<Source>;
+  medias: WithExtraFields<Media>[];
+  parent?: WithExtraFields<TextUnit>;
+};
 
 export interface Source {
   id: string;
@@ -63,7 +80,7 @@ export interface ImportErrors {
 // EXTRA FIELD TYPES
 // ~~~~~~~~~~~~~~~~~
 
-export const EXTRA_FIELD_TYPES = ['text', 'number', 'date'] as const; //TODO: more types
+export const EXTRA_FIELD_TYPES = ['text', 'number', 'date', 'content'] as const; //TODO: more types
 export const EXTRA_FIELD_TYPES_STR = EXTRA_FIELD_TYPES as unknown as string[];
 export type ExtraFieldTypes = (typeof EXTRA_FIELD_TYPES)[number];
 export interface FieldType {
@@ -90,7 +107,7 @@ export const MANDATORY_MODEL_FIELDS: Record<ModelNameType, string[]> = {
     'content',
     'indexInDocument',
     'tags',
-    // those Foreign Key fields will be renamed with the '_id' suffix to meet Keystone schema
+    // those Foreign Key fields will be renamed without the '_id' suffix to meet Keystone schema
     'document_id',
     'source_id',
     'parent_id',
