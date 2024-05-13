@@ -53,6 +53,11 @@ export type TextUnitExtraEs = Omit<
   parent?: WithExtraFields<TextUnit>;
 };
 
+export type DocumentExtraEs = Omit<Document, 'collection' | 'medias'> & {
+  collection: WithExtraFields<Collection>;
+  medias: WithExtraFields<Media>[];
+};
+
 export interface Source {
   id: string;
   label: string;
