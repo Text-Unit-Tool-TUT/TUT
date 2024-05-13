@@ -32,11 +32,11 @@ export class TextUnitManager extends AbstractDataManager<TextUnit, TextUnitExtra
     const _textUnitsEs = await this.postgres.sql<
       {
         _textunit: WithExtraFields<TextUnit>;
-        _document: Document;
-        _source: Source;
-        _collection: Collection;
-        _parent?: TextUnit;
-        _medias: Media[];
+        _document: WithExtraFields<Document>;
+        _source: WithExtraFields<Source>;
+        _collection: WithExtraFields<Collection>;
+        _parent?: WithExtraFields<TextUnit>;
+        _medias: WithExtraFields<Media>[];
       }[]
     >`SELECT to_json(textunit.*) as _textunit, to_json(_document.*) as _document,  to_json(_source.*) as _source, to_json(_collection.*) as _collection, to_json(_parent.*) AS _parent, to_json(_medias.*) AS _medias FROM ${this.getPgName(slug)} textunit
         LEFT JOIN ${this.postgres.sql(`${slug}_Document`)} _document ON _document.id = textunit.document
