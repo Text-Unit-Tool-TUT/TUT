@@ -40,16 +40,17 @@ export interface TextUnit {
   tags: string[];
 }
 
-export type WithExtraFields<T> = T & Record<string, ProcessedDataTypes>;
+export type WithExtraFields<T> = T & Record<Exclude<string, keyof T>, ProcessedDataTypes>;
 
-export type TextUnitExtraEs = {
-  id: string;
-  textunit: WithExtraFields<TextUnit>;
-  document: WithExtraFields<Document>;
-  collection: WithExtraFields<Collection>;
-  source: WithExtraFields<Source>;
-  medias: WithExtraFields<Media>[];
-  parent?: WithExtraFields<TextUnit>;
+export type TextUnitExtraEs = Omit<
+  TextUnit,
+  'document' | 'collection' | 'source' | 'medias' | 'parent'
+> & {
+  document: Document;
+  collection: Collection;
+  source: Source;
+  medias: Media[];
+  parent?: TextUnit;
 };
 
 export interface Source {

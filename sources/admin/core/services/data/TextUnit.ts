@@ -32,11 +32,11 @@ export class TextUnitManager extends AbstractDataManager<TextUnit, TextUnitExtra
     const _textUnitsEs = await this.postgres.sql<
       {
         _textunit: WithExtraFields<TextUnit>;
-        _document: WithExtraFields<Document>;
-        _source: WithExtraFields<Source>;
-        _collection: WithExtraFields<Collection>;
-        _parent?: WithExtraFields<TextUnit>;
-        _medias: WithExtraFields<Media>[];
+        _document: Document;
+        _source: Source;
+        _collection: Collection;
+        _parent?: TextUnit;
+        _medias: Media[];
       }[]
     >`SELECT to_json(textunit.*) as _textunit, to_json(_document.*) as _document,  to_json(_source.*) as _source, to_json(_collection.*) as _collection, to_json(_parent.*) AS _parent, to_json(_medias.*) AS _medias FROM ${this.getPgName(slug)} textunit
         LEFT JOIN ${this.postgres.sql(`${slug}_Document`)} _document ON _document.id = textunit.document
@@ -48,8 +48,7 @@ export class TextUnitManager extends AbstractDataManager<TextUnit, TextUnitExtra
     
       ${id !== undefined ? this.postgres.sql` WHERE textunit.id = ${id} LIMIT 1` : this.postgres.sql``}`;
     const textUnitEs = _textUnitsEs.map((tu) => ({
-      id: tu._textunit.id,
-      textunit: tu._textunit,
+      ...tu._textunit,
       // replace FK id by the join results
       document: tu._document,
       source: tu._source,
@@ -57,7 +56,6 @@ export class TextUnitManager extends AbstractDataManager<TextUnit, TextUnitExtra
       parent: tu._parent,
       medias: tu._medias,
     }));
-    console.log(JSON.stringify(textUnitEs, null, 2));
 
     return textUnitEs;
   }

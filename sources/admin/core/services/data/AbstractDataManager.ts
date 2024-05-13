@@ -1,14 +1,15 @@
-import { IndicesCreateRequest } from '@elastic/elasticsearch/lib/api/types';
 import { omit } from 'lodash';
 
-import { indexConfig } from '../../config/elastic-default-indices';
 import { DataSet, Media, ModelNameType, ProcessedDataTypes } from '../../types';
 import { ElasticSearch } from '../db/Elasticsearch';
 import { Postgres } from '../db/Postgres';
 import { getESMappings } from './elasticMappings';
 import { mediaManyToManyTableNames } from './mediaManyToMany';
 
-abstract class AbstractDataManager<T extends { id: string; label: string }, ES extends T = T> {
+abstract class AbstractDataManager<
+  T extends { id: string; label: string },
+  ES extends { id: string; label: string } = T,
+> {
   /**
    * Model name
    */
@@ -25,19 +26,12 @@ abstract class AbstractDataManager<T extends { id: string; label: string }, ES e
   protected elastic: ElasticSearch;
 
   /**
-   * ES Index configuration
-   */
-  private elasticIndexConfig: Omit<IndicesCreateRequest, 'index'>;
-
-  /**
    * Default constructor
    */
-  constructor(modelName: ModelNameType, elasticIndexConfig?: Omit<IndicesCreateRequest, 'index'>) {
+  constructor(modelName: ModelNameType) {
     this.modelName = modelName;
     this.postgres = Postgres.getInstance();
     this.elastic = ElasticSearch.getInstance();
-
-    this.elasticIndexConfig = elasticIndexConfig || indexConfig;
   }
 
   /**
@@ -54,7 +48,7 @@ abstract class AbstractDataManager<T extends { id: string; label: string }, ES e
     const indexName = `${aliasName}_${Date.now()}`;
 
     const config = await getESMappings(datasetId, this.modelName);
-    console.log(JSON.stringify(config, null, 2));
+
     await this.elastic.createIndex(indexName, config);
 
     // Data import in ES
