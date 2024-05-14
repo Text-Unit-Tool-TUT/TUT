@@ -1,3 +1,3 @@
-export function wait(t: number): Promise<void> {
+export function wait(t = 0): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, t));
 }

@@ -16,9 +16,17 @@ export async function loadDatasets() {
   return res.data;
 }
 
-export async function searchTextsUnits({ dataset, query }: { dataset: string; query: string }) {
+export async function searchTextsUnits({
+  dataset,
+  query,
+  from,
+}: {
+  dataset: string;
+  query: string;
+  from: number;
+}) {
   const client = await api.getClient<APIClient>();
-  const res = await client.SearchTextUnits({ query, datasetId: dataset, from: 0 });
+  const res = await client.SearchTextUnits({ query, datasetId: dataset, from });
 
   return res.data;
 }
