@@ -1,8 +1,7 @@
-import { Client as ESClient } from '@elastic/elasticsearch';
 import { createContext, useContext } from 'react';
 
 export type AppContextType = {
-  esClient: ESClient;
+  // TODO
 };
 
 export const AppContext = createContext(null as unknown as AppContextType);

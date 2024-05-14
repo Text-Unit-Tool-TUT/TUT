@@ -2,30 +2,28 @@ import { FC, useEffect, useState } from 'react';
 import { useLocation, useParams } from 'react-router';
 import { Link } from 'react-router-dom';
 
-import { useAppContext } from '../../core/context';
-import { searchTextsUnits } from '../../core/elastic';
-import { TextUnit } from '../../types';
+import { searchTextsUnits } from '../../core/api';
+import { Components } from '../../generated/openapi';
 import TextUnitLight from '../data/TextUnitLight';
 import NavBar from '../layout/NavBar';
 import Search, { SEARCH_QUERY_KEY } from './Search';
 
 const Dataset: FC = () => {
   const { dataset = '' } = useParams();
-  const { esClient } = useAppContext();
   const { search } = useLocation();
   const queryParams = new URLSearchParams(search);
   const registeredQuery = queryParams.get(SEARCH_QUERY_KEY) || undefined;
   const [state, setState] = useState<
     | { type: 'idle' }
     | { type: 'loading' }
-    | { type: 'data'; data: TextUnit[] }
+    | { type: 'data'; data: Components.Schemas.TextUnit[] }
     | { type: 'error'; error?: string }
   >({ type: 'idle' });
 
   useEffect(() => {
     if (registeredQuery && dataset) {
       setState({ type: 'loading' });
-      searchTextsUnits(esClient, { dataset, query: registeredQuery })
+      searchTextsUnits({ dataset, query: registeredQuery })
         .then((units) => {
           setState({ type: 'data', data: units });
         })

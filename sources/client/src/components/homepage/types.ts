@@ -1,3 +1,3 @@
-import { Dataset } from '../../types';
+import { Components } from '../../generated/openapi';
 
-export type HomePagePayload = { datasets: Dataset[] };
+export type HomePagePayload = { datasets: Components.Schemas.Dataset[] };

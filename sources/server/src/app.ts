@@ -21,8 +21,13 @@ app.use(
 app.use(json());
 
 // Expose Swagger doc endpoint
-app.use('/swagger', swaggerUi.serve, async (_req: ExRequest, res: ExResponse) => {
+app.use('/api/swagger', swaggerUi.serve, async (_req: ExRequest, res: ExResponse) => {
   return res.send(swaggerUi.generateHTML(await import('./generated/swagger.json')));
+});
+
+// Expose swagger.json
+app.use('/api/swagger.json', swaggerUi.serve, async (_req: ExRequest, res: ExResponse) => {
+  return res.send(JSON.stringify(await import('./generated/swagger.json')));
 });
 
 // Improve errors handling

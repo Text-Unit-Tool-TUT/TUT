@@ -9,7 +9,9 @@ import { TextPagePayload } from './types';
 
 const TextPage: FC = () => {
   const { dataset = '' } = useParams();
-  const { textUnit } = useLoaderData() as TextPagePayload;
+  const {
+    document: { document, textUnits },
+  } = useLoaderData() as TextPagePayload;
 
   return (
     <>
@@ -25,7 +27,7 @@ const TextPage: FC = () => {
               <Link to={getDatasetURL(dataset)}>{dataset}</Link>
             </li>
             <li className="breadcrumb-item active" aria-current="page">
-              {textUnit.id}
+              {document.id}
             </li>
           </ol>
         </nav>
@@ -33,7 +35,9 @@ const TextPage: FC = () => {
 
       <main className="container">
         <section className="row">
-          <TextUnitFull dataset={dataset} textUnit={textUnit} />
+          {textUnits.map((textUnit) => (
+            <TextUnitFull key={textUnit.id} dataset={dataset} textUnit={textUnit} />
+          ))}
         </section>
       </main>
     </>

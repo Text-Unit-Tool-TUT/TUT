@@ -12,7 +12,7 @@
     "plugin:prettier/recommended", // Prettier plugin integration
     "plugin:react-hooks/recommended" // Recommended rules for React hooks
   ],
-  "ignorePatterns": ["dist"],
+  "ignorePatterns": ["dist", "generated"],
   "rules": {
     "react/prop-types": "off",
     "react/react-in-jsx-scope": "off",

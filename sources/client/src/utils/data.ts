@@ -1,9 +1,9 @@
 import { faker } from '@faker-js/faker';
 import { random, times } from 'lodash';
 
-import { TextUnit } from '../types';
+import { Components } from '../generated/openapi';
 
-export function fakeTextUnit(): TextUnit {
+export function fakeTextUnit(): Components.Schemas.TextUnit {
   return {
     id: faker.string.uuid(),
     label: faker.lorem.sentence(),
@@ -15,6 +15,6 @@ export function fakeTextUnit(): TextUnit {
     document: 'some_document',
   };
 }
-export function fakeTextUnits(count: number): TextUnit[] {
+export function fakeTextUnits(count: number): Components.Schemas.TextUnit[] {
   return times(count, fakeTextUnit);
 }

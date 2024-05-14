@@ -11,8 +11,12 @@ export function getDatasetURL(dataset: string) {
   return `/${dataset}`;
 }
 
-export function getTextUnitURL(dataset: string, unitId: string) {
-  return `/${dataset}/text/${unitId}`;
+export function getDocumentURL(dataset: string, document: string) {
+  return `/${dataset}/document/${document}`;
+}
+
+export function getTextUnitURL(dataset: string, document: string, unitId?: string) {
+  return `${getDocumentURL(dataset, document)}/textunit/${unitId}`;
 }
 
 export function getRouter(ctx: AppContextType) {
@@ -27,7 +31,7 @@ export function getRouter(ctx: AppContextType) {
       element: <Dataset />,
     },
     {
-      path: getTextUnitURL(':dataset', ':unitId'),
+      path: getTextUnitURL(':dataset', ':documentId', ':unitId'),
       element: <TextPage />,
       loader: (params) => textPageLoader(ctx, params),
     },

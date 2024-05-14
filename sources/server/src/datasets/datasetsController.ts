@@ -2,7 +2,7 @@ import { Controller, Get, Path, Route } from 'tsoa';
 
 import { DatasetsService } from './datasetsService';
 
-@Route('datasets')
+@Route('api/datasets')
 export class DatasetsController extends Controller {
   @Get('/')
   public async listDatasets() {

@@ -1,13 +1,13 @@
-import { loadTextUnit } from '../../core/elastic';
+import { loadDocument } from '../../core/api';
 import { DataLoader } from '../../types';
 import { TextPageParams, TextPagePayload } from './types';
 
 export const textPageLoader: DataLoader<TextPageParams, TextPagePayload> = async (
-  { esClient },
-  { params: { dataset, unitId } },
+  _context,
+  { params: { dataset, documentId } },
 ) => {
   if (!dataset) throw new Error('Required dataset slug is missing');
-  if (!unitId) throw new Error('Required text unit ID is missing');
+  if (!documentId) throw new Error('Required document ID is missing');
 
-  return { textUnit: await loadTextUnit(esClient, { dataset, unitId }) };
+  return { document: await loadDocument({ dataset, documentId }) };
 };

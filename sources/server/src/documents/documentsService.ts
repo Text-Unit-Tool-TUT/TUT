@@ -35,6 +35,8 @@ export class DocumentsService {
 
     if ('error' in docResp) throw new Error(docResp.error.type);
     if ('error' in unitsResp) throw new Error(unitsResp.error.type);
+    if (!docResp.hits.hits.length)
+      throw new Error(`Document ${id} not found in dataset ${dataset}.`);
 
     return {
       document: docResp.hits.hits[0]._source as Document,
