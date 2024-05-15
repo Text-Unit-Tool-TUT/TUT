@@ -1,7 +1,7 @@
 import { ListSchemaConfig, list } from '@keystone-6/core';
-import { json, relationship, select, text } from '@keystone-6/core/fields';
-
+import { float, json, relationship, select, text } from '@keystone-6/core/fields';
 import { keys, values } from 'lodash';
+
 import { getIsDatasetAdmin, isServerAdmin } from './auth';
 import { CollectionManager } from './services/data/Collection';
 import { DocumentManager } from './services/data/Document';
@@ -11,6 +11,7 @@ import { TextUnitManager } from './services/data/TextUnit';
 import { keystoneFields } from './services/tabularData/dataSetFields';
 import { readExtraFieldsSchemaFromFile } from './services/tabularData/extraFieldsSerialisation';
 import { ModelNameType } from './types';
+import { readOnlyFieldUI } from './utils/ui';
 
 export const generateDataSetsSchemas = (): ListSchemaConfig => {
   const dataSetsSchemas: ListSchemaConfig = {};
@@ -37,8 +38,26 @@ export const generateDataSetsSchemas = (): ListSchemaConfig => {
       fields: {
         label: text(),
         content: text({ validation: { isRequired: true } }),
-        vector: json(),
-        //TODO: media
+        vector: json({
+          ui: {
+            ...readOnlyFieldUI,
+          },
+        }),
+        embedding: json({
+          ui: {
+            ...readOnlyFieldUI,
+          },
+        }),
+        cluster: text({
+          ui: {
+            ...readOnlyFieldUI,
+          },
+        }),
+        clusterProbability: float({
+          ui: {
+            ...readOnlyFieldUI,
+          },
+        }),
         document: relationship({
           ref: `${ListName('Document')}.textUnits`,
         }),
@@ -47,18 +66,6 @@ export const generateDataSetsSchemas = (): ListSchemaConfig => {
         parent: relationship({ ref: ListName('TextUnit') }),
         medias: relationship({ ref: `${ListName('Media')}.textUnits`, many: true }),
         tags: json(),
-        // tags: relationship({
-        //   ref: `${ListName('Tag')}.textUnits`,
-        //   many: true,
-        //   ui: {
-        //     displayMode: 'cards',
-        //     cardFields: ['name'],
-        //     inlineEdit: { fields: ['name'] },
-        //     linkToItem: true,
-        //     inlineConnect: true,
-        //     inlineCreate: { fields: ['name'] },
-        //   },
-        // }),
         ...keystoneFields(dataSetExtraFieldsSchema.extraFieldsSchema?.TextUnit),
       },
       hooks: {

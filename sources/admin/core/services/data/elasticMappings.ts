@@ -31,15 +31,38 @@ export async function getESMappings(
   const [{ extraFieldsSchema }] = await postgres.sql<
     { extraFieldsSchema: ExtraFieldSchema }[]
   >`SELECT ${postgres.sql('extraFieldsSchema')} from ${postgres.sql('DataSet')} where id=${datasetId} LIMIT 1`;
-  console.log(datasetId, JSON.stringify(extraFieldsSchema));
+
   switch (modelName) {
     case 'TextUnit':
       return {
         mappings: {
           properties: {
-            textunit: {
-              properties: _getEsProperties(extraFieldsSchema.TextUnit),
+            id: {
+              type: 'keyword',
+              store: true,
             },
+            label: {
+              type: 'keyword',
+              store: true,
+            },
+            content: {
+              type: 'text',
+              fielddata: true,
+              analyzer: 'TopAnalyzer',
+              search_analyzer: 'TopAnalyzer',
+            },
+            vector: {
+              type: 'dense_vector',
+              dims: 96,
+            },
+            cluster: {
+              type: 'keyword',
+            },
+            clusterProbability: {
+              type: 'float',
+            },
+            embedding: { type: 'geo_point' },
+            ..._getEsProperties(extraFieldsSchema.TextUnit),
             document: {
               properties: _getEsProperties(extraFieldsSchema.Document),
             },

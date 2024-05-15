@@ -1,11 +1,13 @@
 import type { Request, Response } from 'express';
+import { last, sortBy } from 'lodash';
 import { exec as _exec } from 'node:child_process';
 import util from 'node:util';
 import pm2 from 'pm2';
-const exec = util.promisify(_exec);
 
-import { last, sortBy } from 'lodash';
 import { DatasetManager } from '../services/data/Dataset';
+import { DataSetStatusEnum } from '../types';
+
+const exec = util.promisify(_exec);
 
 const embeddingsPm2Name = (slug: string) => `${slug}_embeddings`;
 
@@ -20,7 +22,7 @@ export async function generateEmbeddings(req: Request, res: Response) {
       // generate embeddings for newly created textunit
       //TODO: call pm2.start instead ?
       await exec(
-        `npm run --silent pm2 -- start "./core/services/embeddings/.venv/bin/python ./core/services/embeddings/embeddings.py ${dataSet.slug}" --no-autorestart --name ${embeddingsPm2Name(dataSet.slug)}`
+        `npm run --silent pm2 -- start "./core/services/embeddings/.venv/bin/python ./core/services/embeddings/embeddings.py ${dataSet.slug}" --no-autorestart --name ${embeddingsPm2Name(dataSet.slug)}`,
       );
       const message = `Generating embeddings for ${dataSet.slug}...`;
       console.log(message);
@@ -40,7 +42,7 @@ export async function getEmbeddingsProcessStatus(req: Request, res: Response) {
     const dataSet = await dataSetManager.findById(dataSetId);
 
     if (dataSet) {
-      if (dataSet.status === 'imported') {
+      if (dataSet.status === DataSetStatusEnum.DataImported) {
         // ask pm2 for processes status
         const { stdout } = await exec(`npm run --silent pm2 -- jlist`);
 
@@ -48,7 +50,7 @@ export async function getEmbeddingsProcessStatus(req: Request, res: Response) {
           pm2_env: { created_at: number };
         })[];
         const embeddingsProcesses = pm2List.filter(
-          (p) => p.name === embeddingsPm2Name(dataSet.slug)
+          (p) => p.name === embeddingsPm2Name(dataSet.slug),
         );
 
         if (embeddingsProcesses.length === 0) res.json({ status: 'never_started' }).end();
@@ -57,7 +59,7 @@ export async function getEmbeddingsProcessStatus(req: Request, res: Response) {
           res.json({ status: lastProcess?.pm2_env.status }).end();
         }
       } else {
-        if (dataSet.status === 'embeddings_done') res.json({ status: 'done' }).end();
+        if (dataSet.status === DataSetStatusEnum.EmbeddingsDone) res.json({ status: 'done' }).end();
       }
     } else res.status(404).send("DataSet can't be found");
   } catch (error) {

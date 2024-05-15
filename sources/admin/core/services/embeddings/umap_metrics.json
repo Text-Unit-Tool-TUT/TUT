@@ -1,0 +1,86 @@
+[
+    {
+        "value": "cosine",
+        "label": "cosine - Angular and correlation metrics"
+    },
+    {
+        "value": "correlation",
+        "label": "correlation - Angular and correlation metrics"
+    },
+    {
+        "value": "hamming",
+        "label": "hamming - Metrics for binary data"
+    },
+    {
+        "value": "jaccard",
+        "label": "jaccard - Metrics for binary data"
+    },
+    {
+        "value": "dice",
+        "label": "dice - Metrics for binary data"
+    },
+    {
+        "value": "russellrao",
+        "label": "russellrao - Metrics for binary data"
+    },
+    {
+        "value": "kulsinski",
+        "label": "kulsinski - Metrics for binary data"
+    },
+    {
+        "value": "rogerstanimoto",
+        "label": "rogerstanimoto - Metrics for binary data"
+    },
+    {
+        "value": "sokalmichener",
+        "label": "sokalmichener - Metrics for binary data"
+    },
+    {
+        "value": "sokalsneath",
+        "label": "sokalsneath - Metrics for binary data"
+    },
+    {
+        "value": "yule",
+        "label": "yule - Metrics for binary data"
+    },
+    {
+        "value": "euclidean",
+        "label": "euclidean - Minkowski style metrics"
+    },
+    {
+        "value": "manhattan",
+        "label": "manhattan - Minkowski style metrics"
+    },
+    {
+        "value": "chebyshev",
+        "label": "chebyshev - Minkowski style metrics"
+    },
+    {
+        "value": "minkowski",
+        "label": "minkowski - Minkowski style metrics"
+    },
+    {
+        "value": "canberra",
+        "label": "canberra - Miscellaneous spatial metrics"
+    },
+    {
+        "value": "braycurtis",
+        "label": "braycurtis - Miscellaneous spatial metrics"
+    },
+    {
+        "value": "haversine",
+        "label": "haversine - Miscellaneous spatial metrics"
+    },
+    {
+        "value": "mahalanobis",
+        "label": "mahalanobis - Normalized spatial metrics"
+    },
+    {
+        "value": "wminkowski",
+        "label": "wminkowski - Normalized spatial metrics"
+    },
+    {
+        "value": "seuclidean",
+        "label": "seuclidean - Normalized spatial metrics"
+    }
+]

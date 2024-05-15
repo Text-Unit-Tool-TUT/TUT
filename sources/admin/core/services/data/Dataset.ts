@@ -1,4 +1,10 @@
-import { DataSet, ImportReport, ModelNameType, ProcessedDataTypes } from '../../types';
+import {
+  DataSet,
+  DataSetStatusEnum,
+  ImportReport,
+  ModelNameType,
+  ProcessedDataTypes,
+} from '../../types';
 import { Postgres } from '../db/Postgres';
 import { computeExtraFieldsFromOriginalFile } from '../tabularData/computeExtraFieldsFromOriginalFile';
 import { writeExtraFieldSchemaFile } from '../tabularData/extraFieldsSerialisation';
@@ -68,6 +74,7 @@ export class DatasetManager {
     const dataset = await this.findById(id);
 
     // Create the index
+    //TODO: index dataset
     await this.collectionManager.indexAll(dataset.id);
     await this.documentManager.indexAll(dataset.id);
     await this.textunitManager.indexAll(dataset.id);
@@ -99,7 +106,7 @@ export class DatasetManager {
    */
   async reset(dataset: DataSet): Promise<void> {
     await this.updateExtraFieldSchema(dataset.id, null);
-    await this.updateStatus(dataset.id, 'empty');
+    await this.updateStatus(dataset.id, DataSetStatusEnum.Empty);
     await this.updateImportLog(dataset.id, null);
     await this.delete(dataset);
   }
@@ -164,14 +171,14 @@ export class DatasetManager {
           await this.updateExtraFieldSchema(id, report.extraFields);
 
           // Flag the data set as ready for insert in DB
-          await this.updateStatus(id, 'data_checked');
+          await this.updateStatus(id, DataSetStatusEnum.DataChecked);
         }
         await this.postgres
           .sql`UPDATE "DataSet" set ${this.postgres.sql({ importLog: report as any })} WHERE id=${id}`; // eslint-disable-line @typescript-eslint/no-explicit-any
         return report;
       } else {
         throw new Error(
-          "This DataSet can't be imported as there are no original data file associated"
+          "This DataSet can't be imported as there are no original data file associated",
         );
       }
     } else return null;
@@ -190,14 +197,14 @@ export class DatasetManager {
           // delegate data insertion to dataManagers
           (modelName: ModelNameType, dataToInsert: Record<string, ProcessedDataTypes>) => {
             return this.dataManagers[modelName].insertOne(dataSet.slug, dataToInsert);
-          }
+          },
         );
         const importLog: ImportReport = {
           ...dataSet.importLog,
           dataErrors,
           dataInserts,
         };
-        const newStatus: DataSet['status'] = 'imported';
+        const newStatus: DataSet['status'] = DataSetStatusEnum.DataImported;
         await this.postgres
           .sql`UPDATE "DataSet" SET ${this.postgres.sql({ importLog: importLog as any, status: newStatus })} WHERE id=${id}`; // eslint-disable-line @typescript-eslint/no-explicit-any
 

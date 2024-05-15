@@ -3,13 +3,21 @@ export * from './gql/graphql';
 
 export type ExtraFieldSchema = Record<ModelNameType, Record<string, FieldType>>;
 
-export type DataSetStatus = 'empty' | 'data_checked' | 'imported' | 'embeddings_done' | 'indexed';
+export enum DataSetStatusEnum {
+  Empty = 0,
+  DataChecked = 10,
+  DataImported = 20,
+  EmbeddingsDone = 30,
+  ReductionDone = 40,
+  ClusterDone = 50,
+  IndexUpdated = 60,
+}
 
 export interface DataSet {
   id: string;
   name: string;
   slug: string;
-  status: DataSetStatus;
+  status: DataSetStatusEnum;
   originalData_filename: string;
   originalData_filesize: number;
   extraFieldsSchema: ExtraFieldSchema;

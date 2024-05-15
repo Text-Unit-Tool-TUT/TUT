@@ -1,6 +1,6 @@
 import { IndicesCreateRequest } from '@elastic/elasticsearch/lib/api/types';
 
-export const indexConfig: Omit<IndicesCreateRequest, 'index'> = {
+export const defaultIndexConfig: Omit<IndicesCreateRequest, 'index'> = {
   settings: {
     analysis: {
       filter: {
@@ -37,20 +37,6 @@ export const indexConfig: Omit<IndicesCreateRequest, 'index'> = {
       label: {
         type: 'keyword',
         store: true,
-      },
-      textunit: {
-        properties: {
-          content: {
-            type: 'text',
-            fielddata: true,
-            analyzer: 'TopAnalyzer',
-            search_analyzer: 'TopAnalyzer',
-          },
-          vector: {
-            type: 'dense_vector',
-            dims: 96,
-          },
-        },
       },
     },
     dynamic_templates: [

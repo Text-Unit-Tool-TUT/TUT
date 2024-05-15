@@ -1,8 +1,4 @@
-import type { Context } from '.keystone/types';
 import { config } from '@keystone-6/core';
-
-// to keep this file tidy, we define our schema in a different file
-import { lists } from './schema';
 
 // authentication is configured separately here too, but you might move this elsewhere
 // when you write your list-level access control functions, as they typically rely on session data
@@ -12,15 +8,17 @@ import { checkOriginalData } from './core/rest/checkOriginalData';
 import { generateEmbeddings, getEmbeddingsProcessStatus } from './core/rest/embeddings';
 import { importOriginalData } from './core/rest/import';
 import { indexDataSet } from './core/rest/indexDataSet';
+import { reduceEmbeddings } from './core/rest/reduction';
 import { resetDataSet } from './core/rest/reset';
 import { DatasetManager } from './core/services/data/Dataset';
+import { DataSetStatusEnum } from './core/types';
+import { lists } from './schema';
+// to keep this file tidy, we define our schema in a different file
+import type { Context } from '.keystone/types';
 
 export default withAuth(
   config({
     db: {
-      // we're using sqlite for the fastest startup experience
-      //   for more information on what database might be appropriate for you
-      //   see https://keystonejs.com/docs/guides/choosing-a-database#title
       provider: 'postgresql',
       url: process.env.POSTGRES_URL || 'postgres://postgres:postgres@localhost:5432/keystone',
       enableLogging: true,
@@ -28,8 +26,7 @@ export default withAuth(
         await initializeAdminUser(context);
         // is there data insertions to be done on some datasets
         const dataSetToInsert = await context.prisma.dataSet.findMany({
-          // TODO: add a new status to trigger insertion at start-up
-          where: { status: 'data_checked', originalData_filename: { not: null } },
+          where: { status: DataSetStatusEnum.DataChecked, originalData_filename: { not: null } },
         });
         if (dataSetToInsert.length > 0) {
           const datasetManager = new DatasetManager();
@@ -42,7 +39,7 @@ export default withAuth(
                 console.error(`could not insert data into dataset ${dataSet.slug}`);
                 console.error(error);
               }
-            })
+            }),
           );
         }
       },
@@ -71,7 +68,7 @@ export default withAuth(
         app.use('/admin/api/rest', async (req, res, next) => {
           (req as typeof req & { context: Context }).context = await commonContext.withRequest(
             req,
-            res
+            res,
           );
           hasRestAPIAccess(req, res, next);
         });
@@ -79,9 +76,10 @@ export default withAuth(
         app.get('/admin/api/rest/import/:dataSetId', importOriginalData);
         app.get('/admin/api/rest/reset/:dataSetId', resetDataSet);
         app.get('/admin/api/rest/embeddings-generate/:dataSetId', generateEmbeddings);
+        app.get('/admin/api/rest/embeddings-reduce/:dataSetId', reduceEmbeddings);
         app.get('/admin/api/rest/embeddings-status/:dataSetId', getEmbeddingsProcessStatus);
         app.get('/admin/api/rest/index-dataset/:dataSetId', indexDataSet);
       },
     },
-  })
+  }),
 );

@@ -32,13 +32,21 @@ export type CreateInitialUserInput = {
 
 export type DataSet = {
   __typename?: 'DataSet';
+  embeddingsModel?: Maybe<Scalars['String']['output']>;
+  embeddingsUmapMetric?: Maybe<Scalars['String']['output']>;
+  embeddingsUmapMinDist?: Maybe<Scalars['Float']['output']>;
+  embeddingsUmapNNeighboors?: Maybe<Scalars['Int']['output']>;
   extraFieldsSchema?: Maybe<Scalars['JSON']['output']>;
+  hdbscanClusterSelectionEpsilon?: Maybe<Scalars['Float']['output']>;
+  hdbscanClusterSelectionMethod?: Maybe<Scalars['String']['output']>;
+  hdbscanMinClusterSize?: Maybe<Scalars['Int']['output']>;
+  hdbscanMinSamples?: Maybe<Scalars['Int']['output']>;
   id: Scalars['ID']['output'];
   importLog?: Maybe<Scalars['JSON']['output']>;
   name?: Maybe<Scalars['String']['output']>;
   originalData?: Maybe<FileFieldOutput>;
   slug?: Maybe<Scalars['String']['output']>;
-  status?: Maybe<DataSetStatusType>;
+  status?: Maybe<Scalars['Int']['output']>;
   users?: Maybe<Array<User>>;
   usersCount?: Maybe<Scalars['Int']['output']>;
 };
@@ -58,12 +66,20 @@ export type DataSetUsersCountArgs = {
 };
 
 export type DataSetCreateInput = {
+  embeddingsModel?: InputMaybe<Scalars['String']['input']>;
+  embeddingsUmapMetric?: InputMaybe<Scalars['String']['input']>;
+  embeddingsUmapMinDist?: InputMaybe<Scalars['Float']['input']>;
+  embeddingsUmapNNeighboors?: InputMaybe<Scalars['Int']['input']>;
   extraFieldsSchema?: InputMaybe<Scalars['JSON']['input']>;
+  hdbscanClusterSelectionEpsilon?: InputMaybe<Scalars['Float']['input']>;
+  hdbscanClusterSelectionMethod?: InputMaybe<Scalars['String']['input']>;
+  hdbscanMinClusterSize?: InputMaybe<Scalars['Int']['input']>;
+  hdbscanMinSamples?: InputMaybe<Scalars['Int']['input']>;
   importLog?: InputMaybe<Scalars['JSON']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   originalData?: InputMaybe<FileFieldInput>;
   slug?: InputMaybe<Scalars['String']['input']>;
-  status?: InputMaybe<DataSetStatusType>;
+  status?: InputMaybe<Scalars['Int']['input']>;
   users?: InputMaybe<UserRelateToManyForCreateInput>;
 };
 
@@ -74,6 +90,14 @@ export type DataSetManyRelationFilter = {
 };
 
 export type DataSetOrderByInput = {
+  embeddingsModel?: InputMaybe<OrderDirection>;
+  embeddingsUmapMetric?: InputMaybe<OrderDirection>;
+  embeddingsUmapMinDist?: InputMaybe<OrderDirection>;
+  embeddingsUmapNNeighboors?: InputMaybe<OrderDirection>;
+  hdbscanClusterSelectionEpsilon?: InputMaybe<OrderDirection>;
+  hdbscanClusterSelectionMethod?: InputMaybe<OrderDirection>;
+  hdbscanMinClusterSize?: InputMaybe<OrderDirection>;
+  hdbscanMinSamples?: InputMaybe<OrderDirection>;
   id?: InputMaybe<OrderDirection>;
   name?: InputMaybe<OrderDirection>;
   slug?: InputMaybe<OrderDirection>;
@@ -92,33 +116,26 @@ export type DataSetRelateToManyForUpdateInput = {
   set?: InputMaybe<Array<DataSetWhereUniqueInput>>;
 };
 
-export enum DataSetStatusType {
-  DataChecked = 'data_checked',
-  EmbeddingsDone = 'embeddings_done',
-  Empty = 'empty',
-  Imported = 'imported',
-  Indexed = 'indexed'
-}
-
-export type DataSetStatusTypeNullableFilter = {
-  equals?: InputMaybe<DataSetStatusType>;
-  in?: InputMaybe<Array<DataSetStatusType>>;
-  not?: InputMaybe<DataSetStatusTypeNullableFilter>;
-  notIn?: InputMaybe<Array<DataSetStatusType>>;
-};
-
 export type DataSetUpdateArgs = {
   data: DataSetUpdateInput;
   where: DataSetWhereUniqueInput;
 };
 
 export type DataSetUpdateInput = {
+  embeddingsModel?: InputMaybe<Scalars['String']['input']>;
+  embeddingsUmapMetric?: InputMaybe<Scalars['String']['input']>;
+  embeddingsUmapMinDist?: InputMaybe<Scalars['Float']['input']>;
+  embeddingsUmapNNeighboors?: InputMaybe<Scalars['Int']['input']>;
   extraFieldsSchema?: InputMaybe<Scalars['JSON']['input']>;
+  hdbscanClusterSelectionEpsilon?: InputMaybe<Scalars['Float']['input']>;
+  hdbscanClusterSelectionMethod?: InputMaybe<Scalars['String']['input']>;
+  hdbscanMinClusterSize?: InputMaybe<Scalars['Int']['input']>;
+  hdbscanMinSamples?: InputMaybe<Scalars['Int']['input']>;
   importLog?: InputMaybe<Scalars['JSON']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   originalData?: InputMaybe<FileFieldInput>;
   slug?: InputMaybe<Scalars['String']['input']>;
-  status?: InputMaybe<DataSetStatusType>;
+  status?: InputMaybe<Scalars['Int']['input']>;
   users?: InputMaybe<UserRelateToManyForUpdateInput>;
 };
 
@@ -126,10 +143,18 @@ export type DataSetWhereInput = {
   AND?: InputMaybe<Array<DataSetWhereInput>>;
   NOT?: InputMaybe<Array<DataSetWhereInput>>;
   OR?: InputMaybe<Array<DataSetWhereInput>>;
+  embeddingsModel?: InputMaybe<StringFilter>;
+  embeddingsUmapMetric?: InputMaybe<StringFilter>;
+  embeddingsUmapMinDist?: InputMaybe<FloatFilter>;
+  embeddingsUmapNNeighboors?: InputMaybe<IntFilter>;
+  hdbscanClusterSelectionEpsilon?: InputMaybe<FloatFilter>;
+  hdbscanClusterSelectionMethod?: InputMaybe<StringFilter>;
+  hdbscanMinClusterSize?: InputMaybe<IntFilter>;
+  hdbscanMinSamples?: InputMaybe<IntFilter>;
   id?: InputMaybe<IdFilter>;
   name?: InputMaybe<StringFilter>;
   slug?: InputMaybe<StringFilter>;
-  status?: InputMaybe<DataSetStatusTypeNullableFilter>;
+  status?: InputMaybe<IntNullableFilter>;
   users?: InputMaybe<UserManyRelationFilter>;
 };
 
@@ -161,6 +186,28 @@ export type FileFieldOutput = {
   url: Scalars['String']['output'];
 };
 
+export type FloatFilter = {
+  equals?: InputMaybe<Scalars['Float']['input']>;
+  gt?: InputMaybe<Scalars['Float']['input']>;
+  gte?: InputMaybe<Scalars['Float']['input']>;
+  in?: InputMaybe<Array<Scalars['Float']['input']>>;
+  lt?: InputMaybe<Scalars['Float']['input']>;
+  lte?: InputMaybe<Scalars['Float']['input']>;
+  not?: InputMaybe<FloatFilter>;
+  notIn?: InputMaybe<Array<Scalars['Float']['input']>>;
+};
+
+export type FloatNullableFilter = {
+  equals?: InputMaybe<Scalars['Float']['input']>;
+  gt?: InputMaybe<Scalars['Float']['input']>;
+  gte?: InputMaybe<Scalars['Float']['input']>;
+  in?: InputMaybe<Array<Scalars['Float']['input']>>;
+  lt?: InputMaybe<Scalars['Float']['input']>;
+  lte?: InputMaybe<Scalars['Float']['input']>;
+  not?: InputMaybe<FloatNullableFilter>;
+  notIn?: InputMaybe<Array<Scalars['Float']['input']>>;
+};
+
 export type IdFilter = {
   equals?: InputMaybe<Scalars['ID']['input']>;
   gt?: InputMaybe<Scalars['ID']['input']>;
@@ -170,6 +217,17 @@ export type IdFilter = {
   lte?: InputMaybe<Scalars['ID']['input']>;
   not?: InputMaybe<IdFilter>;
   notIn?: InputMaybe<Array<Scalars['ID']['input']>>;
+};
+
+export type IntFilter = {
+  equals?: InputMaybe<Scalars['Int']['input']>;
+  gt?: InputMaybe<Scalars['Int']['input']>;
+  gte?: InputMaybe<Scalars['Int']['input']>;
+  in?: InputMaybe<Array<Scalars['Int']['input']>>;
+  lt?: InputMaybe<Scalars['Int']['input']>;
+  lte?: InputMaybe<Scalars['Int']['input']>;
+  not?: InputMaybe<IntFilter>;
+  notIn?: InputMaybe<Array<Scalars['Int']['input']>>;
 };
 
 export type IntNullableFilter = {
@@ -1447,8 +1505,11 @@ export type Willagency_SourceWhereUniqueInput = {
 
 export type Willagency_TextUnit = {
   __typename?: 'willagency_TextUnit';
+  cluster?: Maybe<Scalars['String']['output']>;
+  clusterProbability?: Maybe<Scalars['Float']['output']>;
   content?: Maybe<Scalars['String']['output']>;
   document?: Maybe<Willagency_Document>;
+  embedding?: Maybe<Scalars['JSON']['output']>;
   id: Scalars['ID']['output'];
   indexInDocument?: Maybe<Scalars['String']['output']>;
   label?: Maybe<Scalars['String']['output']>;
@@ -1475,8 +1536,11 @@ export type Willagency_TextUnitMediasCountArgs = {
 };
 
 export type Willagency_TextUnitCreateInput = {
+  cluster?: InputMaybe<Scalars['String']['input']>;
+  clusterProbability?: InputMaybe<Scalars['Float']['input']>;
   content?: InputMaybe<Scalars['String']['input']>;
   document?: InputMaybe<Willagency_DocumentRelateToOneForCreateInput>;
+  embedding?: InputMaybe<Scalars['JSON']['input']>;
   indexInDocument?: InputMaybe<Scalars['String']['input']>;
   label?: InputMaybe<Scalars['String']['input']>;
   medias?: InputMaybe<Willagency_MediaRelateToManyForCreateInput>;
@@ -1493,6 +1557,8 @@ export type Willagency_TextUnitManyRelationFilter = {
 };
 
 export type Willagency_TextUnitOrderByInput = {
+  cluster?: InputMaybe<OrderDirection>;
+  clusterProbability?: InputMaybe<OrderDirection>;
   content?: InputMaybe<OrderDirection>;
   id?: InputMaybe<OrderDirection>;
   indexInDocument?: InputMaybe<OrderDirection>;
@@ -1528,8 +1594,11 @@ export type Willagency_TextUnitUpdateArgs = {
 };
 
 export type Willagency_TextUnitUpdateInput = {
+  cluster?: InputMaybe<Scalars['String']['input']>;
+  clusterProbability?: InputMaybe<Scalars['Float']['input']>;
   content?: InputMaybe<Scalars['String']['input']>;
   document?: InputMaybe<Willagency_DocumentRelateToOneForUpdateInput>;
+  embedding?: InputMaybe<Scalars['JSON']['input']>;
   indexInDocument?: InputMaybe<Scalars['String']['input']>;
   label?: InputMaybe<Scalars['String']['input']>;
   medias?: InputMaybe<Willagency_MediaRelateToManyForUpdateInput>;
@@ -1543,6 +1612,8 @@ export type Willagency_TextUnitWhereInput = {
   AND?: InputMaybe<Array<Willagency_TextUnitWhereInput>>;
   NOT?: InputMaybe<Array<Willagency_TextUnitWhereInput>>;
   OR?: InputMaybe<Array<Willagency_TextUnitWhereInput>>;
+  cluster?: InputMaybe<StringFilter>;
+  clusterProbability?: InputMaybe<FloatNullableFilter>;
   content?: InputMaybe<StringFilter>;
   document?: InputMaybe<Willagency_DocumentWhereInput>;
   id?: InputMaybe<IdFilter>;
@@ -1567,7 +1638,7 @@ export type DataSetImportLogQueryVariables = Exact<{
 }>;
 
 
-export type DataSetImportLogQuery = { __typename?: 'Query', dataSet?: { __typename?: 'DataSet', status?: DataSetStatusType | null, importLog?: any | null, extraFieldsSchema?: any | null } | null };
+export type DataSetImportLogQuery = { __typename?: 'Query', dataSet?: { __typename?: 'DataSet', status?: number | null, importLog?: any | null, extraFieldsSchema?: any | null } | null };
 
 
 export const DataSetsInDataTasksDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"DataSetsInDataTasks"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"dataSets"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"originalData"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"filename"}},{"kind":"Field","name":{"kind":"Name","value":"filesize"}}]}}]}}]}}]} as unknown as DocumentNode<DataSetsInDataTasksQuery, DataSetsInDataTasksQueryVariables>;

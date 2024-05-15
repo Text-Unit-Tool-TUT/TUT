@@ -3,7 +3,7 @@ import numpy
 from sentence_transformers import SentenceTransformer
 import psycopg2
 from psycopg2.sql import SQL, Identifier
-from psycopg2.extras import Json
+from psycopg2.extras import Json, RealDictCursor
 import os
 
 from sympy import true
@@ -23,21 +23,36 @@ def get_pg():
 def generate_embeddings(dataSet_slug):
 
     connection = get_pg()
-    model = SentenceTransformer("all-mpnet-base-v2")
 
-    table = Identifier(f"{dataSet_slug}_TextUnit")
+    textUnit_table = Identifier(f"{dataSet_slug}_TextUnit")
+    dataSet_table = Identifier("DataSet")
     if connection:
         with connection:
-            with connection.cursor() as read_cursor, connection.cursor() as write_cursor:
+            with connection.cursor(
+                cursor_factory=RealDictCursor
+            ) as read_cursor, connection.cursor() as write_cursor:
                 read_cursor.execute(
-                    SQL("SELECT id,content FROM {} WHERE vector is null").format(table)
+                    SQL("SELECT * FROM {} WHERE slug=%s").format(dataSet_table),
+                    [dataSet_slug],
+                )
+
+                dataSet = list(read_cursor)[0]
+                model = SentenceTransformer(
+                    dataSet["embeddingsModel"]
+                    if "embeddingsModel" in dataSet
+                    else "all-mpnet-base-v2"
+                )
+
+                read_cursor.execute(
+                    SQL("SELECT id,content FROM {} WHERE vector is null").format(
+                        textUnit_table
+                    )
                 )
                 for row in read_cursor:
                     # TODO: print progression every w items?
-
-                    id, content = row
+                    print(row)
                     embeddings = model.encode(
-                        content,
+                        row["content"],
                         precision="binary",
                     )
                     serialiazable_vector = (
@@ -47,13 +62,16 @@ def generate_embeddings(dataSet_slug):
                     )
 
                     write_cursor.execute(
-                        SQL("UPDATE {} SET vector=%s WHERE id=%s").format(table),
-                        [Json(serialiazable_vector), id],
+                        SQL("UPDATE {} SET vector=%s WHERE id=%s").format(
+                            textUnit_table
+                        ),
+                        [Json(serialiazable_vector), row["id"]],
                     )
                 print("done")
                 write_cursor.execute(
                     SQL('UPDATE "DataSet" SET status=%s WHERE slug=%s'),
-                    ["embeddings_done", dataSet_slug],
+                    # EmbeddingsDone status is defined by a TypeScript enum as 30 number...
+                    [30, dataSet_slug],
                 )
 
 

@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 
 import { DatasetManager } from '../services/data/Dataset';
+import { DataSetStatusEnum } from '../types';
 
 export async function importOriginalData(req: Request, res: Response) {
   try {
@@ -8,7 +9,7 @@ export async function importOriginalData(req: Request, res: Response) {
 
     const dataSetManager = new DatasetManager();
     const dataSet = await dataSetManager.findById(dataSetId);
-    if (dataSet.status === 'data_checked') {
+    if (dataSet.status === DataSetStatusEnum.DataChecked) {
       res.json({ message: 'DataSet ready for insert, restart keystone' }).end();
       // insert data to be done after restart
 

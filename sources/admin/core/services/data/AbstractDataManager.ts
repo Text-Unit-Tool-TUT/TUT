@@ -1,5 +1,6 @@
-import { omit } from 'lodash';
+import { merge, omit } from 'lodash';
 
+import { defaultIndexConfig } from '../../config/elastic-default-indices';
 import { DataSet, Media, ModelNameType, ProcessedDataTypes } from '../../types';
 import { ElasticSearch } from '../db/Elasticsearch';
 import { Postgres } from '../db/Postgres';
@@ -49,7 +50,7 @@ abstract class AbstractDataManager<
 
     const config = await getESMappings(datasetId, this.modelName);
 
-    await this.elastic.createIndex(indexName, config);
+    await this.elastic.createIndex(indexName, merge(defaultIndexConfig, config));
 
     // Data import in ES
     // Check if the pg table exist before.This can happen at dataset creation

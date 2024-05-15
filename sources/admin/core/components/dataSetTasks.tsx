@@ -10,7 +10,7 @@ import { DataSetInDataTasks } from '../../admin/pages/data-tasks';
 import {
   DataSetImportLogQuery,
   DataSetImportLogQueryVariables,
-  DataSetStatus,
+  DataSetStatusEnum,
   ImportReport,
 } from '../types';
 
@@ -18,9 +18,9 @@ const WAITING_FOR_STATUS_LOCAL_STORAGE_KEY = 'dataTasks.waitingForStatus';
 
 export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSet }) => {
   const [report, setReport] = useState<ImportReport | null>(null);
-  const [isLoading, setIsLoading] = useState<DataSetStatus | null>(null);
-  const [waitingForStatus, waitForStatus] = useState<DataSetStatus | null>(
-    localStorage.getItem(WAITING_FOR_STATUS_LOCAL_STORAGE_KEY) as DataSetStatus | null
+  const [isLoading, setIsLoading] = useState<DataSetStatusEnum | null>(null);
+  const [waitingForStatus, waitForStatus] = useState<DataSetStatusEnum | null>(
+    localStorage.getItem(WAITING_FOR_STATUS_LOCAL_STORAGE_KEY) as DataSetStatusEnum | null
   );
 
   const [dataSetLogQuery, { data, startPolling, stopPolling }] = useLazyQuery<
@@ -65,7 +65,9 @@ export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSe
   }, [data, stopPolling, waitForStatus]);
 
   useEffect(() => {
-    localStorage.setItem(WAITING_FOR_STATUS_LOCAL_STORAGE_KEY, waitingForStatus as string);
+    if (waitingForStatus)
+      localStorage.setItem(WAITING_FOR_STATUS_LOCAL_STORAGE_KEY, DataSetStatusEnum[waitingForStatus]);
+    else localStorage.removeItem(WAITING_FOR_STATUS_LOCAL_STORAGE_KEY)
   }, [waitingForStatus]);
 
   return (
@@ -81,11 +83,11 @@ export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSe
       {/* TODO CONFIRM THIS DESTRUCTIVE ACTION */}
       <Button
         tone="negative"
-        isLoading={waitingForStatus === 'empty' && data?.dataSet?.status !== 'empty'}
-        isDisabled={data?.dataSet?.status === 'empty'}
+        isLoading={waitingForStatus === DataSetStatusEnum.Empty && data?.dataSet?.status !== DataSetStatusEnum.Empty}
+        isDisabled={data?.dataSet?.status === DataSetStatusEnum.Empty}
         onClick={async () => {
           try {
-            waitForStatus('empty');
+            waitForStatus(DataSetStatusEnum.Empty);
             await axios.get<{ message: string }>(`/admin/api/rest/reset/${dataSet.id}`);
             startPolling(2000);
           } catch (error) {
@@ -102,11 +104,11 @@ export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSe
       <Stack>
         <h3 style={{ marginBottom: 0 }}>1. Check Original Data</h3>
         <Button
-          isLoading={isLoading === 'data_checked'}
-          isDisabled={dataSet.originalData === null || data?.dataSet?.status !== 'empty'}
+          isLoading={isLoading === DataSetStatusEnum.Empty}
+          isDisabled={dataSet.originalData === null || data?.dataSet?.status !== DataSetStatusEnum.Empty}
           onClick={async () => {
             try {
-              setIsLoading('data_checked');
+              setIsLoading(DataSetStatusEnum.DataChecked);
               const resp = await axios.get<ImportReport>(`/admin/api/rest/check/${dataSet.id}`);
               setReport(resp.data);
               await dataSetLogQuery();
@@ -136,11 +138,11 @@ export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSe
 
       <h3>2. Import original data</h3>
       <Button
-        isLoading={waitingForStatus === 'imported'}
-        isDisabled={data?.dataSet?.status !== 'data_checked'}
+        isLoading={isLoading === DataSetStatusEnum.DataImported}
+        isDisabled={data?.dataSet?.status !== DataSetStatusEnum.DataChecked}
         onClick={async () => {
           try {
-            waitForStatus('imported');
+            waitForStatus(DataSetStatusEnum.DataImported);
 
             await axios.get<{ message: string }>(`/admin/api/rest/import/${dataSet.id}`);
             startPolling(2000);
@@ -169,15 +171,15 @@ export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSe
       />
       <h3>3. Calculate Embeddings </h3>
       <Button
-        isLoading={waitingForStatus === 'embeddings_done'}
+        isLoading={waitingForStatus === DataSetStatusEnum.EmbeddingsDone}
         isDisabled={
           data?.dataSet?.status
-            ? ['embeddings_done', 'indexed'].includes(data.dataSet.status)
+            ? data.dataSet.status >= DataSetStatusEnum.EmbeddingsDone
             : undefined
         }
         onClick={async () => {
           try {
-            waitForStatus('embeddings_done');
+            waitForStatus(DataSetStatusEnum.EmbeddingsDone);
 
             await axios.get<{ message: string }>(
               `/admin/api/rest/embeddings-generate/${dataSet.id}`
@@ -193,13 +195,39 @@ export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSe
       >
         Start embeddings
       </Button>
-      <h4>4. Publish data (index in ES)</h4>
+      <h3>4. Dimensions reductions + clustering </h3>
       <Button
-        isLoading={isLoading === 'indexed'}
+        isLoading={waitingForStatus === DataSetStatusEnum.ClusterDone}
+        isDisabled={
+          data?.dataSet?.status
+            ? data.dataSet.status >= DataSetStatusEnum.ClusterDone
+            : undefined
+        }
+        onClick={async () => {
+          try {
+            waitForStatus(DataSetStatusEnum.ClusterDone);
+
+            await axios.get<{ message: string }>(
+              `/admin/api/rest/embeddings-reduce/${dataSet.id}`
+            );
+            startPolling(2000);
+          } catch (error) {
+            stopPolling();
+            console.error(error);
+            waitForStatus(null);
+            //TODO use Notice
+          }
+        }}
+      >
+        Start Umap + HDBScan
+      </Button>
+      <h4>5. Publish data (index in ES)</h4>
+      <Button
+        isLoading={isLoading === DataSetStatusEnum.IndexUpdated}
         //isDisabled={data?.dataSet?.status === 'indexed'}
         onClick={async () => {
           try {
-            setIsLoading('indexed');
+            setIsLoading(DataSetStatusEnum.IndexUpdated);
 
             await axios.get<{ message: string }>(`/admin/api/rest/index-dataset/${dataSet.id}`);
           } catch (error) {

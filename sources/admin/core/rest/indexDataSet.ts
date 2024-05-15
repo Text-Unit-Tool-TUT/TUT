@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 
 import { DatasetManager } from '../services/data/Dataset';
+import { DataSetStatusEnum } from '../types';
 
 export async function indexDataSet(req: Request, res: Response) {
   try {
@@ -10,7 +11,7 @@ export async function indexDataSet(req: Request, res: Response) {
     if (dataSet) {
       console.log(`indexing dataset ${dataSetId}...`);
       await dataSetManager.index(dataSetId);
-      await dataSetManager.updateStatus(dataSet.id, 'indexed');
+      await dataSetManager.updateStatus(dataSet.id, DataSetStatusEnum.IndexUpdated);
       console.log(`indexing dataset ${dataSetId}: done`);
 
       res.json({ message: 'indexed' }).end();

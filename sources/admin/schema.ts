@@ -1,6 +1,8 @@
-import { list } from '@keystone-6/core';
+import { group, list } from '@keystone-6/core';
 import {
   file,
+  float,
+  integer,
   json,
   password,
   relationship,
@@ -9,13 +11,18 @@ import {
   timestamp,
 } from '@keystone-6/core/fields';
 
-import type { Lists } from '.keystone/types';
 import { isAnyAdmin, isServerAdmin } from './core/auth';
 import { generateDataSetsSchemas } from './core/schema.dataset';
 import { DatasetManager } from './core/services/data/Dataset';
-import { DataSet, DataSetInSession } from './core/types';
+import { DataSet, DataSetInSession, DataSetStatusEnum } from './core/types';
 import { slugify } from './core/utils/slugs';
 import { readOnlyFieldUI } from './core/utils/ui';
+import type { Lists } from '.keystone/types';
+
+let embeddingsModels: string[] = [];
+embeddingsModels = require('./core/services/embeddings/models.json');
+let umapMetrics: { label: string; value: string }[] = [];
+umapMetrics = require('./core/services/embeddings/umap_metrics.json');
 
 const dataSetManager = new DatasetManager();
 
@@ -104,15 +111,14 @@ export const lists: Lists = {
         ui: {
           ...readOnlyFieldUI,
         },
-        type: 'enum',
-        options: [
-          { label: 'Empty', value: 'empty' },
-          { label: 'Data validated', value: 'data_checked' },
-          { label: 'Imported', value: 'imported' },
-          { label: 'Embeddings calculated', value: 'embeddings_done' },
-          { label: 'Ready', value: 'indexed' },
-        ],
-        defaultValue: 'empty',
+        type: 'integer',
+        options: Object.entries(DataSetStatusEnum)
+          .map(([label, value]) => {
+            if (typeof value === 'number') return { label, value };
+            else return null;
+          })
+          .filter((o): o is { label: string; value: number } => o !== null),
+        defaultValue: 0,
       }),
       extraFieldsSchema: json({
         ui: {
@@ -124,6 +130,53 @@ export const lists: Lists = {
           ...readOnlyFieldUI,
         },
       }),
+      ...group({
+        label: 'Embeddings Settings',
+        description:
+          'Tune the way this dataset will be analyzed through embeddings method. See https://umap-learn.readthedocs.io/en/latest/parameters.html for Umap and https://hdbscan.readthedocs.io/en/latest/parameter_selection.html for HDBSCAN',
+        fields: {
+          embeddingsModel: select({
+            options: embeddingsModels.map((m) => ({ value: m, label: m })),
+            defaultValue: 'all-mpnet-base-v2',
+            validation: { isRequired: true },
+          }),
+          //TODO: add precision?
+          embeddingsUmapNNeighboors: integer({
+            defaultValue: 15,
+            validation: { min: 1, isRequired: true },
+          }),
+          embeddingsUmapMinDist: float({
+            defaultValue: 0.1,
+            validation: { min: 0.0, max: 1.0, isRequired: true },
+          }),
+          embeddingsUmapMetric: select({
+            options: umapMetrics,
+            defaultValue: 'cosine',
+            validation: { isRequired: true },
+          }),
+          hdbscanMinClusterSize: integer({
+            defaultValue: 5,
+            validation: { min: 1, isRequired: true },
+          }),
+          hdbscanMinSamples: integer({
+            defaultValue: 1,
+            validation: { min: 1, isRequired: true },
+          }),
+          hdbscanClusterSelectionEpsilon: float({
+            defaultValue: 0.0,
+            validation: { min: 0.0, max: 1.0, isRequired: true },
+          }),
+          hdbscanClusterSelectionMethod: select({
+            options: [
+              { value: 'eom', label: 'Excess of Mass' },
+              { value: 'leaf', label: 'Leaf' },
+            ],
+            defaultValue: 'eom',
+            validation: { isRequired: true },
+          }),
+        },
+      }),
+
       users: relationship({ ref: 'User.datasets', many: true }),
     },
     hooks: {
