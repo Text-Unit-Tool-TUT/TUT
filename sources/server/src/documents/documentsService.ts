@@ -1,7 +1,7 @@
 import { MsearchResponseItem } from '@elastic/elasticsearch/lib/api/types';
 
 import { client } from '../lib/elastic';
-import { Document, FullDocument, TextUnit } from '../types';
+import { DocumentEs, FullDocument, TextUnitEs } from '../types';
 
 export class DocumentsService {
   public async get(dataset: string, id: string): Promise<FullDocument> {
@@ -19,7 +19,7 @@ export class DocumentsService {
         {
           query: {
             term: {
-              'document.keyword': {
+              'document.id': {
                 value: id,
               },
             },
@@ -29,8 +29,8 @@ export class DocumentsService {
     });
 
     const [docResp, unitsResp] = responses as [
-      MsearchResponseItem<Document>,
-      MsearchResponseItem<TextUnit>,
+      MsearchResponseItem<DocumentEs>,
+      MsearchResponseItem<TextUnitEs>,
     ];
 
     if ('error' in docResp) throw new Error(docResp.error.type);
@@ -39,8 +39,8 @@ export class DocumentsService {
       throw new Error(`Document ${id} not found in dataset ${dataset}.`);
 
     return {
-      document: docResp.hits.hits[0]._source as Document,
-      textUnits: unitsResp.hits.hits.map((hit) => hit._source as TextUnit),
+      document: docResp.hits.hits[0]._source as DocumentEs,
+      textUnits: unitsResp.hits.hits.map((hit) => hit._source as TextUnitEs),
     };
   }
 }

@@ -3,16 +3,13 @@ import { FC } from 'react';
 import { FaLink } from 'react-icons/fa';
 
 import { getTextUnitURL } from '../../core/router';
-import { Components } from '../../generated/openapi';
+import { TextUnitEs } from '../../types';
 
-const TextUnitLight: FC<{ dataset: string; textUnit: Components.Schemas.TextUnit }> = ({
-  dataset,
-  textUnit,
-}) => {
+const TextUnitLight: FC<{ dataset: string; textUnit: TextUnitEs }> = ({ dataset, textUnit }) => {
   return (
     <article className="mb-4 d-flex flex-row align-items-center">
       <div className="flex-shrink-0">
-        <a href={getTextUnitURL(dataset, textUnit.document, textUnit.id)} className="me-3">
+        <a href={getTextUnitURL(dataset, textUnit.document.id, textUnit.id)} className="me-3">
           <FaLink />
         </a>
       </div>
@@ -21,10 +18,10 @@ const TextUnitLight: FC<{ dataset: string; textUnit: Components.Schemas.TextUnit
 
         <ul className="list-unstyled m-0">
           <span className="badge rounded-pill bg-primary me-2 small">
-            source: {textUnit.source}
+            source: {textUnit.source.label || textUnit.source.id}
           </span>
           <span className="badge rounded-pill bg-primary me-2 small">
-            document: {textUnit.document}
+            document: {textUnit.document.label}
           </span>
           {!!textUnit.tags?.length &&
             textUnit.tags.map((tag) => (

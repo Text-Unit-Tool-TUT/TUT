@@ -12,4 +12,13 @@ export class TextUnitsController extends Controller {
   ) {
     return new TextUnitsService().search(datasetId, query, from);
   }
+
+  @Get('/similar/{datasetId}')
+  public async similarTextUnits(
+    @Path() datasetId: string,
+    @Query() textUnitId: string,
+    @Query() limit?: number,
+  ) {
+    return new TextUnitsService().similar(datasetId, textUnitId, limit);
+  }
 }

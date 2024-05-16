@@ -1,24 +1,10 @@
-export interface Document {
-  id: string;
-  label: string;
-  collection: string;
-}
-
-export interface TextUnit {
-  id: string;
-  label: string;
-  content: string;
-  vector: number[];
-  document: string;
-  source: string;
-  parent?: string;
-  tags?: string[];
-}
+import { DocumentEs, TextUnitEs } from '@tut/admin/core/types';
 
 export interface FullDocument {
-  document: Document;
-  textUnits: TextUnit[];
+  document: DocumentEs;
+  textUnits: TextUnitEs[];
 }
+
 export interface Dataset {
   id: string;
   name: string;
@@ -30,3 +16,5 @@ export interface Dataset {
   extraFieldsSchema?: unknown;
   importLog?: unknown;
 }
+
+export { DocumentEs, TextUnitEs };

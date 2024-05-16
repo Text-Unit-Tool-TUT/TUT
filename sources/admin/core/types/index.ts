@@ -50,7 +50,7 @@ export interface TextUnit {
 
 export type WithExtraFields<T> = T & Record<Exclude<string, keyof T>, ProcessedDataTypes>;
 
-export type TextUnitExtraEs = Omit<
+export type TextUnitEs = Omit<
   TextUnit,
   'document' | 'collection' | 'source' | 'medias' | 'parent'
 > & {
@@ -61,7 +61,7 @@ export type TextUnitExtraEs = Omit<
   parent?: WithExtraFields<TextUnit>;
 };
 
-export type DocumentExtraEs = Omit<Document, 'collection' | 'medias'> & {
+export type DocumentEs = Omit<Document, 'collection' | 'medias'> & {
   collection: WithExtraFields<Collection>;
   medias: WithExtraFields<Media>[];
 };

@@ -1,4 +1,4 @@
-import { Collection, Document, DocumentExtraEs, Media, WithExtraFields } from '../../types';
+import { Collection, Document, DocumentEs, Media, WithExtraFields } from '../../types';
 import AbstractDataManager from './AbstractDataManager';
 import { mediaManyToManyTableNames } from './mediaManyToMany';
 
@@ -16,7 +16,7 @@ export class DocumentManager extends AbstractDataManager<Document> {
   /**
    * ES data payload
    */
-  protected async getElasticPayload(slug: string, id?: string): Promise<DocumentExtraEs[]> {
+  protected async getElasticPayload(slug: string, id?: string): Promise<DocumentEs[]> {
     const modelManyToManyField = 'Media' < this.modelName ? 'B' : 'A';
     const mediaManyToManyField = 'Media' < this.modelName ? 'A' : 'B';
 

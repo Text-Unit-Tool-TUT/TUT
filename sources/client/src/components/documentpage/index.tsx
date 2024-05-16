@@ -2,20 +2,21 @@ import cx from 'classnames';
 import { findKey, keyBy } from 'lodash';
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router';
-import { Link, useLoaderData } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { useLoaderData } from 'react-router-typesafe';
 
 import { getDatasetURL } from '../../core/router';
 import TextUnitMeta from '../data/TextUnitMeta';
 import NavBar from '../layout/NavBar';
-import { TextPagePayload } from './types';
+import { documentPageLoader } from './documentPageLoader';
 
-const TextPage: FC = () => {
+const DocumentPage: FC = () => {
   const { dataset = '', unitId } = useParams();
   const unitRefs = useRef<Record<string, HTMLParagraphElement>>({});
   const [focusedTextUnit, setFocusedTextUnit] = useState<string | undefined>(undefined);
   const {
     document: { document: doc, textUnits },
-  } = useLoaderData() as TextPagePayload;
+  } = useLoaderData<typeof documentPageLoader>();
   const textUnitsDict = useMemo(() => keyBy(textUnits, 'id'), [textUnits]);
 
   const onScroll = useCallback(() => {
@@ -68,7 +69,7 @@ const TextPage: FC = () => {
             </nav>
 
             <h1>{doc.label}</h1>
-            <p className="fs-4">Collection: {doc.collection}</p>
+            <p className="fs-4">Collection: {doc.collection.label}</p>
           </header>
 
           <main className="container">
@@ -91,7 +92,7 @@ const TextPage: FC = () => {
         <div className="right-col">
           <div className="panel">
             {focusedTextUnit && textUnitsDict[focusedTextUnit] && (
-              <TextUnitMeta textUnit={textUnitsDict[focusedTextUnit]} />
+              <TextUnitMeta datasetId={dataset} textUnit={textUnitsDict[focusedTextUnit]} />
             )}
           </div>
         </div>
@@ -100,4 +101,4 @@ const TextPage: FC = () => {
   );
 };
 
-export default TextPage;
+export default DocumentPage;

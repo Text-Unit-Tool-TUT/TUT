@@ -1,0 +1,617 @@
+{
+	"openapi": "3.0.0",
+	"components": {
+		"examples": {},
+		"headers": {},
+		"parameters": {},
+		"requestBodies": {},
+		"responses": {},
+		"schemas": {
+			"Pick_TextUnit.Exclude_keyofTextUnit.document-or-collection-or-source-or-medias-or-parent__": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"label": {
+						"type": "string"
+					},
+					"content": {
+						"type": "string"
+					},
+					"indexInDocument": {
+						"type": "string"
+					},
+					"vector": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
+					},
+					"tags": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"label",
+					"content",
+					"indexInDocument",
+					"vector",
+					"tags"
+				],
+				"type": "object",
+				"description": "From T, pick a set of properties whose keys are in the union K"
+			},
+			"Omit_TextUnit.document-or-collection-or-source-or-medias-or-parent_": {
+				"$ref": "#/components/schemas/Pick_TextUnit.Exclude_keyofTextUnit.document-or-collection-or-source-or-medias-or-parent__",
+				"description": "Construct a type with the properties of T except for those in type K."
+			},
+			"Document": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"label": {
+						"type": "string"
+					},
+					"collection_id": {
+						"type": "string"
+					},
+					"media_ids": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"label",
+					"collection_id",
+					"media_ids"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Record_Exclude_string.keyofDocument_.ProcessedDataTypes_": {
+				"properties": {},
+				"type": "object",
+				"description": "Construct a type with a set of properties K of type T"
+			},
+			"WithExtraFields_Document_": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/Document"
+					},
+					{
+						"$ref": "#/components/schemas/Record_Exclude_string.keyofDocument_.ProcessedDataTypes_"
+					}
+				]
+			},
+			"Collection": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"label": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"label"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Record_Exclude_string.keyofCollection_.ProcessedDataTypes_": {
+				"properties": {},
+				"type": "object",
+				"description": "Construct a type with a set of properties K of type T"
+			},
+			"WithExtraFields_Collection_": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/Collection"
+					},
+					{
+						"$ref": "#/components/schemas/Record_Exclude_string.keyofCollection_.ProcessedDataTypes_"
+					}
+				]
+			},
+			"Source": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"label": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"label"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Record_Exclude_string.keyofSource_.ProcessedDataTypes_": {
+				"properties": {},
+				"type": "object",
+				"description": "Construct a type with a set of properties K of type T"
+			},
+			"WithExtraFields_Source_": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/Source"
+					},
+					{
+						"$ref": "#/components/schemas/Record_Exclude_string.keyofSource_.ProcessedDataTypes_"
+					}
+				]
+			},
+			"Media": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"label": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"label"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Record_Exclude_string.keyofMedia_.ProcessedDataTypes_": {
+				"properties": {},
+				"type": "object",
+				"description": "Construct a type with a set of properties K of type T"
+			},
+			"WithExtraFields_Media_": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/Media"
+					},
+					{
+						"$ref": "#/components/schemas/Record_Exclude_string.keyofMedia_.ProcessedDataTypes_"
+					}
+				]
+			},
+			"TextUnit": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"label": {
+						"type": "string"
+					},
+					"content": {
+						"type": "string"
+					},
+					"indexInDocument": {
+						"type": "string"
+					},
+					"vector": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
+					},
+					"document": {
+						"type": "string"
+					},
+					"source": {
+						"type": "string"
+					},
+					"parent": {
+						"type": "string"
+					},
+					"medias": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"tags": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"label",
+					"content",
+					"indexInDocument",
+					"vector",
+					"document",
+					"source",
+					"parent",
+					"medias",
+					"tags"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Record_Exclude_string.keyofTextUnit_.ProcessedDataTypes_": {
+				"properties": {},
+				"type": "object",
+				"description": "Construct a type with a set of properties K of type T"
+			},
+			"WithExtraFields_TextUnit_": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/TextUnit"
+					},
+					{
+						"$ref": "#/components/schemas/Record_Exclude_string.keyofTextUnit_.ProcessedDataTypes_"
+					}
+				]
+			},
+			"TextUnitEs": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/Omit_TextUnit.document-or-collection-or-source-or-medias-or-parent_"
+					},
+					{
+						"properties": {
+							"parent": {
+								"$ref": "#/components/schemas/WithExtraFields_TextUnit_"
+							},
+							"medias": {
+								"items": {
+									"$ref": "#/components/schemas/WithExtraFields_Media_"
+								},
+								"type": "array"
+							},
+							"source": {
+								"$ref": "#/components/schemas/WithExtraFields_Source_"
+							},
+							"collection": {
+								"$ref": "#/components/schemas/WithExtraFields_Collection_"
+							},
+							"document": {
+								"$ref": "#/components/schemas/WithExtraFields_Document_"
+							}
+						},
+						"required": [
+							"medias",
+							"source",
+							"collection",
+							"document"
+						],
+						"type": "object"
+					}
+				]
+			},
+			"Pick_Document.Exclude_keyofDocument.collection-or-medias__": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"label": {
+						"type": "string"
+					},
+					"collection_id": {
+						"type": "string"
+					},
+					"media_ids": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"label",
+					"collection_id",
+					"media_ids"
+				],
+				"type": "object",
+				"description": "From T, pick a set of properties whose keys are in the union K"
+			},
+			"Omit_Document.collection-or-medias_": {
+				"$ref": "#/components/schemas/Pick_Document.Exclude_keyofDocument.collection-or-medias__",
+				"description": "Construct a type with the properties of T except for those in type K."
+			},
+			"DocumentEs": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/Omit_Document.collection-or-medias_"
+					},
+					{
+						"properties": {
+							"medias": {
+								"items": {
+									"$ref": "#/components/schemas/WithExtraFields_Media_"
+								},
+								"type": "array"
+							},
+							"collection": {
+								"$ref": "#/components/schemas/WithExtraFields_Collection_"
+							}
+						},
+						"required": [
+							"medias",
+							"collection"
+						],
+						"type": "object"
+					}
+				]
+			},
+			"FullDocument": {
+				"properties": {
+					"document": {
+						"$ref": "#/components/schemas/DocumentEs"
+					},
+					"textUnits": {
+						"items": {
+							"$ref": "#/components/schemas/TextUnitEs"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"document",
+					"textUnits"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Dataset": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"slug": {
+						"type": "string"
+					},
+					"status": {
+						"type": "string"
+					},
+					"originalData_filesize": {},
+					"originalData_filename": {},
+					"extraFieldsSchema": {},
+					"importLog": {}
+				},
+				"required": [
+					"id",
+					"name",
+					"slug",
+					"status"
+				],
+				"type": "object",
+				"additionalProperties": false
+			}
+		},
+		"securitySchemes": {}
+	},
+	"info": {
+		"title": "@tut/server",
+		"version": "1.0.0",
+		"contact": {}
+	},
+	"paths": {
+		"/api/textUnits/search/{datasetId}": {
+			"get": {
+				"operationId": "SearchTextUnits",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"results": {
+											"items": {
+												"$ref": "#/components/schemas/TextUnitEs"
+											},
+											"type": "array"
+										},
+										"total": {
+											"type": "number",
+											"format": "double"
+										}
+									},
+									"required": [
+										"results",
+										"total"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "datasetId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "query",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "from",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/api/textUnits/similar/{datasetId}": {
+			"get": {
+				"operationId": "SimilarTextUnits",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"results": {
+											"items": {
+												"$ref": "#/components/schemas/TextUnitEs"
+											},
+											"type": "array"
+										},
+										"total": {
+											"type": "number",
+											"format": "double"
+										}
+									},
+									"required": [
+										"results",
+										"total"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "datasetId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "textUnitId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "limit",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/api/documents/{dataset}/{documentId}": {
+			"get": {
+				"operationId": "GetDocument",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/FullDocument"
+								}
+							}
+						}
+					}
+				},
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "dataset",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "path",
+						"name": "documentId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/api/datasets": {
+			"get": {
+				"operationId": "ListDatasets",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/Dataset"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"security": [],
+				"parameters": []
+			}
+		},
+		"/api/datasets/{datasetId}": {
+			"get": {
+				"operationId": "GetDataset",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Dataset"
+								}
+							}
+						}
+					}
+				},
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "datasetId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		}
+	},
+	"servers": [
+		{
+			"url": "/"
+		}
+	]
+}

@@ -4,7 +4,7 @@ import {
   Media,
   Source,
   TextUnit,
-  TextUnitExtraEs,
+  TextUnitEs,
   WithExtraFields,
 } from '../../types';
 import AbstractDataManager from './AbstractDataManager';
@@ -13,7 +13,7 @@ import { mediaManyToManyTableNames } from './mediaManyToMany';
 /**
  * Data Manager for `TextUnit`.
  */
-export class TextUnitManager extends AbstractDataManager<TextUnit, TextUnitExtraEs> {
+export class TextUnitManager extends AbstractDataManager<TextUnit, TextUnitEs> {
   /**
    * Default constructor
    */
@@ -25,7 +25,7 @@ export class TextUnitManager extends AbstractDataManager<TextUnit, TextUnitExtra
   /**
    * ES data payload
    */
-  protected async getElasticPayload(slug: string, id?: string): Promise<TextUnitExtraEs[]> {
+  protected async getElasticPayload(slug: string, id?: string): Promise<TextUnitEs[]> {
     const modelManyToManyField = 'Media' < this.modelName ? 'B' : 'A';
     const mediaManyToManyField = 'Media' < this.modelName ? 'A' : 'B';
 

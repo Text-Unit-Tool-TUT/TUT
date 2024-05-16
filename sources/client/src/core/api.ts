@@ -1,22 +1,18 @@
-import OpenAPIClientAxios from 'openapi-client-axios';
+import createClient from 'openapi-fetch';
 
-import { Client as APIClient } from '../generated/openapi';
+import type { paths } from '../generated/openapi';
 import config from './config';
 
-const api = new OpenAPIClientAxios({
-  definition: `${config.server.host}/swagger.json/`,
-  withServer: '/api',
-});
-api.init<APIClient>();
+const api = createClient<paths>({ baseUrl: `${config.server.host}` });
 
 export async function loadDatasets() {
-  const client = await api.getClient<APIClient>();
-  const res = await client.ListDatasets();
+  const res = await api.GET('/api/datasets');
 
-  return res.data;
+  if (res.data && !res.error) return res.data;
+  else throw new Error(res.error);
 }
 
-export async function searchTextsUnits({
+export async function searchTextUnits({
   dataset,
   query,
   from,
@@ -25,10 +21,27 @@ export async function searchTextsUnits({
   query: string;
   from: number;
 }) {
-  const client = await api.getClient<APIClient>();
-  const res = await client.SearchTextUnits({ query, datasetId: dataset, from });
+  const res = await api.GET('/api/textUnits/search/{datasetId}', {
+    params: { path: { datasetId: dataset }, query: { query, from } },
+  });
+  if (res.data && !res.error) return res.data;
+  else throw new Error(res.error);
+}
 
-  return res.data;
+export async function getSimilarTextUnits({
+  datasetId,
+  textUnitId,
+  limit,
+}: {
+  datasetId: string;
+  textUnitId: string;
+  limit?: number;
+}) {
+  const res = await api.GET('/api/textUnits/similar/{datasetId}', {
+    params: { path: { datasetId }, query: { textUnitId, limit } },
+  });
+  if (res.data && !res.error) return res.data;
+  else throw new Error(res.error);
 }
 
 export async function loadDocument({
@@ -38,8 +51,10 @@ export async function loadDocument({
   dataset: string;
   documentId: string;
 }) {
-  const client = await api.getClient<APIClient>();
-  const res = await client.GetDocument({ dataset, documentId });
+  const res = await api.GET('/api/documents/{dataset}/{documentId}', {
+    params: { path: { dataset, documentId } },
+  });
 
-  return res.data;
+  if (res.data && !res.error) return res.data;
+  else throw new Error(res.error);
 }

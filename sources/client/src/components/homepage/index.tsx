@@ -1,12 +1,12 @@
 import { FC } from 'react';
-import { useLoaderData } from 'react-router-dom';
+import { useLoaderData } from 'react-router-typesafe';
 
 import { getDatasetURL } from '../../core/router';
 import NavBar from '../layout/NavBar';
-import { HomePagePayload } from './types';
+import { homePageLoader } from './homePageLoader';
 
 const HomePage: FC = () => {
-  const { datasets } = useLoaderData() as HomePagePayload;
+  const { datasets } = useLoaderData<typeof homePageLoader>();
 
   return (
     <>

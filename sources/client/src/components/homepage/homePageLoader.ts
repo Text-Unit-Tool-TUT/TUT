@@ -1,7 +1,9 @@
-import { loadDatasets } from '../../core/api';
-import { DataLoader } from '../../types';
-import { HomePagePayload } from './types';
+import { makeLoader } from 'react-router-typesafe';
 
-export const homePageLoader: DataLoader<object, HomePagePayload> = async () => {
-  return { datasets: await loadDatasets() };
-};
+import { loadDatasets } from '../../core/api';
+
+// export const homePageLoader: DataLoader<object, HomePagePayload> = async () => {
+//   return { datasets: await loadDatasets() };
+// };
+
+export const homePageLoader = makeLoader(async () => ({ datasets: await loadDatasets() }));

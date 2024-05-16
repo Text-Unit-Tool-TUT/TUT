@@ -2,8 +2,8 @@ import { FC, useCallback, useMemo } from 'react';
 import { useLocation, useParams } from 'react-router';
 import { Link } from 'react-router-dom';
 
-import { searchTextsUnits } from '../../core/api';
-import { Components } from '../../generated/openapi';
+import { searchTextUnits } from '../../core/api';
+import { TextUnitEs } from '../../types';
 import TextUnitLight from '../data/TextUnitLight';
 import NavBar from '../layout/NavBar';
 import InfiniteScroll from '../utils/InfiniteList';
@@ -33,7 +33,7 @@ const Dataset: FC = () => {
   );
   const ListElement = useMemo(
     () =>
-      function ListElement({ data }: { data: Components.Schemas.TextUnit }) {
+      function ListElement({ data }: { data: TextUnitEs }) {
         return <TextUnitLight dataset={dataset} textUnit={data} />;
       },
     [dataset],
@@ -41,7 +41,7 @@ const Dataset: FC = () => {
 
   const loadResults = useCallback(
     async (from: number) => {
-      const { results, total } = await searchTextsUnits({
+      const { results, total } = await searchTextUnits({
         from,
         dataset,
         query: registeredQuery || '',
