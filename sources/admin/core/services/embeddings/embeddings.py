@@ -27,52 +27,46 @@ def generate_embeddings(dataSet_slug):
     textUnit_table = Identifier(f"{dataSet_slug}_TextUnit")
     dataSet_table = Identifier("DataSet")
     if connection:
-        with connection:
-            with connection.cursor(
-                cursor_factory=RealDictCursor
-            ) as read_cursor, connection.cursor() as write_cursor:
-                read_cursor.execute(
-                    SQL("SELECT * FROM {} WHERE slug=%s").format(dataSet_table),
-                    [dataSet_slug],
-                )
+        read_cursor = connection.cursor(cursor_factory=RealDictCursor)
+        write_cursor = connection.cursor()
+        read_cursor.execute(
+            SQL("SELECT * FROM {} WHERE slug=%s").format(dataSet_table),
+            [dataSet_slug],
+        )
 
-                dataSet = list(read_cursor)[0]
-                model = SentenceTransformer(
-                    dataSet["embeddingsModel"]
-                    if "embeddingsModel" in dataSet
-                    else "all-mpnet-base-v2"
-                )
+        dataSet = list(read_cursor)[0]
+        model = SentenceTransformer(
+            dataSet["embeddingsModel"]
+            if "embeddingsModel" in dataSet
+            else "all-mpnet-base-v2"
+        )
 
-                read_cursor.execute(
-                    SQL("SELECT id,content FROM {} WHERE vector is null").format(
-                        textUnit_table
-                    )
-                )
-                for row in read_cursor:
-                    # TODO: print progression every w items?
-                    print(row)
-                    embeddings = model.encode(
-                        row["content"],
-                        precision="binary",
-                    )
-                    serialiazable_vector = (
-                        embeddings.tolist()
-                        if isinstance(embeddings, numpy.ndarray)
-                        else embeddings
-                    )
+        read_cursor.execute(
+            SQL("SELECT id,content FROM {} WHERE vector is null").format(textUnit_table)
+        )
+        for row in read_cursor:
+            # TODO: print progression every w items?
+            print(row)
+            embeddings = model.encode(
+                row["content"],
+                precision="binary",
+            )
+            serialiazable_vector = (
+                embeddings.tolist()
+                if isinstance(embeddings, numpy.ndarray)
+                else embeddings
+            )
 
-                    write_cursor.execute(
-                        SQL("UPDATE {} SET vector=%s WHERE id=%s").format(
-                            textUnit_table
-                        ),
-                        [Json(serialiazable_vector), row["id"]],
-                    )
-                print("done")
-                write_cursor.execute(
-                    SQL('UPDATE "DataSet" SET status=%s WHERE slug=%s'),
-                    # EmbeddingsDone status is defined by a TypeScript enum as 30 number...
-                    [30, dataSet_slug],
-                )
+            write_cursor.execute(
+                SQL("UPDATE {} SET vector=%s WHERE id=%s").format(textUnit_table),
+                [Json(serialiazable_vector), row["id"]],
+            )
+        print("done")
+        write_cursor.execute(
+            SQL('UPDATE "DataSet" SET status=%s WHERE slug=%s'),
+            # EmbeddingsDone status is defined by a TypeScript enum as 30 number...
+            [30, dataSet_slug],
+        )
 
 
 if __name__ == "__main__":
