@@ -1,3 +1,5 @@
+import { unlink } from 'fs/promises';
+
 import {
   DataSet,
   DataSetStatusEnum,
@@ -96,6 +98,14 @@ export class DatasetManager {
     await this.textunitManager.deleteAll(dataset);
     // remove extraField specifications
     await writeExtraFieldSchemaFile(await this.listAll());
+    // remove umap files
+    try {
+      await unlink(`${process.env.DATA_FOLDER}/file/${dataset.slug}_umap.bin`);
+      await unlink(`${process.env.DATA_FOLDER}/media/${dataset.slug}_umap_plot.html`);
+    } catch (e) {
+      console.warn(e);
+      console.warn(`Umap files from dataset ${dataset.slug} could not be deleted`);
+    }
   }
   /**
    * Reset the given dataSet:

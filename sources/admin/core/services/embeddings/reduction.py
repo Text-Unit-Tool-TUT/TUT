@@ -102,10 +102,18 @@ def reduce_dimensions(dataSet_slug):
                 )
 
                 # store model
-                pickle.dump(reducer, open(f"./data/{dataSet_slug}_umap.bin", "wb"))
+                pickle.dump(
+                    reducer,
+                    open(
+                        f"{os.environ['DATA_FOLDER']if 'DATA_FOLDER' in os.environ else './data'}/file/{dataSet_slug}_umap.bin",
+                        "wb",
+                    ),
+                )
 
                 # store temporary model exploration
-                umap.plot.output_file(f"./data/{dataSet_slug}_umap_plot.html")
+                umap.plot.output_file(
+                    f"{os.environ['DATA_FOLDER']if 'DATA_FOLDER' in os.environ else './data'}/media/{dataSet_slug}_umap_plot.html"
+                )
                 p = umap.plot.interactive(mapper, clusterer.labels_)
                 umap.plot.show(p)
 

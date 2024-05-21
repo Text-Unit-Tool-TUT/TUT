@@ -1,11 +1,10 @@
-import axios from 'axios';
-import { FC, useEffect, useState } from 'react';
-
+import { gql, useLazyQuery } from '@keystone-6/core/admin-ui/apollo';
 import { Button } from '@keystone-ui/button';
 import { Stack } from '@keystone-ui/core';
-
-import { gql, useLazyQuery } from '@keystone-6/core/admin-ui/apollo';
+import axios from 'axios';
 import { pick } from 'lodash';
+import { FC, useEffect, useState } from 'react';
+
 import { DataSetInDataTasks } from '../../admin/pages/data-tasks';
 import {
   DataSetImportLogQuery,
@@ -20,7 +19,7 @@ export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSe
   const [report, setReport] = useState<ImportReport | null>(null);
   const [isLoading, setIsLoading] = useState<DataSetStatusEnum | null>(null);
   const [waitingForStatus, waitForStatus] = useState<DataSetStatusEnum | null>(
-    localStorage.getItem(WAITING_FOR_STATUS_LOCAL_STORAGE_KEY) as DataSetStatusEnum | null
+    localStorage.getItem(WAITING_FOR_STATUS_LOCAL_STORAGE_KEY) as DataSetStatusEnum | null,
   );
 
   const [dataSetLogQuery, { data, startPolling, stopPolling }] = useLazyQuery<
@@ -39,7 +38,7 @@ export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSe
     {
       variables: { where: { id: dataSet.id } },
       fetchPolicy: 'network-only',
-    }
+    },
   );
 
   // mount
@@ -66,8 +65,11 @@ export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSe
 
   useEffect(() => {
     if (waitingForStatus)
-      localStorage.setItem(WAITING_FOR_STATUS_LOCAL_STORAGE_KEY, DataSetStatusEnum[waitingForStatus]);
-    else localStorage.removeItem(WAITING_FOR_STATUS_LOCAL_STORAGE_KEY)
+      localStorage.setItem(
+        WAITING_FOR_STATUS_LOCAL_STORAGE_KEY,
+        DataSetStatusEnum[waitingForStatus],
+      );
+    else localStorage.removeItem(WAITING_FOR_STATUS_LOCAL_STORAGE_KEY);
   }, [waitingForStatus]);
 
   return (
@@ -83,7 +85,10 @@ export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSe
       {/* TODO CONFIRM THIS DESTRUCTIVE ACTION */}
       <Button
         tone="negative"
-        isLoading={waitingForStatus === DataSetStatusEnum.Empty && data?.dataSet?.status !== DataSetStatusEnum.Empty}
+        isLoading={
+          waitingForStatus === DataSetStatusEnum.Empty &&
+          data?.dataSet?.status !== DataSetStatusEnum.Empty
+        }
         isDisabled={data?.dataSet?.status === DataSetStatusEnum.Empty}
         onClick={async () => {
           try {
@@ -105,7 +110,7 @@ export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSe
         <h3 style={{ marginBottom: 0 }}>1. Check Original Data</h3>
         <Button
           isLoading={isLoading === DataSetStatusEnum.Empty}
-          isDisabled={dataSet.originalData === null || data?.dataSet?.status !== DataSetStatusEnum.Empty}
+          tone={data?.dataSet?.status === DataSetStatusEnum.Empty ? 'active' : 'passive'}
           onClick={async () => {
             try {
               setIsLoading(DataSetStatusEnum.DataChecked);
@@ -139,7 +144,8 @@ export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSe
       <h3>2. Import original data</h3>
       <Button
         isLoading={isLoading === DataSetStatusEnum.DataImported}
-        isDisabled={data?.dataSet?.status !== DataSetStatusEnum.DataChecked}
+        tone={data?.dataSet?.status === DataSetStatusEnum.DataChecked ? 'active' : 'passive'}
+        isDisabled={!data?.dataSet?.status || data?.dataSet?.status < DataSetStatusEnum.DataChecked}
         onClick={async () => {
           try {
             waitForStatus(DataSetStatusEnum.DataImported);
@@ -172,17 +178,16 @@ export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSe
       <h3>3. Calculate Embeddings </h3>
       <Button
         isLoading={waitingForStatus === DataSetStatusEnum.EmbeddingsDone}
+        tone={data?.dataSet?.status === DataSetStatusEnum.DataImported ? 'active' : 'passive'}
         isDisabled={
-          data?.dataSet?.status
-            ? data.dataSet.status >= DataSetStatusEnum.EmbeddingsDone
-            : undefined
+          data?.dataSet?.status ? data.dataSet.status < DataSetStatusEnum.DataImported : undefined
         }
         onClick={async () => {
           try {
             waitForStatus(DataSetStatusEnum.EmbeddingsDone);
 
             await axios.get<{ message: string }>(
-              `/admin/api/rest/embeddings-generate/${dataSet.id}`
+              `/admin/api/rest/embeddings-generate/${dataSet.id}`,
             );
             startPolling(2000);
           } catch (error) {
@@ -198,18 +203,15 @@ export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSe
       <h3>4. Dimensions reductions + clustering </h3>
       <Button
         isLoading={waitingForStatus === DataSetStatusEnum.ClusterDone}
+        tone={data?.dataSet?.status === DataSetStatusEnum.EmbeddingsDone ? 'active' : 'passive'}
         isDisabled={
-          data?.dataSet?.status
-            ? data.dataSet.status >= DataSetStatusEnum.ClusterDone
-            : undefined
+          data?.dataSet?.status ? data.dataSet.status < DataSetStatusEnum.EmbeddingsDone : undefined
         }
         onClick={async () => {
           try {
             waitForStatus(DataSetStatusEnum.ClusterDone);
 
-            await axios.get<{ message: string }>(
-              `/admin/api/rest/embeddings-reduce/${dataSet.id}`
-            );
+            await axios.get<{ message: string }>(`/admin/api/rest/embeddings-reduce/${dataSet.id}`);
             startPolling(2000);
           } catch (error) {
             stopPolling();
@@ -221,9 +223,21 @@ export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSe
       >
         Start Umap + HDBScan
       </Button>
+      {data?.dataSet?.status && data?.dataSet?.status >= DataSetStatusEnum.ClusterDone && (
+        <iframe
+          width="100%"
+          height="500px"
+          src={`/admin/data/media/${dataSet.slug}_umap_plot.html`}
+        />
+      )}
       <h4>5. Publish data (index in ES)</h4>
       <Button
         isLoading={isLoading === DataSetStatusEnum.IndexUpdated}
+        tone={
+          data?.dataSet?.status && data?.dataSet?.status >= DataSetStatusEnum.DataImported
+            ? 'active'
+            : 'passive'
+        }
         //isDisabled={data?.dataSet?.status === 'indexed'}
         onClick={async () => {
           try {

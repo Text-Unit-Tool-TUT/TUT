@@ -33,6 +33,7 @@ services:
     volumes:
       - ${PROJECT_PATH}/docker/entrypoint.sh:/entrypoint.sh
       - ${PROJECT_PATH}/sources:/sources
+      - ${PROJECT_PATH}/docker/projectData:${DATA_FOLDER}
     environment:
       - POSTGRES_URL=${POSTGRES_URL}
       - POSTGRES_DB=${POSTGRES_DB}
