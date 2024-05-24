@@ -19,9 +19,9 @@ export async function reduceEmbeddings(req: Request, res: Response) {
       // generate embeddings for newly created textunit
       //TODO: call pm2.start instead ?
       await exec(
-        `npm run --silent pm2 -- start "./core/services/embeddings/.venv/bin/python ./core/services/embeddings/reduction.py ${dataSet.slug}" --no-autorestart --name ${reductionPm2Name(dataSet.slug)}`,
+        `npm run --silent pm2 -- start "./core/services/embeddings/.venv/bin/python ./core/services/embeddings/reduction.py ${dataSetId}" --no-autorestart --name ${reductionPm2Name(dataSet.slug)}`,
       );
-      const message = `Reducing embeddings for ${dataSet.slug}...`;
+      const message = `Reducing embeddings for ${dataSet.slug} (${dataSetId})}...`;
       console.log(message);
       res.json({ message }).end();
     } else res.status(404).send("DataSet can't be found");

@@ -159,19 +159,53 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "Dataset": {
+    "DataSetStatusEnum": {
+        "dataType": "refEnum",
+        "enums": [0,10,20,30,40,50,60],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "ExtraFieldTypes": {
+        "dataType": "refAlias",
+        "type": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["number"]},{"dataType":"enum","enums":["content"]},{"dataType":"enum","enums":["text"]},{"dataType":"enum","enums":["date"]}],"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "FieldType": {
         "dataType": "refObject",
         "properties": {
-            "id": {"dataType":"string","required":true},
-            "name": {"dataType":"string","required":true},
-            "slug": {"dataType":"string","required":true},
-            "status": {"dataType":"string","required":true},
-            "originalData_filesize": {"dataType":"any"},
-            "originalData_filename": {"dataType":"any"},
-            "extraFieldsSchema": {"dataType":"any"},
-            "importLog": {"dataType":"any"},
+            "type": {"ref":"ExtraFieldTypes","required":true},
+            "multiple": {"dataType":"enum","enums":[true]},
         },
         "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "Record_string.FieldType_": {
+        "dataType": "refAlias",
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{},"additionalProperties":{"ref":"FieldType"},"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "Record_ModelNameType.Record_string.FieldType__": {
+        "dataType": "refAlias",
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"Media":{"ref":"Record_string.FieldType_","required":true},"Collection":{"ref":"Record_string.FieldType_","required":true},"Source":{"ref":"Record_string.FieldType_","required":true},"Document":{"ref":"Record_string.FieldType_","required":true},"TextUnit":{"ref":"Record_string.FieldType_","required":true}},"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "ExtraFieldSchema": {
+        "dataType": "refAlias",
+        "type": {"ref":"Record_ModelNameType.Record_string.FieldType__","validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "Pick_DataSet.Exclude_keyofDataSet.importLog-or-originalData_filename-or-originalData_filesize__": {
+        "dataType": "refAlias",
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"id":{"dataType":"string","required":true},"name":{"dataType":"string","required":true},"slug":{"dataType":"string","required":true},"status":{"ref":"DataSetStatusEnum","required":true},"extraFieldsSchema":{"ref":"ExtraFieldSchema","required":true},"embeddingsModel":{"dataType":"string","required":true},"embeddingsUmapNNeighboors":{"dataType":"double","required":true},"embeddingsUmapMinDist":{"dataType":"double","required":true},"embeddingsUmapMetric":{"dataType":"string","required":true},"hdbscanMinClusterSize":{"dataType":"double","required":true},"hdbscanMinSamples":{"dataType":"double","required":true},"hdbscanClusterSelectionEpsilon":{"dataType":"double","required":true},"hdbscanClusterSelectionMethod":{"dataType":"string","required":true}},"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "Omit_DataSet.importLog-or-originalData_filename-or-originalData_filesize_": {
+        "dataType": "refAlias",
+        "type": {"ref":"Pick_DataSet.Exclude_keyofDataSet.importLog-or-originalData_filename-or-originalData_filesize__","validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "DataSetEs": {
+        "dataType": "refAlias",
+        "type": {"ref":"Omit_DataSet.importLog-or-originalData_filename-or-originalData_filesize_","validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 };
@@ -184,13 +218,13 @@ export function RegisterRoutes(app: Router) {
     //  NOTE: If you do not see routes for all of your controllers in this file, then you might not have informed tsoa of where to look
     //      Please look into the "controllerPathGlobs" config option described in the readme: https://github.com/lukeautry/tsoa
     // ###########################################################################################################
-        app.get('/api/textUnits/search/:datasetId',
+        app.get('/api/textUnits/search/:datasetSlug',
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController)),
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController.prototype.searchTextUnits)),
 
             async function TextUnitsController_searchTextUnits(request: ExRequest, response: ExResponse, next: any) {
             const args: Record<string, TsoaRoute.ParameterSchema> = {
-                    datasetId: {"in":"path","name":"datasetId","required":true,"dataType":"string"},
+                    datasetSlug: {"in":"path","name":"datasetSlug","required":true,"dataType":"string"},
                     query: {"in":"query","name":"query","required":true,"dataType":"string"},
                     from: {"in":"query","name":"from","required":true,"dataType":"double"},
             };
@@ -216,13 +250,13 @@ export function RegisterRoutes(app: Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.get('/api/textUnits/similar/:datasetId',
+        app.get('/api/textUnits/similar/:datasetSlug',
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController)),
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController.prototype.similarTextUnits)),
 
             async function TextUnitsController_similarTextUnits(request: ExRequest, response: ExResponse, next: any) {
             const args: Record<string, TsoaRoute.ParameterSchema> = {
-                    datasetId: {"in":"path","name":"datasetId","required":true,"dataType":"string"},
+                    datasetSlug: {"in":"path","name":"datasetSlug","required":true,"dataType":"string"},
                     textUnitId: {"in":"query","name":"textUnitId","required":true,"dataType":"string"},
                     limit: {"in":"query","name":"limit","dataType":"double"},
             };
@@ -237,6 +271,36 @@ export function RegisterRoutes(app: Router) {
 
               await templateService.apiHandler({
                 methodName: 'similarTextUnits',
+                controller,
+                response,
+                next,
+                validatedArgs,
+                successStatus: undefined,
+              });
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.get('/api/textUnits/positions/:datasetId',
+            ...(fetchMiddlewares<RequestHandler>(TextUnitsController)),
+            ...(fetchMiddlewares<RequestHandler>(TextUnitsController.prototype.textUnitsPositions)),
+
+            async function TextUnitsController_textUnitsPositions(request: ExRequest, response: ExResponse, next: any) {
+            const args: Record<string, TsoaRoute.ParameterSchema> = {
+                    datasetId: {"in":"path","name":"datasetId","required":true,"dataType":"string"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = templateService.getValidatedArgs({ args, request, response });
+
+                const controller = new TextUnitsController();
+
+              await templateService.apiHandler({
+                methodName: 'textUnitsPositions',
                 controller,
                 response,
                 next,

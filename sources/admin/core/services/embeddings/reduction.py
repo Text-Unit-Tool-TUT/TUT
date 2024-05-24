@@ -1,3 +1,4 @@
+from csv import DictWriter
 import os
 import pickle
 import numpy
@@ -23,12 +24,14 @@ def get_pg():
         print(f"Error connecting to the database: {e}")
 
 
-def reduce_dimensions(dataSet_slug):
-    if not dataSet_slug:
+def reduce_dimensions(dataSet_id):
+
+    data_folder = os.environ["DATA_FOLDER"] if "DATA_FOLDER" in os.environ else "./data"
+
+    if not dataSet_id:
         raise Exception("a dataSet slug is mandatory")
     connection = get_pg()
 
-    textUnit_table = Identifier(f"{dataSet_slug}_TextUnit")
     dataSet_table = Identifier("DataSet")
     if connection:
         with connection:
@@ -37,11 +40,14 @@ def reduce_dimensions(dataSet_slug):
             ) as read_cursor, connection.cursor() as write_cursor:
                 # get DataSet configuration
                 read_cursor.execute(
-                    SQL("SELECT * FROM {} WHERE slug=%s").format(dataSet_table),
-                    [dataSet_slug],
+                    SQL("SELECT * FROM {} WHERE id=%s").format(dataSet_table),
+                    [dataSet_id],
                 )
 
                 dataSet = list(read_cursor)[0]
+
+                print(f"start embeddings reduction of {dataSet['slug']}")
+                textUnit_table = Identifier(f"{dataSet['slug']}_TextUnit")
                 # TODO load existing reducer form disk ?
                 reducer = umap.UMAP(
                     n_neighbors=dataSet["embeddingsUmapNNeighboors"],
@@ -101,27 +107,50 @@ def reduce_dimensions(dataSet_slug):
                     template="(%s, %s::jsonb, %s, %s)",
                 )
 
+                os.makedirs(f"{data_folder}/file/{dataSet_id}", exist_ok=True)
+                os.makedirs(f"{data_folder}/media/{dataSet_id}", exist_ok=True)
+
+                # store positions + clusters for client
+                # /!\ filename reused in server textunits controller to serve it to client
+                with open(
+                    f"{data_folder}/file/{dataSet_id}/textUnitsPositions.csv", "w"
+                ) as f:
+                    csvPositions = DictWriter(f, ["id", "x", "y", "cluster"])
+                    csvPositions.writeheader()
+                    csvPositions.writerows(
+                        (
+                            {
+                                "id": tu["id"],
+                                # reduce position precisions to reduce payload size
+                                "x": "%.3f" % float(tu["embedding"][0]),
+                                "y": "%.3f" % float(tu["embedding"][1]),
+                                "cluster": tu["cluster"],
+                            }
+                            for tu in textUnits
+                        )
+                    )
+
                 # store model
                 pickle.dump(
                     reducer,
                     open(
-                        f"{os.environ['DATA_FOLDER']if 'DATA_FOLDER' in os.environ else './data'}/file/{dataSet_slug}_umap.bin",
+                        f"{data_folder}/file/{dataSet_id}/umap.bin",
                         "wb",
                     ),
                 )
 
                 # store temporary model exploration
                 umap.plot.output_file(
-                    f"{os.environ['DATA_FOLDER']if 'DATA_FOLDER' in os.environ else './data'}/media/{dataSet_slug}_umap_plot.html"
+                    f"{data_folder}/media/{dataSet_id}/umap_plot.html"
                 )
                 p = umap.plot.interactive(mapper, clusterer.labels_)
                 umap.plot.show(p)
 
                 print("done", p)
                 write_cursor.execute(
-                    SQL('UPDATE "DataSet" SET status=%s WHERE slug=%s'),
+                    SQL('UPDATE "DataSet" SET status=%s WHERE id=%s'),
                     # EmbeddingsDone status is defined by a TypeScript enum as 50 number...
-                    [50, dataSet_slug],
+                    [50, dataSet_id],
                 )
 
 
@@ -130,7 +159,6 @@ if __name__ == "__main__":
         prog="tut embeddings reduction",
         description="reduce embeddings for textunits of one dataset using UMAP",
     )
-    parser.add_argument("dataset_slug")
+    parser.add_argument("dataset_id")
     args = parser.parse_args()
-    print(f"start embeddings reduction of {args.dataset_slug}")
-    reduce_dimensions(args.dataset_slug)
+    reduce_dimensions(args.dataset_id)

@@ -227,7 +227,7 @@ export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSe
         <iframe
           width="100%"
           height="500px"
-          src={`/admin/data/media/${dataSet.slug}_umap_plot.html`}
+          src={`/admin/data/media/${dataSet.id}/umap_plot.html`}
         />
       )}
       <h4>5. Publish data (index in ES)</h4>

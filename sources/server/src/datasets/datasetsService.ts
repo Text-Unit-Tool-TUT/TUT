@@ -1,20 +1,18 @@
-import { client } from '../lib/postgres';
-import { Dataset } from '../types';
+import { client } from '../lib/elastic';
+import { DataSetEs } from '../types';
 
 export class DatasetsService {
-  public async get(dataset: string): Promise<Dataset | null> {
-    const {
-      rows: [res],
-    } = await client.query<Dataset>('SELECT * FROM "DataSet" WHERE slug = $1', [dataset]);
+  public async get(datasetId: string): Promise<DataSetEs | null> {
+    const res = await client.get<DataSetEs>({ index: 'dataset', id: datasetId });
 
-    if (!res) return null;
+    if (!res || !res._source) return null;
 
-    return res;
+    return res._source;
   }
 
-  public async getAll(): Promise<Dataset[]> {
-    const { rows } = await client.query<Dataset>('SELECT * FROM "DataSet"');
-
-    return rows;
+  public async getAll(): Promise<DataSetEs[]> {
+    //TODO: add limit from?
+    const res = await client.search<DataSetEs>({ index: 'dataset', size: 9999 });
+    return res.hits.hits.map((h) => h._source as DataSetEs);
   }
 }

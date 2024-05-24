@@ -121,8 +121,8 @@ export class DatasetManager {
     await writeExtraFieldSchemaFile(await this.listAll());
     // remove umap files
     try {
-      await unlink(`${process.env.DATA_FOLDER}/file/${dataset.slug}_umap.bin`);
-      await unlink(`${process.env.DATA_FOLDER}/media/${dataset.slug}_umap_plot.html`);
+      await unlink(`${process.env.DATA_FOLDER}/file/${dataset.id}/*`);
+      await unlink(`${process.env.DATA_FOLDER}/media/${dataset.id}/*`);
     } catch (e) {
       console.warn(e);
       console.warn(`Umap files from dataset ${dataset.slug} could not be deleted`);

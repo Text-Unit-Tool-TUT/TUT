@@ -9,7 +9,8 @@ export async function importOriginalData(req: Request, res: Response) {
 
     const dataSetManager = new DatasetManager();
     const dataSet = await dataSetManager.findById(dataSetId);
-    if (dataSet.status === DataSetStatusEnum.DataChecked) {
+
+    if (dataSet.status >= DataSetStatusEnum.DataChecked) {
       res.json({ message: 'DataSet ready for insert, restart keystone' }).end();
       // insert data to be done after restart
 
@@ -18,7 +19,7 @@ export async function importOriginalData(req: Request, res: Response) {
       //kill itself to trigger a restart
       console.log('killing myself');
       process.exit();
-    } else res.status(404).send("DataSet can't be found");
+    } else res.status(400).send('DataSet is not ready for import please check data format first');
   } catch (error) {
     console.error(error);
     res.status(500).send(error).end();
