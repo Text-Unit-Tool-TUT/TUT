@@ -22,7 +22,21 @@ export interface DataSet {
   originalData_filesize: number;
   extraFieldsSchema: ExtraFieldSchema;
   importLog: ImportReport;
+  embeddingsModel: string;
+  embeddingsUmapNNeighboors: number;
+  embeddingsUmapMinDist: number;
+  embeddingsUmapMetric: string;
+  hdbscanMinClusterSize: number;
+  hdbscanMinSamples: number;
+  hdbscanClusterSelectionEpsilon: number;
+  hdbscanClusterSelectionMethod: string;
 }
+
+export type DataSetEs = Omit<
+  DataSet,
+  'importLog' | 'originalData_filename' | 'originalData_filesize'
+>;
+
 export type DataSetInSession = Pick<DataSet, 'id' | 'slug'>;
 export interface Collection {
   id: string;

@@ -22,7 +22,23 @@ const _getEsProperties = (
   });
 };
 
-export async function getESMappings(
+export const datasetESMappings: Omit<IndicesCreateRequest, 'index'> = {
+  mappings: {
+    properties: {
+      extraFieldsSchema: {
+        properties: {
+          Media: { type: 'object' },
+          Source: { type: 'object' },
+          Document: { type: 'object' },
+          TextUnit: { type: 'object' },
+          Collection: { type: 'object' },
+        },
+      },
+    },
+  },
+};
+
+export async function getModelESMappings(
   datasetId: string,
   modelName: ModelNameType,
 ): Promise<Omit<IndicesCreateRequest, 'index'>> {

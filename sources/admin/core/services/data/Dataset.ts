@@ -1,12 +1,16 @@
 import { unlink } from 'fs/promises';
+import { merge, omit } from 'lodash';
 
+import { defaultIndexConfig } from '../../config/elastic-default-indices';
 import {
   DataSet,
+  DataSetEs,
   DataSetStatusEnum,
   ImportReport,
   ModelNameType,
   ProcessedDataTypes,
 } from '../../types';
+import { ElasticSearch } from '../db/Elasticsearch';
 import { Postgres } from '../db/Postgres';
 import { computeExtraFieldsFromOriginalFile } from '../tabularData/computeExtraFieldsFromOriginalFile';
 import { writeExtraFieldSchemaFile } from '../tabularData/extraFieldsSerialisation';
@@ -17,12 +21,17 @@ import { DocumentManager } from './Document';
 import { MediaManager } from './Media';
 import { SourceManager } from './Source';
 import { TextUnitManager } from './TextUnit';
+import { datasetESMappings } from './elasticMappings';
 
 export class DatasetManager {
   /**
    * PG client
    */
   private postgres: Postgres;
+  /**
+   * ES Client
+   */
+  protected elastic: ElasticSearch;
   /**
    * Data Manager for `collection`
    */
@@ -51,6 +60,8 @@ export class DatasetManager {
    */
   constructor() {
     this.postgres = Postgres.getInstance();
+    this.elastic = ElasticSearch.getInstance();
+
     this.collectionManager = new CollectionManager();
     this.documentManager = new DocumentManager();
     this.textunitManager = new TextUnitManager();
@@ -75,13 +86,23 @@ export class DatasetManager {
   async index(id: string): Promise<void> {
     const dataset = await this.findById(id);
 
-    // Create the index
-    //TODO: index dataset
+    // Create the Dataset index
+    await this.elastic.createIndex('dataset', merge(defaultIndexConfig, datasetESMappings));
+    // index dataset object
+    await this.elastic.indexDocument('dataset', this.getElasticPayload(dataset));
+    // index all models
     await this.collectionManager.indexAll(dataset.id);
     await this.documentManager.indexAll(dataset.id);
     await this.textunitManager.indexAll(dataset.id);
     await this.sourceManager.indexAll(dataset.id);
     await this.mediaManager.indexAll(dataset.id);
+  }
+
+  /**
+   * getElasticPayload
+   */
+  private getElasticPayload(dataset: DataSet): DataSetEs {
+    return omit(dataset, ['importLog', 'originalData_filename', 'originalData_filesize']);
   }
 
   /**

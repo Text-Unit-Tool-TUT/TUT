@@ -4,7 +4,7 @@ import { defaultIndexConfig } from '../../config/elastic-default-indices';
 import { DataSet, Media, ModelNameType, ProcessedDataTypes } from '../../types';
 import { ElasticSearch } from '../db/Elasticsearch';
 import { Postgres } from '../db/Postgres';
-import { getESMappings } from './elasticMappings';
+import { getModelESMappings } from './elasticMappings';
 import { mediaManyToManyTableNames } from './mediaManyToMany';
 
 abstract class AbstractDataManager<
@@ -48,7 +48,7 @@ abstract class AbstractDataManager<
     const aliasName = this.getEsName(slug);
     const indexName = `${aliasName}_${Date.now()}`;
 
-    const config = await getESMappings(datasetId, this.modelName);
+    const config = await getModelESMappings(datasetId, this.modelName);
 
     await this.elastic.createIndex(indexName, merge(defaultIndexConfig, config));
 
