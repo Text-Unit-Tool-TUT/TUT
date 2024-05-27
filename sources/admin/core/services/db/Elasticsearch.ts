@@ -179,7 +179,11 @@ export class ElasticSearch {
       // Check if it's on the same index
       const alias = await this.client.indices.getAlias({ name });
       await Promise.all(
-        Object.keys(alias).map((i) => this.client.indices.deleteAlias({ index: i, name })),
+        Object.keys(alias).map((i) => {
+          return this.client.indices
+            .deleteAlias({ index: i, name })
+            .then(() => this.client.indices.delete({ index: i }));
+        }),
       );
 
       return true;
@@ -234,7 +238,7 @@ export class ElasticSearch {
    * Index a document in the specified ES index.
    */
   async indexDocument<ES extends { id: string }>(index: string, document: ES): Promise<void> {
-    await this.client.index({ index, document });
+    await this.client.index({ index, id: document.id, document });
   }
 
   /**

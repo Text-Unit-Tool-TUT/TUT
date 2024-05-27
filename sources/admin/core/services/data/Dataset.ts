@@ -1,4 +1,4 @@
-import { unlink } from 'fs/promises';
+import { rm } from 'fs/promises';
 import { merge, omit } from 'lodash';
 
 import { defaultIndexConfig } from '../../config/elastic-default-indices';
@@ -86,7 +86,7 @@ export class DatasetManager {
   async index(id: string): Promise<void> {
     const dataset = await this.findById(id);
 
-    // Create the Dataset index
+    // Create the Dataset index if not already done
     await this.elastic.createIndex('dataset', merge(defaultIndexConfig, datasetESMappings));
     // index dataset object
     await this.elastic.indexDocument('dataset', this.getElasticPayload(dataset));
@@ -117,12 +117,14 @@ export class DatasetManager {
     await this.collectionManager.deleteAll(dataset);
     await this.documentManager.deleteAll(dataset);
     await this.textunitManager.deleteAll(dataset);
+    // Delete from dataset index
+    await this.elastic.deleteDocument('dataset', dataset.id);
     // remove extraField specifications
     await writeExtraFieldSchemaFile(await this.listAll());
     // remove umap files
     try {
-      await unlink(`${process.env.DATA_FOLDER}/file/${dataset.id}/*`);
-      await unlink(`${process.env.DATA_FOLDER}/media/${dataset.id}/*`);
+      await rm(`${process.env.DATA_FOLDER}/file/${dataset.id}`, { force: true, recursive: true });
+      await rm(`${process.env.DATA_FOLDER}/media/${dataset.id}`, { force: true, recursive: true });
     } catch (e) {
       console.warn(e);
       console.warn(`Umap files from dataset ${dataset.slug} could not be deleted`);
