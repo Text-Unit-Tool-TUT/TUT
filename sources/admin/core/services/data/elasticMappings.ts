@@ -45,7 +45,7 @@ export async function getModelESMappings(
   const postgres = Postgres.getInstance();
 
   const [{ extraFieldsSchema }] = await postgres.sql<
-    { extraFieldsSchema: ExtraFieldSchema }[]
+    { extraFieldsSchema: ExtraFieldSchema | null }[]
   >`SELECT ${postgres.sql('extraFieldsSchema')} from ${postgres.sql('DataSet')} where id=${datasetId} LIMIT 1`;
 
   switch (modelName) {
@@ -78,20 +78,20 @@ export async function getModelESMappings(
               type: 'float',
             },
             embedding: { type: 'geo_point' },
-            ..._getEsProperties(extraFieldsSchema.TextUnit),
+            ..._getEsProperties(extraFieldsSchema?.TextUnit || {}),
             document: {
-              properties: _getEsProperties(extraFieldsSchema.Document),
+              properties: _getEsProperties(extraFieldsSchema?.Document || {}),
             },
             collection: {
-              properties: _getEsProperties(extraFieldsSchema.Collection),
+              properties: _getEsProperties(extraFieldsSchema?.Collection || {}),
             },
             source: {
-              properties: _getEsProperties(extraFieldsSchema.Source),
+              properties: _getEsProperties(extraFieldsSchema?.Source || {}),
             },
             parent: {
-              properties: _getEsProperties(extraFieldsSchema.TextUnit),
+              properties: _getEsProperties(extraFieldsSchema?.TextUnit || {}),
             },
-            medias: { properties: _getEsProperties(extraFieldsSchema.Media) },
+            medias: { properties: _getEsProperties(extraFieldsSchema?.Media || {}) },
           },
         },
       };
@@ -101,7 +101,7 @@ export async function getModelESMappings(
         mappings: {
           properties: {
             [modelName.toLowerCase()]: {
-              properties: _getEsProperties(extraFieldsSchema[modelName]),
+              properties: _getEsProperties(extraFieldsSchema ? extraFieldsSchema[modelName] : {}),
             },
           },
         },
