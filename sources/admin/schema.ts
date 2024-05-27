@@ -228,9 +228,6 @@ export const lists: Lists = {
               process.exit();
             });
             break;
-          default:
-            dataSetManager.index(params.item.id);
-            break;
         }
       },
     },

@@ -245,6 +245,6 @@ export class ElasticSearch {
    * Delete a document in the specified ES index.
    */
   async deleteDocument(index: string, id: string): Promise<void> {
-    await this.client.delete({ index, id });
+    if (await this.client.exists({ index, id })) await this.client.delete({ index, id });
   }
 }
