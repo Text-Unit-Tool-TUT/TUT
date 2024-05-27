@@ -131,6 +131,45 @@ export const lists: Lists = {
         },
       }),
       ...group({
+        label: 'Data model labels',
+        description:
+          'Customize the data model labels to explicit how this dataset will use the generic concepts.',
+        fields: {
+          textUnitLabel: text({
+            defaultValue: 'Text unit',
+            validation: { isRequired: true },
+          }),
+          textUnitLabelPlural: text({
+            defaultValue: 'Text units',
+            validation: { isRequired: true },
+          }),
+          documentLabel: text({
+            defaultValue: 'Document',
+            validation: { isRequired: true },
+          }),
+          documentLabelPlural: text({
+            defaultValue: 'Documents',
+            validation: { isRequired: true },
+          }),
+          sourceLabel: text({
+            defaultValue: 'Source',
+            validation: { isRequired: true },
+          }),
+          sourceLabelPlural: text({
+            defaultValue: 'Sources',
+            validation: { isRequired: true },
+          }),
+          collectionLabel: text({
+            defaultValue: 'Collection',
+            validation: { isRequired: true },
+          }),
+          collectionLabelPlural: text({
+            defaultValue: 'Collections',
+            validation: { isRequired: true },
+          }),
+        },
+      }),
+      ...group({
         label: 'Embeddings Settings',
         description:
           'Tune the way this dataset will be analyzed through embeddings method. See https://umap-learn.readthedocs.io/en/latest/parameters.html for Umap and https://hdbscan.readthedocs.io/en/latest/parameter_selection.html for HDBSCAN',

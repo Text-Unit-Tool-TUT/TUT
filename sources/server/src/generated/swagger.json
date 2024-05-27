@@ -487,6 +487,30 @@
 					},
 					"hdbscanClusterSelectionMethod": {
 						"type": "string"
+					},
+					"textUnitLabel": {
+						"type": "string"
+					},
+					"textUnitLabelPlural": {
+						"type": "string"
+					},
+					"documentLabel": {
+						"type": "string"
+					},
+					"documentLabelPlural": {
+						"type": "string"
+					},
+					"sourceLabel": {
+						"type": "string"
+					},
+					"sourceLabelPlural": {
+						"type": "string"
+					},
+					"collectionLabel": {
+						"type": "string"
+					},
+					"collectionLabelPlural": {
+						"type": "string"
 					}
 				},
 				"required": [
@@ -502,7 +526,15 @@
 					"hdbscanMinClusterSize",
 					"hdbscanMinSamples",
 					"hdbscanClusterSelectionEpsilon",
-					"hdbscanClusterSelectionMethod"
+					"hdbscanClusterSelectionMethod",
+					"textUnitLabel",
+					"textUnitLabelPlural",
+					"documentLabel",
+					"documentLabelPlural",
+					"sourceLabel",
+					"sourceLabelPlural",
+					"collectionLabel",
+					"collectionLabelPlural"
 				],
 				"type": "object",
 				"description": "From T, pick a set of properties whose keys are in the union K"

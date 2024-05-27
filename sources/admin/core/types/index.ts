@@ -30,6 +30,14 @@ export interface DataSet {
   hdbscanMinSamples: number;
   hdbscanClusterSelectionEpsilon: number;
   hdbscanClusterSelectionMethod: string;
+  textUnitLabel: string;
+  textUnitLabelPlural: string;
+  documentLabel: string;
+  documentLabelPlural: string;
+  sourceLabel: string;
+  sourceLabelPlural: string;
+  collectionLabel: string;
+  collectionLabelPlural: string;
 }
 
 export type DataSetEs = Omit<
