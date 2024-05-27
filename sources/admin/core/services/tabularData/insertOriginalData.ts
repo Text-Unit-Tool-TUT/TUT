@@ -1,7 +1,7 @@
 import { Dictionary, fromPairs, toPairs } from 'lodash';
+import postgres, { PostgresError } from 'postgres';
 import XLSX from 'xlsx';
 
-import postgres, { PostgresError } from 'postgres';
 import {
   ExtraFieldSchema,
   ImportErrors,
@@ -12,17 +12,18 @@ import {
 } from '../../types';
 import { taskInSeries } from '../../utils/async';
 import { castFieldKey, castFieldValue } from './dataSetFields';
-import { readOriginalFile } from './readOriginalFile';
+import { extractMediaFile, readOriginalFile } from './readOriginalFile';
 
 export const insertOriginalDataFile = async (
+  datasetId: string,
   extraFields: ExtraFieldSchema,
   originalDataFileName: string,
   insertOne: (
     modelName: ModelNameType,
-    dataRow: Dictionary<ProcessedDataTypes>
-  ) => Promise<postgres.RowList<postgres.Row[]>>
+    dataRow: Dictionary<ProcessedDataTypes>,
+  ) => Promise<postgres.RowList<postgres.Row[]>>,
 ) => {
-  const data = readOriginalFile(originalDataFileName);
+  const { data, directory } = await readOriginalFile(originalDataFileName);
   const importErrors: ImportErrors[] = [];
   const importedRows = fromPairs(MODEL_NAMES.map((m) => [m, 0])) as Record<ModelNameType, number>;
   if (data) {
@@ -36,9 +37,6 @@ export const insertOriginalDataFile = async (
         const rows = XLSX.utils.sheet_to_json<Record<string, string | number>>(sheet);
         await taskInSeries(
           rows.map((row, rowIndex) => async () => {
-            //todo handle format for CSV and multiple values for all format
-            // todo handle foreign key with a connect https://www.prisma.io/docs/orm/prisma-client/queries/relation-queries#connect-a-single-record
-
             const dataToInsert = fromPairs(
               toPairs(row)
                 .map(([key, value]): [string, ProcessedDataTypes] | null => {
@@ -87,13 +85,33 @@ export const insertOriginalDataFile = async (
                   //unexpected key => omit
                   return null;
                 })
-                .filter((pair): pair is [string, ProcessedDataTypes] => pair !== null)
+                .filter((pair): pair is [string, ProcessedDataTypes] => pair !== null),
             );
             try {
-              if (modelName === 'Source') console.log(JSON.stringify(dataToInsert));
+              if (modelName === 'Media' && typeof dataToInsert['filepath'] === 'string') {
+                // extract media file
+
+                const copyResult = await extractMediaFile(
+                  directory,
+                  datasetId,
+                  dataToInsert['filepath'] + '',
+                );
+                if (!copyResult) {
+                  importErrors.push({
+                    dataFileName: originalDataFileName as string,
+                    model: modelName,
+                    line: rowIndex,
+                    fields: ['filepath'],
+                    message: `Can not find media file ${dataToInsert['filepath']} into original data archive`,
+                  });
+                  // don't insert
+                  return;
+                }
+              }
+
               const result = await insertOne(modelName, dataToInsert);
               if (result.count === 0) throw new Error('Not found');
-              console.log(`inserted ${result.count}`);
+
               importedRows[modelName] += 1;
             } catch (error) {
               // error class 22 are Data Exception see https://www.postgresql.org/docs/current/errcodes-appendix.html
@@ -108,9 +126,9 @@ export const insertOriginalDataFile = async (
                 });
               } else console.error(JSON.stringify(error, null, 2));
             }
-          })
+          }),
         );
-      })
+      }),
     );
     console.log('Import done');
     return {

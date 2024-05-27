@@ -5,8 +5,8 @@ import { ImportReport, MANDATORY_MODEL_FIELDS, MODEL_NAMES } from '../../types';
 import { castFieldKey } from './dataSetFields';
 import { readOriginalFile } from './readOriginalFile';
 
-export const computeExtraFieldsFromOriginalFile = (dataFileName: string) => {
-  const data = readOriginalFile(dataFileName);
+export const computeExtraFieldsFromOriginalFile = async (dataFileName: string) => {
+  const { data } = await readOriginalFile(dataFileName);
 
   if (data) {
     const report: ImportReport = {
@@ -31,7 +31,7 @@ export const computeExtraFieldsFromOriginalFile = (dataFileName: string) => {
         // check headers
         const headers = rows[0];
         const missingMandatoryFields = MANDATORY_MODEL_FIELDS[model_name].filter(
-          (f) => !headers.includes(f)
+          (f) => !headers.includes(f),
         );
         const extraFields = headers.filter((f) => !MANDATORY_MODEL_FIELDS[model_name].includes(f));
         if (missingMandatoryFields.length > 0) {

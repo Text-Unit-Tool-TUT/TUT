@@ -193,7 +193,7 @@ export class DatasetManager {
       if (dataSet.originalData_filename) {
         const dataFileName = dataSet.originalData_filename;
 
-        const report = computeExtraFieldsFromOriginalFile(dataFileName);
+        const report = await computeExtraFieldsFromOriginalFile(dataFileName);
 
         // generate keystone data format
         if (report.headersErrors.length == 0) {
@@ -225,6 +225,7 @@ export class DatasetManager {
     if (dataSet.originalData_filename !== null) {
       try {
         const { dataErrors, dataInserts } = await insertOriginalDataFile(
+          dataSet.id,
           dataSet.extraFieldsSchema,
           dataSet.originalData_filename,
           // delegate data insertion to dataManagers

@@ -194,6 +194,9 @@ export const generateDataSetsSchemas = (): ListSchemaConfig => {
       fields: {
         label: text(),
         alt: text(),
+        // TODO: make filepath a keystone image
+        // This would require to move the uploaded image into /datasetID folder in storage to make sure the file is deleted in cascade
+        // This would also require to change the way we insert media in insertOriginalData.ts to respect keystone file storage (2-columns name-size)
         filepath: text(),
         type: select({
           options: [
