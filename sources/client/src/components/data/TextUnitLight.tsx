@@ -5,11 +5,14 @@ import { FaLink } from 'react-icons/fa';
 import { getTextUnitURL } from '../../core/router';
 import { TextUnitEs } from '../../types';
 
-const TextUnitLight: FC<{ dataset: string; textUnit: TextUnitEs }> = ({ dataset, textUnit }) => {
+const TextUnitLight: FC<{ datasetSlug: string; textUnit: TextUnitEs }> = ({
+  datasetSlug,
+  textUnit,
+}) => {
   return (
     <article className="mb-4 d-flex flex-row align-items-center">
       <div className="flex-shrink-0">
-        <a href={getTextUnitURL(dataset, textUnit.document.id, textUnit.id)} className="me-3">
+        <a href={getTextUnitURL(datasetSlug, textUnit.document.id, textUnit.id)} className="me-3">
           <FaLink />
         </a>
       </div>

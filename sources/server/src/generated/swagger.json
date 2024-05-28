@@ -706,7 +706,7 @@
 				]
 			}
 		},
-		"/api/documents/{dataset}/{documentId}": {
+		"/api/documents/{datasetSlug}/{documentId}": {
 			"get": {
 				"operationId": "GetDocument",
 				"responses": {
@@ -725,7 +725,7 @@
 				"parameters": [
 					{
 						"in": "path",
-						"name": "dataset",
+						"name": "datasetSlug",
 						"required": true,
 						"schema": {
 							"type": "string"

@@ -27,16 +27,16 @@ export function getRouter(_ctx: AppContextType) {
       loader: homePageLoader,
     },
     {
-      path: getDatasetURL(':dataset'),
+      path: getDatasetURL(':datasetSlug'),
       element: <Dataset />,
     },
     {
-      path: getDocumentURL(':dataset', ':documentId'),
+      path: getDocumentURL(':datasetSlug', ':documentId'),
       element: <DocumentPage />,
       loader: documentPageLoader,
     },
     {
-      path: getTextUnitURL(':dataset', ':documentId', ':unitId'),
+      path: getTextUnitURL(':datasetSlug', ':documentId', ':unitId'),
       element: <DocumentPage />,
       loader: documentPageLoader,
     },

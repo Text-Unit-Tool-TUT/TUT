@@ -11,7 +11,7 @@ import NavBar from '../layout/NavBar';
 import { documentPageLoader } from './documentPageLoader';
 
 const DocumentPage: FC = () => {
-  const { dataset = '', unitId } = useParams();
+  const { datasetSlug = '', unitId } = useParams();
   const unitRefs = useRef<Record<string, HTMLParagraphElement>>({});
   const [focusedTextUnit, setFocusedTextUnit] = useState<string | undefined>(undefined);
   const {
@@ -60,7 +60,7 @@ const DocumentPage: FC = () => {
                   <Link to="/">root</Link>
                 </li>
                 <li className="breadcrumb-item">
-                  <Link to={getDatasetURL(dataset)}>{dataset}</Link>
+                  <Link to={getDatasetURL(datasetSlug)}>{datasetSlug}</Link>
                 </li>
                 <li className="breadcrumb-item active" aria-current="page">
                   {doc.label}
@@ -92,7 +92,7 @@ const DocumentPage: FC = () => {
         <div className="right-col">
           <div className="panel">
             {focusedTextUnit && textUnitsDict[focusedTextUnit] && (
-              <TextUnitMeta datasetId={dataset} textUnit={textUnitsDict[focusedTextUnit]} />
+              <TextUnitMeta datasetSlug={datasetSlug} textUnit={textUnitsDict[focusedTextUnit]} />
             )}
           </div>
         </div>

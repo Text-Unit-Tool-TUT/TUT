@@ -13,46 +13,46 @@ export async function loadDatasets() {
 }
 
 export async function searchTextUnits({
-  dataset,
+  datasetSlug,
   query,
   from,
 }: {
-  dataset: string;
+  datasetSlug: string;
   query: string;
   from: number;
 }) {
-  const res = await api.GET('/api/textUnits/search/{datasetId}', {
-    params: { path: { datasetId: dataset }, query: { query, from } },
+  const res = await api.GET('/api/textUnits/search/{datasetSlug}', {
+    params: { path: { datasetSlug }, query: { query, from } },
   });
   if (res.data && !res.error) return res.data;
   else throw new Error(res.error);
 }
 
 export async function getSimilarTextUnits({
-  datasetId,
+  datasetSlug,
   textUnitId,
   limit,
 }: {
-  datasetId: string;
+  datasetSlug: string;
   textUnitId: string;
   limit?: number;
 }) {
-  const res = await api.GET('/api/textUnits/similar/{datasetId}', {
-    params: { path: { datasetId }, query: { textUnitId, limit } },
+  const res = await api.GET('/api/textUnits/similar/{datasetSlug}', {
+    params: { path: { datasetSlug }, query: { textUnitId, limit } },
   });
   if (res.data && !res.error) return res.data;
   else throw new Error(res.error);
 }
 
 export async function loadDocument({
-  dataset,
+  datasetSlug,
   documentId,
 }: {
-  dataset: string;
+  datasetSlug: string;
   documentId: string;
 }) {
-  const res = await api.GET('/api/documents/{dataset}/{documentId}', {
-    params: { path: { dataset, documentId } },
+  const res = await api.GET('/api/documents/{datasetSlug}/{documentId}', {
+    params: { path: { datasetSlug, documentId } },
   });
 
   if (res.data && !res.error) return res.data;

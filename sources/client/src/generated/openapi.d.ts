@@ -5,13 +5,16 @@
 
 
 export interface paths {
-  "/api/textUnits/search/{datasetId}": {
+  "/api/textUnits/search/{datasetSlug}": {
     get: operations["SearchTextUnits"];
   };
-  "/api/textUnits/similar/{datasetId}": {
+  "/api/textUnits/similar/{datasetSlug}": {
     get: operations["SimilarTextUnits"];
   };
-  "/api/documents/{dataset}/{documentId}": {
+  "/api/textUnits/positions/{datasetId}": {
+    get: operations["TextUnitsPositions"];
+  };
+  "/api/documents/{datasetSlug}/{documentId}": {
     get: operations["GetDocument"];
   };
   "/api/datasets": {
@@ -106,16 +109,60 @@ export interface components {
       document: components["schemas"]["DocumentEs"];
       textUnits: components["schemas"]["TextUnitEs"][];
     };
-    Dataset: {
+    /** @enum {number} */
+    DataSetStatusEnum: 0 | 10 | 20 | 30 | 40 | 50 | 60;
+    /** @enum {string} */
+    ExtraFieldTypes: "number" | "content" | "text" | "date";
+    FieldType: {
+      type: components["schemas"]["ExtraFieldTypes"];
+      /** @enum {boolean} */
+      multiple?: true;
+    };
+    /** @description Construct a type with a set of properties K of type T */
+    "Record_string.FieldType_": {
+      [key: string]: components["schemas"]["FieldType"];
+    };
+    /** @description Construct a type with a set of properties K of type T */
+    "Record_ModelNameType.Record_string.FieldType__": {
+      Media: components["schemas"]["Record_string.FieldType_"];
+      Collection: components["schemas"]["Record_string.FieldType_"];
+      Source: components["schemas"]["Record_string.FieldType_"];
+      Document: components["schemas"]["Record_string.FieldType_"];
+      TextUnit: components["schemas"]["Record_string.FieldType_"];
+    };
+    ExtraFieldSchema: components["schemas"]["Record_ModelNameType.Record_string.FieldType__"];
+    /** @description From T, pick a set of properties whose keys are in the union K */
+    "Pick_DataSet.Exclude_keyofDataSet.importLog-or-originalData_filename-or-originalData_filesize__": {
       id: string;
       name: string;
       slug: string;
-      status: string;
-      originalData_filesize?: unknown;
-      originalData_filename?: unknown;
-      extraFieldsSchema?: unknown;
-      importLog?: unknown;
+      status: components["schemas"]["DataSetStatusEnum"];
+      extraFieldsSchema: components["schemas"]["ExtraFieldSchema"];
+      embeddingsModel: string;
+      /** Format: double */
+      embeddingsUmapNNeighboors: number;
+      /** Format: double */
+      embeddingsUmapMinDist: number;
+      embeddingsUmapMetric: string;
+      /** Format: double */
+      hdbscanMinClusterSize: number;
+      /** Format: double */
+      hdbscanMinSamples: number;
+      /** Format: double */
+      hdbscanClusterSelectionEpsilon: number;
+      hdbscanClusterSelectionMethod: string;
+      textUnitLabel: string;
+      textUnitLabelPlural: string;
+      documentLabel: string;
+      documentLabelPlural: string;
+      sourceLabel: string;
+      sourceLabelPlural: string;
+      collectionLabel: string;
+      collectionLabelPlural: string;
     };
+    /** @description Construct a type with the properties of T except for those in type K. */
+    "Omit_DataSet.importLog-or-originalData_filename-or-originalData_filesize_": components["schemas"]["Pick_DataSet.Exclude_keyofDataSet.importLog-or-originalData_filename-or-originalData_filesize__"];
+    DataSetEs: components["schemas"]["Omit_DataSet.importLog-or-originalData_filename-or-originalData_filesize_"];
   };
   responses: {
   };
@@ -141,7 +188,7 @@ export interface operations {
         from: number;
       };
       path: {
-        datasetId: string;
+        datasetSlug: string;
       };
     };
     responses: {
@@ -164,7 +211,7 @@ export interface operations {
         limit?: number;
       };
       path: {
-        datasetId: string;
+        datasetSlug: string;
       };
     };
     responses: {
@@ -180,10 +227,25 @@ export interface operations {
       };
     };
   };
+  TextUnitsPositions: {
+    parameters: {
+      path: {
+        datasetId: string;
+      };
+    };
+    responses: {
+      /** @description Ok */
+      200: {
+        content: {
+          "application/json": string;
+        };
+      };
+    };
+  };
   GetDocument: {
     parameters: {
       path: {
-        dataset: string;
+        datasetSlug: string;
         documentId: string;
       };
     };
@@ -201,7 +263,7 @@ export interface operations {
       /** @description Ok */
       200: {
         content: {
-          "application/json": components["schemas"]["Dataset"][];
+          "application/json": components["schemas"]["DataSetEs"][];
         };
       };
     };
@@ -216,7 +278,7 @@ export interface operations {
       /** @description Ok */
       200: {
         content: {
-          "application/json": components["schemas"]["Dataset"];
+          "application/json": components["schemas"]["DataSetEs"];
         };
       };
     };

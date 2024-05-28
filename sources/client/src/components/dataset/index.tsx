@@ -10,7 +10,7 @@ import InfiniteScroll from '../utils/InfiniteList';
 import Search, { SEARCH_QUERY_KEY } from './Search';
 
 const Dataset: FC = () => {
-  const { dataset = '' } = useParams();
+  const { datasetSlug = '' } = useParams();
   const { search } = useLocation();
   const queryParams = new URLSearchParams(search);
   const registeredQuery = queryParams.get(SEARCH_QUERY_KEY) || undefined;
@@ -34,21 +34,21 @@ const Dataset: FC = () => {
   const ListElement = useMemo(
     () =>
       function ListElement({ data }: { data: TextUnitEs }) {
-        return <TextUnitLight dataset={dataset} textUnit={data} />;
+        return <TextUnitLight datasetSlug={datasetSlug} textUnit={data} />;
       },
-    [dataset],
+    [datasetSlug],
   );
 
   const loadResults = useCallback(
     async (from: number) => {
       const { results, total } = await searchTextUnits({
         from,
-        dataset,
+        datasetSlug,
         query: registeredQuery || '',
       });
       return { total, data: results };
     },
-    [dataset, registeredQuery],
+    [datasetSlug, registeredQuery],
   );
 
   return (
@@ -62,7 +62,7 @@ const Dataset: FC = () => {
               <Link to="/">root</Link>
             </li>
             <li className="breadcrumb-item active" aria-current="page">
-              {dataset}
+              {datasetSlug}
             </li>
           </ol>
         </nav>
@@ -70,7 +70,7 @@ const Dataset: FC = () => {
 
       <main className="container">
         <section className="row mb-5">
-          <Search dataset={dataset} initialQuery={registeredQuery} />
+          <Search datasetSlug={datasetSlug} initialQuery={registeredQuery} />
         </section>
 
         <InfiniteScroll

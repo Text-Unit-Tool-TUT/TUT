@@ -4,7 +4,10 @@ import { useNavigate } from 'react-router';
 
 export const SEARCH_QUERY_KEY = 'q';
 
-const Search: FC<{ dataset: string; initialQuery?: string }> = ({ dataset, initialQuery = '' }) => {
+const Search: FC<{ datasetSlug: string; initialQuery?: string }> = ({
+  datasetSlug,
+  initialQuery = '',
+}) => {
   const navigate = useNavigate();
   const [query, setQuery] = useState<{ text: string }>({ text: initialQuery });
   const isDisabled = useMemo(() => !query.text, [query]);
@@ -21,7 +24,7 @@ const Search: FC<{ dataset: string; initialQuery?: string }> = ({ dataset, initi
 
         if (isDisabled) return;
 
-        navigate(`/${dataset}/?${SEARCH_QUERY_KEY}=${encodeURIComponent(query.text)}`);
+        navigate(`/${datasetSlug}/?${SEARCH_QUERY_KEY}=${encodeURIComponent(query.text)}`);
       }}
     >
       <h1>

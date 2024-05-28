@@ -6,14 +6,17 @@ import TextUnitLight from './TextUnitLight';
 
 //TODO: move datasetId in context ?
 
-const TextUnitMeta: FC<{ datasetId: string; textUnit: TextUnitEs }> = ({ datasetId, textUnit }) => {
+const TextUnitMeta: FC<{ datasetSlug: string; textUnit: TextUnitEs }> = ({
+  datasetSlug,
+  textUnit,
+}) => {
   const [similarTextUnits, setSimilarTextUnit] = useState<TextUnitEs[]>([]);
 
   useEffect(() => {
-    getSimilarTextUnits({ datasetId, textUnitId: textUnit.id }).then((r) =>
+    getSimilarTextUnits({ datasetSlug, textUnitId: textUnit.id }).then((r) =>
       setSimilarTextUnit(r.results),
     );
-  }, [datasetId, textUnit, setSimilarTextUnit]);
+  }, [datasetSlug, textUnit, setSimilarTextUnit]);
 
   return (
     <article className="mb-4">
@@ -37,7 +40,7 @@ const TextUnitMeta: FC<{ datasetId: string; textUnit: TextUnitEs }> = ({ dataset
         <div className="d-flex flex-column gap-2">
           <h3 className="fs-5">Similar text units</h3>
           {similarTextUnits.map((tu) => (
-            <TextUnitLight key={tu.id} dataset={datasetId} textUnit={tu} />
+            <TextUnitLight key={tu.id} datasetSlug={datasetSlug} textUnit={tu} />
           ))}
         </div>
       )}

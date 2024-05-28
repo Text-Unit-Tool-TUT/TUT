@@ -312,13 +312,13 @@ export function RegisterRoutes(app: Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.get('/api/documents/:dataset/:documentId',
+        app.get('/api/documents/:datasetSlug/:documentId',
             ...(fetchMiddlewares<RequestHandler>(DocumentsController)),
             ...(fetchMiddlewares<RequestHandler>(DocumentsController.prototype.getDocument)),
 
             async function DocumentsController_getDocument(request: ExRequest, response: ExResponse, next: any) {
             const args: Record<string, TsoaRoute.ParameterSchema> = {
-                    dataset: {"in":"path","name":"dataset","required":true,"dataType":"string"},
+                    datasetSlug: {"in":"path","name":"datasetSlug","required":true,"dataType":"string"},
                     documentId: {"in":"path","name":"documentId","required":true,"dataType":"string"},
             };
 

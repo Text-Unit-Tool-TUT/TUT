@@ -4,10 +4,10 @@ import { client } from '../lib/elastic';
 import { DocumentEs, FullDocument, TextUnitEs } from '../types';
 
 export class DocumentsService {
-  public async get(dataset: string, id: string): Promise<FullDocument> {
+  public async get(datasetSlug: string, id: string): Promise<FullDocument> {
     const { responses } = await client.msearch({
       searches: [
-        { index: `${dataset}_document` },
+        { index: `${datasetSlug}_document` },
         {
           query: {
             ids: {
@@ -15,7 +15,7 @@ export class DocumentsService {
             },
           },
         },
-        { index: `${dataset}_textunit` },
+        { index: `${datasetSlug}_textunit` },
         {
           query: {
             term: {
@@ -36,7 +36,7 @@ export class DocumentsService {
     if ('error' in docResp) throw new Error(docResp.error.type);
     if ('error' in unitsResp) throw new Error(unitsResp.error.type);
     if (!docResp.hits.hits.length)
-      throw new Error(`Document ${id} not found in dataset ${dataset}.`);
+      throw new Error(`Document ${id} not found in dataset ${datasetSlug}.`);
 
     return {
       document: docResp.hits.hits[0]._source as DocumentEs,
