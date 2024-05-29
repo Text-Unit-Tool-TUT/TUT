@@ -19,6 +19,7 @@ const Search: FC<{ datasetSlug: string; initialQuery?: string }> = ({
   return (
     <form
       action="/"
+      className="position-relative"
       onSubmit={(e) => {
         e.preventDefault();
 

@@ -1,11 +1,16 @@
 import { createContext, useContext } from 'react';
 
-export type AppContextType = {
-  // TODO
+import { DataSetEs, TextUnitPosition } from '../types';
+
+export type DatasetContextType = {
+  dataset: DataSetEs;
+  positionsState:
+    | { type: 'loading'; positions?: undefined }
+    | { type: 'ready'; positions: Record<string, TextUnitPosition> };
 };
 
-export const AppContext = createContext(null as unknown as AppContextType);
+export const DatasetContext = createContext(null as unknown as DatasetContextType);
 
-export function useAppContext() {
-  return useContext(AppContext);
+export function useDatasetContext() {
+  return useContext(DatasetContext);
 }

@@ -1,5 +1,5 @@
 import { Readable } from 'stream';
-import { Controller, Get, Path, Query, Route } from 'tsoa';
+import { Controller, Get, Path, Produces, Query, Route } from 'tsoa';
 
 import { TextUnitsService } from './textUnitsService';
 
@@ -24,7 +24,10 @@ export class TextUnitsController extends Controller {
   }
 
   @Get('/positions/{datasetId}')
+  @Produces('text/csv')
   public async textUnitsPositions(@Path() datasetId: string): Promise<Readable> {
+    this.setHeader('Content-Type', 'text/csv');
+    this.setHeader('Content-Disposition', `attachment; filename=${datasetId}-positions.csv`);
     return new TextUnitsService().positions(datasetId);
   }
 }

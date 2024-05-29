@@ -1,0 +1,14 @@
+.projection-chart {
+  min-height: 400px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #f3f3f3;
+  box-shadow: 0 .3rem 1rem rgba($black, .15) inset;
+
+  .react-sigma,
+  .sigma-container {
+    position: absolute;
+    inset: 0;
+  }
+}

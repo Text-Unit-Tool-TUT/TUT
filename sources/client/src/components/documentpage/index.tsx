@@ -5,13 +5,15 @@ import { useParams } from 'react-router';
 import { Link } from 'react-router-dom';
 import { useLoaderData } from 'react-router-typesafe';
 
+import { useDatasetContext } from '../../core/context';
 import { getDatasetURL } from '../../core/router';
 import TextUnitMeta from '../data/TextUnitMeta';
 import NavBar from '../layout/NavBar';
 import { documentPageLoader } from './documentPageLoader';
 
 const DocumentPage: FC = () => {
-  const { datasetSlug = '', unitId } = useParams();
+  const { dataset } = useDatasetContext();
+  const { unitId } = useParams();
   const unitRefs = useRef<Record<string, HTMLParagraphElement>>({});
   const [focusedTextUnit, setFocusedTextUnit] = useState<string | undefined>(undefined);
   const {
@@ -49,7 +51,7 @@ const DocumentPage: FC = () => {
 
   return (
     <>
-      <NavBar currentPage="datasets" />
+      <NavBar fluid currentPage="datasets" />
 
       <div className="split-view">
         <div className="left-col">
@@ -60,7 +62,7 @@ const DocumentPage: FC = () => {
                   <Link to="/">root</Link>
                 </li>
                 <li className="breadcrumb-item">
-                  <Link to={getDatasetURL(datasetSlug)}>{datasetSlug}</Link>
+                  <Link to={getDatasetURL(dataset.slug)}>{dataset.name}</Link>
                 </li>
                 <li className="breadcrumb-item active" aria-current="page">
                   {doc.label}
@@ -92,7 +94,7 @@ const DocumentPage: FC = () => {
         <div className="right-col">
           <div className="panel">
             {focusedTextUnit && textUnitsDict[focusedTextUnit] && (
-              <TextUnitMeta datasetSlug={datasetSlug} textUnit={textUnitsDict[focusedTextUnit]} />
+              <TextUnitMeta datasetSlug={dataset.slug} textUnit={textUnitsDict[focusedTextUnit]} />
             )}
           </div>
         </div>

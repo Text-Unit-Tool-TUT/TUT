@@ -7,13 +7,13 @@ const PAGES = [
   { id: 'sources', label: 'Sources', href: 'https://github.com/ouestware/TUT' },
 ];
 
-const NavBar: FC<{ currentPage?: string }> = ({ currentPage }) => {
+const NavBar: FC<{ currentPage?: string; fluid?: boolean }> = ({ currentPage, fluid }) => {
   const [expanded, setExpanded] = useState(false);
 
   return (
     <div className="bg-primary">
       <nav className="navbar navbar-dark navbar-expand-lg bg-primary">
-        <div className="container">
+        <div className={fluid ? 'container-fluid' : 'container'}>
           <a className="navbar-brand" href="/">
             TUT
           </a>

@@ -684,7 +684,7 @@
 					"200": {
 						"description": "Ok",
 						"content": {
-							"application/json": {
+							"text/csv": {
 								"schema": {
 									"type": "string",
 									"format": "byte"
@@ -764,7 +764,7 @@
 				"parameters": []
 			}
 		},
-		"/api/datasets/{datasetId}": {
+		"/api/datasets/{datasetSlug}": {
 			"get": {
 				"operationId": "GetDataset",
 				"responses": {
@@ -783,7 +783,7 @@
 				"parameters": [
 					{
 						"in": "path",
-						"name": "datasetId",
+						"name": "datasetSlug",
 						"required": true,
 						"schema": {
 							"type": "string"

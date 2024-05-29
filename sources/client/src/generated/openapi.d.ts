@@ -20,7 +20,7 @@ export interface paths {
   "/api/datasets": {
     get: operations["ListDatasets"];
   };
-  "/api/datasets/{datasetId}": {
+  "/api/datasets/{datasetSlug}": {
     get: operations["GetDataset"];
   };
 }
@@ -237,7 +237,7 @@ export interface operations {
       /** @description Ok */
       200: {
         content: {
-          "application/json": string;
+          "text/csv": string;
         };
       };
     };
@@ -271,7 +271,7 @@ export interface operations {
   GetDataset: {
     parameters: {
       path: {
-        datasetId: string;
+        datasetSlug: string;
       };
     };
     responses: {

@@ -1,0 +1,26 @@
+.search-layout {
+  display: flex;
+  align-items: start;
+  flex-direction: row;
+
+  .col-facets {
+    position: sticky;
+    top: 0;
+    min-width: 400px;
+    flex-shrink: 0;
+
+    padding-right: 1em;
+    padding-top: 1em;
+
+    max-height: 100vh;
+    overflow: auto;
+  }
+
+  .col-results {
+    flex-grow: 1;
+    flex-shrink: 1;
+
+    padding-left: 1em;
+    padding-top: 1em;
+  }
+}

@@ -1,0 +1,31 @@
+import cx from 'classnames';
+import { CSSProperties, FC } from 'react';
+
+export const Spinner: FC<{ className?: string; style?: CSSProperties }> = ({
+  className,
+  style,
+}) => {
+  return (
+    <div className={cx('spinner-border', className)} style={style} role="status">
+      <span className="visually-hidden">Loading...</span>
+    </div>
+  );
+};
+
+/**
+ * Display a loader that takes the full screen size.
+ */
+export const Loader: FC = () => (
+  <div className="loader">
+    <Spinner style={{ width: '3rem', height: ' 3rem' }} />
+  </div>
+);
+
+/**
+ * Display a loader that takes the size of its parent container.
+ */
+export const LoaderFill: FC = () => (
+  <div className="loader-fill">
+    <Spinner style={{ width: '3rem', height: ' 3rem' }} />
+  </div>
+);

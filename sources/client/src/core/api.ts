@@ -1,12 +1,23 @@
 import createClient from 'openapi-fetch';
+import { parse } from 'papaparse';
 
 import type { paths } from '../generated/openapi';
+import { TextUnitPosition } from '../types';
 import config from './config';
 
 const api = createClient<paths>({ baseUrl: `${config.server.host}` });
 
 export async function loadDatasets() {
   const res = await api.GET('/api/datasets');
+
+  if (res.data && !res.error) return res.data;
+  else throw new Error(res.error);
+}
+
+export async function loadDataset({ datasetSlug }: { datasetSlug: string }) {
+  const res = await api.GET('/api/datasets/{datasetSlug}', {
+    params: { path: { datasetSlug } },
+  });
 
   if (res.data && !res.error) return res.data;
   else throw new Error(res.error);
@@ -57,4 +68,31 @@ export async function loadDocument({
 
   if (res.data && !res.error) return res.data;
   else throw new Error(res.error);
+}
+
+export async function loadPositions({
+  datasetId,
+}: {
+  datasetId: string;
+}): Promise<Record<string, TextUnitPosition>> {
+  return new Promise((resolve, reject) => {
+    const result: Record<string, TextUnitPosition> = {};
+    parse<{ x: string; y: string; id: string; cluster: string }>(
+      `/api/textUnits/positions/${datasetId}`,
+      {
+        download: true,
+        header: true,
+        step: (row) => {
+          if (row.data.id)
+            result[row.data.id] = { x: +row.data.x, y: +row.data.y, cluster: row.data.cluster };
+        },
+        complete: () => {
+          resolve(result);
+        },
+        error(error: Error) {
+          reject(error);
+        },
+      },
+    );
+  });
 }

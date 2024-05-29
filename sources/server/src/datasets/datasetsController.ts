@@ -9,8 +9,8 @@ export class DatasetsController extends Controller {
     return new DatasetsService().getAll();
   }
 
-  @Get('{datasetId}')
-  public async getDataset(@Path() datasetId: string) {
-    return new DatasetsService().get(datasetId);
+  @Get('{datasetSlug}')
+  public async getDataset(@Path() datasetSlug: string) {
+    return new DatasetsService().getBySlug(datasetSlug);
   }
 }

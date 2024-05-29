@@ -1,11 +1,12 @@
 import { createBrowserRouter } from 'react-router-dom';
 
 import Dataset from '../components/dataset';
+import DatasetRoot from '../components/dataset/DatasetRoot';
+import { datasetLoader } from '../components/dataset/datasetLoader';
 import DocumentPage from '../components/documentpage';
 import { documentPageLoader } from '../components/documentpage/documentPageLoader';
 import HomePage from '../components/homepage';
 import { homePageLoader } from '../components/homepage/homePageLoader';
-import { AppContextType } from './context';
 
 export function getDatasetURL(dataset: string) {
   return `/${dataset}`;
@@ -19,7 +20,7 @@ export function getTextUnitURL(dataset: string, document: string, unitId?: strin
   return `${getDocumentURL(dataset, document)}/textunit/${unitId}`;
 }
 
-export function getRouter(_ctx: AppContextType) {
+export function getRouter() {
   return createBrowserRouter([
     {
       path: '/',
@@ -28,17 +29,24 @@ export function getRouter(_ctx: AppContextType) {
     },
     {
       path: getDatasetURL(':datasetSlug'),
-      element: <Dataset />,
-    },
-    {
-      path: getDocumentURL(':datasetSlug', ':documentId'),
-      element: <DocumentPage />,
-      loader: documentPageLoader,
-    },
-    {
-      path: getTextUnitURL(':datasetSlug', ':documentId', ':unitId'),
-      element: <DocumentPage />,
-      loader: documentPageLoader,
+      loader: datasetLoader,
+      element: <DatasetRoot />,
+      children: [
+        {
+          path: getDatasetURL(':datasetSlug'),
+          element: <Dataset />,
+        },
+        {
+          path: getDocumentURL(':datasetSlug', ':documentId'),
+          element: <DocumentPage />,
+          loader: documentPageLoader,
+        },
+        {
+          path: getTextUnitURL(':datasetSlug', ':documentId', ':unitId'),
+          element: <DocumentPage />,
+          loader: documentPageLoader,
+        },
+      ],
     },
   ]);
 }
