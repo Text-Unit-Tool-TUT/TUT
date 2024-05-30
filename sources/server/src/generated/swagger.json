@@ -291,6 +291,117 @@
 					}
 				]
 			},
+			"NumberFilter": {
+				"properties": {
+					"max": {
+						"type": "number",
+						"format": "double"
+					},
+					"min": {
+						"type": "number",
+						"format": "double"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"number"
+						],
+						"nullable": false
+					}
+				},
+				"required": [
+					"type"
+				],
+				"type": "object"
+			},
+			"DateFilter": {
+				"properties": {
+					"max": {
+						"type": "number",
+						"format": "double"
+					},
+					"min": {
+						"type": "number",
+						"format": "double"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"date"
+						],
+						"nullable": false
+					}
+				},
+				"required": [
+					"type"
+				],
+				"type": "object"
+			},
+			"TextFilter": {
+				"properties": {
+					"values": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"text"
+						],
+						"nullable": false
+					}
+				},
+				"required": [
+					"values",
+					"type"
+				],
+				"type": "object"
+			},
+			"ContentFilter": {
+				"properties": {
+					"query": {
+						"type": "string"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"content"
+						],
+						"nullable": false
+					}
+				},
+				"required": [
+					"query",
+					"type"
+				],
+				"type": "object"
+			},
+			"Filter": {
+				"anyOf": [
+					{
+						"$ref": "#/components/schemas/NumberFilter"
+					},
+					{
+						"$ref": "#/components/schemas/DateFilter"
+					},
+					{
+						"$ref": "#/components/schemas/TextFilter"
+					},
+					{
+						"$ref": "#/components/schemas/ContentFilter"
+					}
+				]
+			},
+			"Record_string.Filter_": {
+				"properties": {},
+				"additionalProperties": {
+					"$ref": "#/components/schemas/Filter"
+				},
+				"type": "object",
+				"description": "Construct a type with a set of properties K of type T"
+			},
 			"Pick_Document.Exclude_keyofDocument.collection-or-medias__": {
 				"properties": {
 					"id": {
@@ -556,7 +667,7 @@
 	},
 	"paths": {
 		"/api/textUnits/search/{datasetSlug}": {
-			"get": {
+			"post": {
 				"operationId": "SearchTextUnits",
 				"responses": {
 					"200": {
@@ -595,25 +706,33 @@
 						"schema": {
 							"type": "string"
 						}
-					},
-					{
-						"in": "query",
-						"name": "query",
-						"required": true,
-						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"in": "query",
-						"name": "from",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"properties": {
+									"filters": {
+										"$ref": "#/components/schemas/Record_string.Filter_"
+									},
+									"from": {
+										"type": "number",
+										"format": "double"
+									},
+									"query": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"query"
+								],
+								"type": "object"
+							}
 						}
 					}
-				]
+				}
 			}
 		},
 		"/api/textUnits/similar/{datasetSlug}": {

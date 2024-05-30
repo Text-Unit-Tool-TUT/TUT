@@ -46,7 +46,7 @@ const HomePage: FC = () => {
                 <h5 className="card-header small">Dataset</h5>
                 <div className="card-body">
                   <h5 className="card-title">{dataset.name || dataset.slug}</h5>
-                  <a href={getDatasetURL(dataset.slug)} className="btn btn-primary small">
+                  <a href={getDatasetURL(dataset.slug, '*')} className="btn btn-primary small">
                     Start exploring
                   </a>
                 </div>

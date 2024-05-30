@@ -2,7 +2,7 @@ import createClient from 'openapi-fetch';
 import { parse } from 'papaparse';
 
 import type { paths } from '../generated/openapi';
-import { TextUnitPosition } from '../types';
+import { Filter, TextUnitPosition } from '../types';
 import config from './config';
 
 const api = createClient<paths>({ baseUrl: `${config.server.host}` });
@@ -25,15 +25,18 @@ export async function loadDataset({ datasetSlug }: { datasetSlug: string }) {
 
 export async function searchTextUnits({
   datasetSlug,
-  query,
-  from,
+  query = '',
+  from = 0,
+  filters = {},
 }: {
   datasetSlug: string;
-  query: string;
-  from: number;
+  from?: number;
+  query?: string;
+  filters?: Record<string, Filter>;
 }) {
-  const res = await api.GET('/api/textUnits/search/{datasetSlug}', {
-    params: { path: { datasetSlug }, query: { query, from } },
+  const res = await api.POST('/api/textUnits/search/{datasetSlug}', {
+    params: { path: { datasetSlug } },
+    body: { filters, query, from },
   });
   if (res.data && !res.error) return res.data;
   else throw new Error(res.error);

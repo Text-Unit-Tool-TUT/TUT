@@ -1,0 +1,55 @@
+import { QueryDslQueryContainer } from '@elastic/elasticsearch/lib/api/types';
+import { forEach } from 'lodash';
+
+import { Filter } from '../types';
+
+export function filtersToESQuery(filters: Record<string, Filter> = {}): QueryDslQueryContainer {
+  const queries: QueryDslQueryContainer[] = [];
+
+  forEach(filters, (filter, field) => {
+    switch (filter.type) {
+      case 'number':
+      case 'date':
+        if ('min' in filter || 'max' in filter) {
+          queries.push({
+            range: {
+              [field]: {
+                ...('min' in filter ? { gte: filter.min } : {}),
+                ...('max' in filter ? { lte: filter.max } : {}),
+              },
+            },
+          });
+        }
+        break;
+      case 'content':
+        if (filter.query) {
+          queries.push({
+            query_string: {
+              query: filter.query,
+              fields: [field],
+            },
+          });
+        }
+        break;
+      case 'text':
+        if (filter.values.length) {
+          queries.push({
+            terms: {
+              [field]: filter.values,
+            },
+          });
+        }
+        break;
+    }
+  });
+
+  return queries.length === 0
+    ? {}
+    : queries.length === 1
+      ? queries[0]
+      : {
+          bool: {
+            must: queries,
+          },
+        };
+}

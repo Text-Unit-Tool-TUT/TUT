@@ -1,17 +1,27 @@
 import { createReadStream } from 'fs';
+import { isEmpty } from 'lodash';
 import { Readable } from 'stream';
 
 import { client } from '../lib/elastic';
-import { TextUnitEs } from '../types';
+import { Filter, TextUnitEs } from '../types';
+import { filtersToESQuery } from '../utils/filtering';
 
 export class TextUnitsService {
-  public async search(datasetSlug: string, query: string, from?: number) {
+  public async search(
+    datasetSlug: string,
+    query: string,
+    filters: Record<string, Filter> = {},
+    from = 0,
+  ) {
+    const filtersQuery = filtersToESQuery(filters);
+
     const {
       hits: { hits, total },
     } = await client.search<TextUnitEs>({
       index: `${datasetSlug}_textunit`,
-      q: query,
       from,
+      q: query,
+      ...(!isEmpty(filtersQuery) ? { query: filtersQuery } : {}),
     });
 
     return {

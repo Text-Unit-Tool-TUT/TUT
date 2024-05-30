@@ -6,7 +6,7 @@
 
 export interface paths {
   "/api/textUnits/search/{datasetSlug}": {
-    get: operations["SearchTextUnits"];
+    post: operations["SearchTextUnits"];
   };
   "/api/textUnits/similar/{datasetSlug}": {
     get: operations["SimilarTextUnits"];
@@ -91,6 +91,37 @@ export interface components {
       source: components["schemas"]["WithExtraFields_Source_"];
       collection: components["schemas"]["WithExtraFields_Collection_"];
       document: components["schemas"]["WithExtraFields_Document_"];
+    };
+    NumberFilter: {
+      /** Format: double */
+      max?: number;
+      /** Format: double */
+      min?: number;
+      /** @enum {string} */
+      type: "number";
+    };
+    DateFilter: {
+      /** Format: double */
+      max?: number;
+      /** Format: double */
+      min?: number;
+      /** @enum {string} */
+      type: "date";
+    };
+    TextFilter: {
+      values: string[];
+      /** @enum {string} */
+      type: "text";
+    };
+    ContentFilter: {
+      query: string;
+      /** @enum {string} */
+      type: "content";
+    };
+    Filter: components["schemas"]["NumberFilter"] | components["schemas"]["DateFilter"] | components["schemas"]["TextFilter"] | components["schemas"]["ContentFilter"];
+    /** @description Construct a type with a set of properties K of type T */
+    "Record_string.Filter_": {
+      [key: string]: components["schemas"]["Filter"];
     };
     /** @description From T, pick a set of properties whose keys are in the union K */
     "Pick_Document.Exclude_keyofDocument.collection-or-medias__": {
@@ -183,12 +214,18 @@ export interface operations {
 
   SearchTextUnits: {
     parameters: {
-      query: {
-        query: string;
-        from: number;
-      };
       path: {
         datasetSlug: string;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          filters?: components["schemas"]["Record_string.Filter_"];
+          /** Format: double */
+          from?: number;
+          query: string;
+        };
       };
     };
     responses: {

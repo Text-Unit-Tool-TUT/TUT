@@ -1,9 +1,10 @@
 import { createContext, useContext } from 'react';
 
-import { DataSetEs, TextUnitPosition } from '../types';
+import { DataSetEs, Facet, TextUnitPosition } from '../types';
 
 export type DatasetContextType = {
   dataset: DataSetEs;
+  facets: Facet[];
   positionsState:
     | { type: 'loading'; positions?: undefined }
     | { type: 'ready'; positions: Record<string, TextUnitPosition> };

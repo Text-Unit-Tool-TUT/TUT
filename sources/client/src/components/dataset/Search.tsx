@@ -2,11 +2,9 @@ import { FC, useEffect, useMemo, useState } from 'react';
 import { FaSearch, FaTimes } from 'react-icons/fa';
 import { useNavigate } from 'react-router';
 
-export const SEARCH_QUERY_KEY = 'q';
-
-const Search: FC<{ datasetSlug: string; initialQuery?: string }> = ({
-  datasetSlug,
+const Search: FC<{ initialQuery?: string; onChange: (query: string) => void }> = ({
   initialQuery = '',
+  onChange,
 }) => {
   const navigate = useNavigate();
   const [query, setQuery] = useState<{ text: string }>({ text: initialQuery });
@@ -25,7 +23,7 @@ const Search: FC<{ datasetSlug: string; initialQuery?: string }> = ({
 
         if (isDisabled) return;
 
-        navigate(`/${datasetSlug}/?${SEARCH_QUERY_KEY}=${encodeURIComponent(query.text)}`);
+        onChange(query.text);
       }}
     >
       <h1>

@@ -1,17 +1,21 @@
+import { isEqual } from 'lodash';
 import { FC, useEffect, useMemo, useState } from 'react';
 
 export const TextFacet: FC<{
   id: string;
-  query?: string;
-  onChange: (newFilter: { query?: string }) => void;
+  values?: string[];
+  onChange: (newFilter: { values?: string[] }) => void;
 }> = (props) => {
-  const { id, onChange, query: propQuery } = props;
-  const [{ query }, setState] = useState<{ query?: string }>({});
-  const disabled = useMemo(() => query === propQuery, [propQuery, query]);
+  const { id, onChange, values: propValues } = props;
+  const [{ values }, setState] = useState<{ values?: string[] }>({});
+  const disabled = useMemo(
+    () => isEqual(new Set(values), new Set(propValues)),
+    [propValues, values],
+  );
 
   useEffect(() => {
-    setState({ query: propQuery });
-  }, [propQuery]);
+    setState({ values: propValues });
+  }, [propValues]);
 
   return (
     <form
@@ -20,7 +24,7 @@ export const TextFacet: FC<{
         e.preventDefault();
 
         if (disabled) return;
-        onChange({ query });
+        onChange({ values });
       }}
     >
       <div className="flex-grow-1 flex-shrink-1 me-1">
@@ -29,11 +33,11 @@ export const TextFacet: FC<{
             type="text"
             className="form-control"
             id={`${id}-query`}
-            value={query || ''}
+            value={(values || []).join(', ')}
             placeholder=" "
-            onChange={(e) => setState((s) => ({ ...s, query: e.target.value || undefined }))}
+            onChange={(e) => setState((s) => ({ ...s, values: e.target.value.split(', ') }))}
           />
-          <label htmlFor={`${id}-query`}>Query</label>
+          <label htmlFor={`${id}-query`}>Values (joined by comas)</label>
         </div>
       </div>
       <button type="submit" className="btn btn-outline-primary ms-2 small" disabled={disabled}>

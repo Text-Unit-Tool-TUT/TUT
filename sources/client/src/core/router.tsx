@@ -8,8 +8,8 @@ import { documentPageLoader } from '../components/documentpage/documentPageLoade
 import HomePage from '../components/homepage';
 import { homePageLoader } from '../components/homepage/homePageLoader';
 
-export function getDatasetURL(dataset: string) {
-  return `/${dataset}`;
+export function getDatasetURL(datasetSlug: string, search?: string) {
+  return `/${datasetSlug}${search ? `?${search}` : ''}`;
 }
 
 export function getDocumentURL(dataset: string, document: string) {

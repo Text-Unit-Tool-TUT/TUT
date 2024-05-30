@@ -1,17 +1,15 @@
 import { FC, useEffect, useMemo, useState } from 'react';
-
-function cleanDateInput(n: number): Date | undefined {
-  return !isNaN(n) ? new Date(n) : undefined;
-}
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 
 export const DateFacet: FC<{
   id: string;
-  min?: Date;
-  max?: Date;
-  onChange: (newFilter: { min?: Date; max?: Date }) => void;
+  min?: number;
+  max?: number;
+  onChange: (newFilter: { min?: number; max?: number }) => void;
 }> = (props) => {
   const { id, onChange, ...range } = props;
-  const [{ min, max }, setState] = useState<{ min?: Date; max?: Date }>({});
+  const [{ min, max }, setState] = useState<{ min?: number; max?: number }>({});
   const disabled = useMemo(
     () => min === range.min && max === range.max,
     [max, min, range.max, range.min],
@@ -33,32 +31,26 @@ export const DateFacet: FC<{
     >
       <div className="flex-grow-1 flex-shrink-1 me-1">
         <div className="form-floating">
-          <input
-            type="date"
-            step={1}
-            className="form-control"
+          <DatePicker
             id={`${id}-min`}
-            value={min ? min.toISOString() : ''}
-            placeholder=" "
-            onChange={(e) =>
-              setState((s) => ({ ...s, min: cleanDateInput(e.target.valueAsNumber) }))
-            }
+            wrapperClassName="form-control"
+            className="border-0"
+            placeholderText=" "
+            selected={typeof min === 'number' ? new Date(min) : undefined}
+            onChange={(date) => setState((s) => ({ ...s, min: date ? +date : undefined }))}
           />
           <label htmlFor={`${id}-min`}>From</label>
         </div>
       </div>
       <div className="flex-grow-1 flex-shrink-1 ms-1">
         <div className="form-floating">
-          <input
-            type="date"
-            step={1}
-            className="form-control"
+          <DatePicker
             id={`${id}-max`}
-            value={max ? max.toISOString() : ''}
-            placeholder=" "
-            onChange={(e) =>
-              setState((s) => ({ ...s, max: cleanDateInput(e.target.valueAsNumber) }))
-            }
+            wrapperClassName="form-control"
+            className="border-0"
+            placeholderText=" "
+            selected={typeof max === 'number' ? new Date(max) : undefined}
+            onChange={(date) => setState((s) => ({ ...s, max: date ? +date : undefined }))}
           />
           <label htmlFor={`${id}-max`}>To</label>
         </div>

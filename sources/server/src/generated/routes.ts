@@ -135,6 +135,36 @@ const models: TsoaRoute.Models = {
         "type": {"dataType":"intersection","subSchemas":[{"ref":"Omit_TextUnit.document-or-collection-or-source-or-medias-or-parent_"},{"dataType":"nestedObjectLiteral","nestedProperties":{"parent":{"ref":"WithExtraFields_TextUnit_"},"medias":{"dataType":"array","array":{"dataType":"refAlias","ref":"WithExtraFields_Media_"},"required":true},"source":{"ref":"WithExtraFields_Source_","required":true},"collection":{"ref":"WithExtraFields_Collection_","required":true},"document":{"ref":"WithExtraFields_Document_","required":true}}}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "NumberFilter": {
+        "dataType": "refAlias",
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"max":{"dataType":"double"},"min":{"dataType":"double"},"type":{"dataType":"enum","enums":["number"],"required":true}},"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "DateFilter": {
+        "dataType": "refAlias",
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"max":{"dataType":"double"},"min":{"dataType":"double"},"type":{"dataType":"enum","enums":["date"],"required":true}},"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TextFilter": {
+        "dataType": "refAlias",
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"values":{"dataType":"array","array":{"dataType":"string"},"required":true},"type":{"dataType":"enum","enums":["text"],"required":true}},"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "ContentFilter": {
+        "dataType": "refAlias",
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"query":{"dataType":"string","required":true},"type":{"dataType":"enum","enums":["content"],"required":true}},"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "Filter": {
+        "dataType": "refAlias",
+        "type": {"dataType":"union","subSchemas":[{"ref":"NumberFilter"},{"ref":"DateFilter"},{"ref":"TextFilter"},{"ref":"ContentFilter"}],"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "Record_string.Filter_": {
+        "dataType": "refAlias",
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{},"additionalProperties":{"ref":"Filter"},"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "Pick_Document.Exclude_keyofDocument.collection-or-medias__": {
         "dataType": "refAlias",
         "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"id":{"dataType":"string","required":true},"label":{"dataType":"string","required":true},"collection_id":{"dataType":"string","required":true},"media_ids":{"dataType":"string","required":true}},"validators":{}},
@@ -218,15 +248,14 @@ export function RegisterRoutes(app: Router) {
     //  NOTE: If you do not see routes for all of your controllers in this file, then you might not have informed tsoa of where to look
     //      Please look into the "controllerPathGlobs" config option described in the readme: https://github.com/lukeautry/tsoa
     // ###########################################################################################################
-        app.get('/api/textUnits/search/:datasetSlug',
+        app.post('/api/textUnits/search/:datasetSlug',
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController)),
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController.prototype.searchTextUnits)),
 
             async function TextUnitsController_searchTextUnits(request: ExRequest, response: ExResponse, next: any) {
             const args: Record<string, TsoaRoute.ParameterSchema> = {
                     datasetSlug: {"in":"path","name":"datasetSlug","required":true,"dataType":"string"},
-                    query: {"in":"query","name":"query","required":true,"dataType":"string"},
-                    from: {"in":"query","name":"from","required":true,"dataType":"double"},
+                    undefined: {"in":"body","required":true,"dataType":"nestedObjectLiteral","nestedProperties":{"filters":{"ref":"Record_string.Filter_"},"from":{"dataType":"double"},"query":{"dataType":"string","required":true}}},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa

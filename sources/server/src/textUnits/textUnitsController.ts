@@ -1,17 +1,22 @@
 import { Readable } from 'stream';
-import { Controller, Get, Path, Produces, Query, Route } from 'tsoa';
+import { Body, Controller, Get, Path, Post, Produces, Query, Route } from 'tsoa';
 
+import { Filter } from '../types';
 import { TextUnitsService } from './textUnitsService';
 
 @Route('api/textUnits')
 export class TextUnitsController extends Controller {
-  @Get('/search/{datasetSlug}')
+  @Post('/search/{datasetSlug}')
   public async searchTextUnits(
     @Path() datasetSlug: string,
-    @Query() query: string,
-    @Query() from: number,
+    @Body()
+    {
+      query,
+      filters = {},
+      from = 0,
+    }: { query: string; from?: number; filters?: Record<string, Filter> },
   ) {
-    return new TextUnitsService().search(datasetSlug, query, from);
+    return new TextUnitsService().search(datasetSlug, query, filters, from);
   }
 
   @Get('/similar/{datasetSlug}')
