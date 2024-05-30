@@ -27,19 +27,49 @@ export async function searchTextUnits({
   datasetSlug,
   query = '',
   from = 0,
+  size = 30,
   filters = {},
+  onlyIDs = false,
 }: {
   datasetSlug: string;
   from?: number;
+  size?: number;
   query?: string;
   filters?: Record<string, Filter>;
+  onlyIDs?: boolean;
 }) {
   const res = await api.POST('/api/textUnits/search/{datasetSlug}', {
     params: { path: { datasetSlug } },
-    body: { filters, query, from },
+    body: { filters, query, from, size, onlyIDs },
   });
   if (res.data && !res.error) return res.data;
   else throw new Error(res.error);
+}
+
+export async function getAllTextUnitsIDs({
+  datasetSlug,
+  query = '',
+  filters = {},
+}: {
+  datasetSlug: string;
+  query?: string;
+  filters?: Record<string, Filter>;
+}) {
+  let ids: string[] = [];
+  let total: number | undefined;
+  while (total === undefined || ids.length < total) {
+    const { results, total: rawTotal } = await searchTextUnits({
+      datasetSlug,
+      query,
+      filters,
+      from: ids.length,
+      size: 100,
+      onlyIDs: true,
+    });
+    ids = ids.concat(results as string[]);
+    total = rawTotal as number;
+  }
+  return { ids, total };
 }
 
 export async function getSimilarTextUnits({

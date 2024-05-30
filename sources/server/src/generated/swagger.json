@@ -678,7 +678,14 @@
 									"properties": {
 										"results": {
 											"items": {
-												"$ref": "#/components/schemas/TextUnitEs"
+												"anyOf": [
+													{
+														"type": "string"
+													},
+													{
+														"$ref": "#/components/schemas/TextUnitEs"
+													}
+												]
 											},
 											"type": "array"
 										},
@@ -714,8 +721,15 @@
 						"application/json": {
 							"schema": {
 								"properties": {
+									"onlyIDs": {
+										"type": "boolean"
+									},
 									"filters": {
 										"$ref": "#/components/schemas/Record_string.Filter_"
+									},
+									"size": {
+										"type": "number",
+										"format": "double"
 									},
 									"from": {
 										"type": "number",

@@ -2,11 +2,12 @@ import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { Link } from 'react-router-dom';
 
-import { searchTextUnits } from '../../core/api';
+import { getAllTextUnitsIDs, searchTextUnits } from '../../core/api';
 import { useDatasetContext } from '../../core/context';
 import { getDatasetURL } from '../../core/router';
 import { TextUnitEs } from '../../types';
 import { searchToState, stateToSearch } from '../../utils/queries';
+import { getAsyncMemoData, useAsyncMemo } from '../../utils/useAsyncMemo';
 import TextUnitLight from '../data/TextUnitLight';
 import NavBar from '../layout/NavBar';
 import InfiniteScroll from '../utils/InfiniteList';
@@ -48,17 +49,32 @@ const Dataset: FC = () => {
 
   // Infinite list loader:
   const loadResults = useCallback(
-    async (from: number) => {
+    async (from: number, options: { onlyIDs?: boolean } = {}) => {
       const { results, total } = await searchTextUnits({
         from,
         datasetSlug: dataset.slug,
         query: state.query,
         filters: state.filters,
+        onlyIDs: options.onlyIDs,
       });
-      return { total, data: results };
+      return { total, data: results as TextUnitEs[] };
     },
     [dataset.slug, state.filters, state.query],
   );
+
+  // Other loader:
+  const idsState = useAsyncMemo(async () => {
+    const { ids, total } = await getAllTextUnitsIDs({
+      datasetSlug: dataset.slug,
+      query: state.query,
+      filters: state.filters,
+    });
+    return {
+      idsSet: new Set(ids),
+      total,
+    };
+  }, [dataset.slug, state.filters, state.query]);
+  const idsData = getAsyncMemoData(idsState);
 
   useEffect(() => {
     const newSearch = stateToSearch(state).toString();
@@ -87,7 +103,7 @@ const Dataset: FC = () => {
           <div className="col-facets rtl px-3 border-right pb-5">
             <div className="ltr">
               <h3>Umap representation</h3>
-              <UMap positions={positionsState.positions} />
+              <UMap positions={positionsState.positions} highlights={idsData && idsData.idsSet} />
               <br />
               <h3>Facets</h3>
               <Facets
@@ -104,6 +120,15 @@ const Dataset: FC = () => {
                 onChange={(query) => setState((s) => ({ ...s, query }))}
               />
             </section>
+            {idsData && (
+              <p className="fs-5">
+                {idsData.total}{' '}
+                {(idsData.total > 1
+                  ? dataset.textUnitLabelPlural
+                  : dataset.textUnitLabel
+                ).toLowerCase()}
+              </p>
+            )}
             <InfiniteScroll
               key={search}
               list={List}

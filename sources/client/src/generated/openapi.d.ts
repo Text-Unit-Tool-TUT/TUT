@@ -221,7 +221,10 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": {
+          onlyIDs?: boolean;
           filters?: components["schemas"]["Record_string.Filter_"];
+          /** Format: double */
+          size?: number;
           /** Format: double */
           from?: number;
           query: string;
@@ -233,7 +236,7 @@ export interface operations {
       200: {
         content: {
           "application/json": {
-            results: components["schemas"]["TextUnitEs"][];
+            results: (string | components["schemas"]["TextUnitEs"])[];
             /** Format: double */
             total: number;
           };

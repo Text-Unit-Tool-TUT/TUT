@@ -14,9 +14,24 @@ export class TextUnitsController extends Controller {
       query,
       filters = {},
       from = 0,
-    }: { query: string; from?: number; filters?: Record<string, Filter> },
+      size = 30,
+      onlyIDs = false,
+    }: {
+      query: string;
+      from?: number;
+      size?: number;
+      filters?: Record<string, Filter>;
+      onlyIDs?: boolean;
+    },
   ) {
-    return new TextUnitsService().search(datasetSlug, query, filters, from);
+    return new TextUnitsService().search({
+      datasetSlug,
+      query,
+      filters,
+      from,
+      size,
+      onlyIDs,
+    });
   }
 
   @Get('/similar/{datasetSlug}')

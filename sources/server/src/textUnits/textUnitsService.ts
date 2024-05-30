@@ -7,12 +7,23 @@ import { Filter, TextUnitEs } from '../types';
 import { filtersToESQuery } from '../utils/filtering';
 
 export class TextUnitsService {
-  public async search(
-    datasetSlug: string,
-    query: string,
-    filters: Record<string, Filter> = {},
+  public async search<
+    T extends { onlyIDs: true; returnType: string } | { onlyIDs: false; returnType: TextUnitEs },
+  >({
+    datasetSlug,
+    query,
+    filters = {},
     from = 0,
-  ) {
+    size = 30,
+    onlyIDs,
+  }: {
+    datasetSlug: string;
+    query: string;
+    filters: Record<string, Filter>;
+    from?: number;
+    size?: number;
+    onlyIDs: T['onlyIDs'];
+  }): Promise<{ total: number; results: T['returnType'][] }> {
     const filtersQuery = filtersToESQuery(filters);
 
     const {
@@ -20,13 +31,15 @@ export class TextUnitsService {
     } = await client.search<TextUnitEs>({
       index: `${datasetSlug}_textunit`,
       from,
+      size,
       q: query,
+      _source: !onlyIDs,
       ...(!isEmpty(filtersQuery) ? { query: filtersQuery } : {}),
     });
 
     return {
       total: (typeof total === 'number' ? total : total?.value) ?? hits.length,
-      results: hits.map((hit) => hit._source as TextUnitEs),
+      results: onlyIDs ? hits.map((hit) => hit._id) : hits.map((hit) => hit._source as TextUnitEs),
     };
   }
 
