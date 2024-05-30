@@ -1,6 +1,7 @@
 import { FC, useEffect, useMemo, useState } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
+import { FaRegCheckCircle, FaRegTimesCircle } from 'react-icons/fa';
 
 export const DateFacet: FC<{
   id: string;
@@ -21,7 +22,7 @@ export const DateFacet: FC<{
 
   return (
     <form
-      className="d-flex flex-row align-items-stretch"
+      className="input-group"
       onSubmit={(e) => {
         e.preventDefault();
 
@@ -29,34 +30,33 @@ export const DateFacet: FC<{
         onChange({ min, max });
       }}
     >
-      <div className="flex-grow-1 flex-shrink-1 me-1">
-        <div className="form-floating">
-          <DatePicker
-            id={`${id}-min`}
-            wrapperClassName="form-control"
-            className="border-0"
-            placeholderText=" "
-            selected={typeof min === 'number' ? new Date(min) : undefined}
-            onChange={(date) => setState((s) => ({ ...s, min: date ? +date : undefined }))}
-          />
-          <label htmlFor={`${id}-min`}>From</label>
-        </div>
+      <div className="form-floating">
+        <DatePicker
+          id={`${id}-min`}
+          wrapperClassName="form-control"
+          className="border-0"
+          placeholderText=" "
+          selected={typeof min === 'number' ? new Date(min) : undefined}
+          onChange={(date) => setState((s) => ({ ...s, min: date ? +date : undefined }))}
+        />
+        <label htmlFor={`${id}-min`}>From</label>
       </div>
-      <div className="flex-grow-1 flex-shrink-1 ms-1">
-        <div className="form-floating">
-          <DatePicker
-            id={`${id}-max`}
-            wrapperClassName="form-control"
-            className="border-0"
-            placeholderText=" "
-            selected={typeof max === 'number' ? new Date(max) : undefined}
-            onChange={(date) => setState((s) => ({ ...s, max: date ? +date : undefined }))}
-          />
-          <label htmlFor={`${id}-max`}>To</label>
-        </div>
+      <div className="form-floating">
+        <DatePicker
+          id={`${id}-max`}
+          wrapperClassName="form-control"
+          className="border-0"
+          placeholderText=" "
+          selected={typeof max === 'number' ? new Date(max) : undefined}
+          onChange={(date) => setState((s) => ({ ...s, max: date ? +date : undefined }))}
+        />
+        <label htmlFor={`${id}-max`}>To</label>
       </div>
-      <button type="submit" className="btn btn-outline-primary ms-2 small" disabled={disabled}>
-        Submit
+      <button type="reset" className="btn btn-outline-primary small" onClick={() => onChange({})}>
+        <FaRegTimesCircle />
+      </button>
+      <button type="submit" className="btn btn-outline-success small" disabled={disabled}>
+        <FaRegCheckCircle />
       </button>
     </form>
   );

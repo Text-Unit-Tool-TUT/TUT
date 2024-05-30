@@ -1,4 +1,5 @@
 import { FC, useEffect, useMemo, useState } from 'react';
+import { FaRegCheckCircle, FaRegTimesCircle } from 'react-icons/fa';
 
 function cleanNumberInput(v: string): number | undefined {
   const n = +v;
@@ -25,7 +26,7 @@ export const NumberFacet: FC<{
 
   return (
     <form
-      className="d-flex flex-row align-items-stretch"
+      className="input-group"
       onSubmit={(e) => {
         e.preventDefault();
 
@@ -33,36 +34,35 @@ export const NumberFacet: FC<{
         onChange({ min, max });
       }}
     >
-      <div className="flex-grow-1 flex-shrink-1 me-1">
-        <div className="form-floating">
-          <input
-            type="text"
-            step={step}
-            className="form-control"
-            id={`${id}-min`}
-            value={typeof min === 'number' ? min : ''}
-            placeholder=" "
-            onChange={(e) => setState((s) => ({ ...s, min: cleanNumberInput(e.target.value) }))}
-          />
-          <label htmlFor={`${id}-min`}>From</label>
-        </div>
+      <div className="form-floating">
+        <input
+          type="text"
+          step={step}
+          className="form-control"
+          id={`${id}-min`}
+          value={typeof min === 'number' ? min : ''}
+          placeholder=" "
+          onChange={(e) => setState((s) => ({ ...s, min: cleanNumberInput(e.target.value) }))}
+        />
+        <label htmlFor={`${id}-min`}>From</label>
       </div>
-      <div className="flex-grow-1 flex-shrink-1 ms-1">
-        <div className="form-floating">
-          <input
-            type="text"
-            step={step}
-            className="form-control"
-            id={`${id}-max`}
-            value={typeof max === 'number' ? max : ''}
-            placeholder=" "
-            onChange={(e) => setState((s) => ({ ...s, max: cleanNumberInput(e.target.value) }))}
-          />
-          <label htmlFor={`${id}-max`}>To</label>
-        </div>
+      <div className="form-floating">
+        <input
+          type="text"
+          step={step}
+          className="form-control"
+          id={`${id}-max`}
+          value={typeof max === 'number' ? max : ''}
+          placeholder=" "
+          onChange={(e) => setState((s) => ({ ...s, max: cleanNumberInput(e.target.value) }))}
+        />
+        <label htmlFor={`${id}-max`}>To</label>
       </div>
-      <button type="submit" className="btn btn-outline-primary ms-2 small" disabled={disabled}>
-        Submit
+      <button type="reset" className="btn btn-outline-primary small" onClick={() => onChange({})}>
+        <FaRegTimesCircle />
+      </button>
+      <button type="submit" className="btn btn-outline-success small" disabled={disabled}>
+        <FaRegCheckCircle />
       </button>
     </form>
   );

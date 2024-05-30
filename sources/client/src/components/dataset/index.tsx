@@ -78,7 +78,7 @@ const Dataset: FC = () => {
 
   useEffect(() => {
     const newSearch = stateToSearch(state).toString();
-    if (newSearch !== search) navigate(getDatasetURL(dataset.slug, newSearch));
+    if (newSearch !== search) navigate(getDatasetURL(dataset.slug, newSearch), { replace: true });
   }, [dataset.slug, navigate, search, state, state.filters]);
 
   return (
@@ -114,7 +114,7 @@ const Dataset: FC = () => {
             </div>
           </div>
           <div className="col-results px-3 pb-3">
-            <section className="row mb-5 px-3">
+            <section className="row mb-5">
               <Search
                 initialQuery={state.query}
                 onChange={(query) => setState((s) => ({ ...s, query }))}

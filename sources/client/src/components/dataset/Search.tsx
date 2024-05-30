@@ -1,12 +1,10 @@
 import { FC, useEffect, useMemo, useState } from 'react';
 import { FaSearch, FaTimes } from 'react-icons/fa';
-import { useNavigate } from 'react-router';
 
 const Search: FC<{ initialQuery?: string; onChange: (query: string) => void }> = ({
   initialQuery = '',
   onChange,
 }) => {
-  const navigate = useNavigate();
   const [query, setQuery] = useState<{ text: string }>({ text: initialQuery });
   const isDisabled = useMemo(() => !query.text, [query]);
 
@@ -43,7 +41,7 @@ const Search: FC<{ initialQuery?: string; onChange: (query: string) => void }> =
           title="Cancel"
           disabled={!query.text && !initialQuery}
           onClick={() => {
-            navigate(`/`);
+            onChange('');
           }}
         >
           <FaTimes />

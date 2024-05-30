@@ -1,5 +1,6 @@
 import { isEqual } from 'lodash';
 import { FC, useEffect, useMemo, useState } from 'react';
+import { FaRegCheckCircle, FaRegTimesCircle } from 'react-icons/fa';
 
 export const TextFacet: FC<{
   id: string;
@@ -19,7 +20,7 @@ export const TextFacet: FC<{
 
   return (
     <form
-      className="d-flex flex-row align-items-stretch"
+      className="input-group"
       onSubmit={(e) => {
         e.preventDefault();
 
@@ -27,21 +28,23 @@ export const TextFacet: FC<{
         onChange({ values });
       }}
     >
-      <div className="flex-grow-1 flex-shrink-1 me-1">
-        <div className="form-floating">
-          <input
-            type="text"
-            className="form-control"
-            id={`${id}-query`}
-            value={(values || []).join(', ')}
-            placeholder=" "
-            onChange={(e) => setState((s) => ({ ...s, values: e.target.value.split(', ') }))}
-          />
-          <label htmlFor={`${id}-query`}>Values (joined by comas)</label>
-        </div>
-      </div>
-      <button type="submit" className="btn btn-outline-primary ms-2 small" disabled={disabled}>
-        Submit
+      <input
+        type="text"
+        className="form-control"
+        id={`${id}-query`}
+        value={(values || []).join(', ')}
+        placeholder=" "
+        onChange={(e) => setState((s) => ({ ...s, values: e.target.value.split(', ') }))}
+      />
+      <button
+        type="reset"
+        className="btn btn-outline-primary small"
+        onClick={() => onChange({ values: [] })}
+      >
+        <FaRegTimesCircle />
+      </button>
+      <button type="submit" className="btn btn-outline-success small" disabled={disabled}>
+        <FaRegCheckCircle />
       </button>
     </form>
   );

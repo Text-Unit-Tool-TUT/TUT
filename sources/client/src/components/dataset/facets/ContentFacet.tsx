@@ -1,4 +1,5 @@
 import { FC, useEffect, useMemo, useState } from 'react';
+import { FaRegCheckCircle, FaRegTimesCircle } from 'react-icons/fa';
 
 export const ContentFacet: FC<{
   id: string;
@@ -15,7 +16,7 @@ export const ContentFacet: FC<{
 
   return (
     <form
-      className="d-flex flex-row align-items-stretch"
+      className="input-group"
       onSubmit={(e) => {
         e.preventDefault();
 
@@ -23,21 +24,19 @@ export const ContentFacet: FC<{
         onChange({ query });
       }}
     >
-      <div className="flex-grow-1 flex-shrink-1 me-1">
-        <div className="form-floating">
-          <input
-            type="text"
-            className="form-control"
-            id={`${id}-query`}
-            value={query || ''}
-            placeholder=" "
-            onChange={(e) => setState((s) => ({ ...s, query: e.target.value || undefined }))}
-          />
-          <label htmlFor={`${id}-query`}>Query</label>
-        </div>
-      </div>
-      <button type="submit" className="btn btn-outline-primary ms-2 small" disabled={disabled}>
-        Submit
+      <input
+        type="text"
+        className="form-control"
+        id={`${id}-query`}
+        value={query || ''}
+        placeholder=" "
+        onChange={(e) => setState((s) => ({ ...s, query: e.target.value || undefined }))}
+      />
+      <button type="reset" className="btn btn-outline-primary small" onClick={() => onChange({})}>
+        <FaRegTimesCircle />
+      </button>
+      <button type="submit" className="btn btn-outline-success small" disabled={disabled}>
+        <FaRegCheckCircle />
       </button>
     </form>
   );
