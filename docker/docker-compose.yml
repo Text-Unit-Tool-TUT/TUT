@@ -27,7 +27,7 @@ services:
       - tut-postgres
       - tut-elasticsearch
     volumes:
-      - ${PROJECT_PATH}/docker/entrypoint.sh:/entrypoint.sh
+      - ${PROJECT_PATH}/docker/project/entrypoint.sh:/entrypoint.sh
       - ${PROJECT_PATH}/sources:/sources
       - ${PROJECT_PATH}/docker/project/data:${DATA_FOLDER}
     environment:
