@@ -2,6 +2,7 @@ import cx from 'classnames';
 import { truncate } from 'lodash';
 import { FC, useMemo } from 'react';
 import { FaLink } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
 
 import { useDatasetContext } from '../../core/context';
 import { getTextUnitURL } from '../../core/router';
@@ -32,30 +33,29 @@ const TextUnitLight: FC<{ datasetSlug: string; textUnit: TextUnitEs }> = ({
   );
 
   return (
-    <article className="mb-4 d-flex flex-row align-items-center">
-      <div className="flex-shrink-0">
-        <a href={getTextUnitURL(datasetSlug, textUnit.document.id, textUnit.id)} className="me-3">
-          <FaLink />
-        </a>
-      </div>
-      <div className="flex-shrink-1 flex-grow-1">
-        <p className="m-0">{truncate(textUnit.content, { length: 150, separator: ' ' })}</p>
+    <article className="mb-4">
+      <p className="m-0">{truncate(textUnit.content, { length: 150, separator: ' ' })}</p>
 
-        <ul className="list-unstyled m-0">
-          {badges.map(({ label, value, className }, i) => (
-            <span
-              key={i}
-              className={cx(
-                'badge rounded-pill me-2',
-                className || 'text-primary border border-primary',
-              )}
-            >
-              {label && <span className="opacity-50">{label}: </span>}
-              {value}
-            </span>
-          ))}
-        </ul>
-      </div>
+      <ul className="list-unstyled m-0">
+        {badges.map(({ label, value, className }, i) => (
+          <span
+            key={i}
+            className={cx(
+              'badge rounded-pill me-2',
+              className || 'text-primary border border-primary',
+            )}
+          >
+            {label && <span className="opacity-50">{label}: </span>}
+            {value}
+          </span>
+        ))}
+      </ul>
+      <Link
+        to={getTextUnitURL(datasetSlug, textUnit.document.id, textUnit.id)}
+        className="btn btn-link px-0 btn-sm"
+      >
+        <FaLink /> Read full content
+      </Link>
     </article>
   );
 };

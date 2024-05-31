@@ -84,7 +84,7 @@ const DocumentPage: FC = () => {
         </div>
 
         <div className="content-col">
-          <header className="container my-4">
+          <header className="container my-4 px-0">
             <h1>{doc.label}</h1>
             <p className="fs-4">Collection: {doc.collection.label}</p>
           </header>

@@ -12,13 +12,13 @@
     padding-bottom: 40vh;
     padding-top: 20vh;
     padding-left: $content-col-left-padding;
-    border-left: 1px solid $black;
 
     .cursor {
       $cursor-size: 20px;
-      $cursor-border-thickness: 1px;
+      $cursor-border-color: $primary;
+      $cursor-border-thickness: 4px;
       $cursor-border-size: $cursor-size / math.sqrt(2);
-      $cursor-inset-border-size: $cursor-border-size - $cursor-border-thickness;
+      $cursor-inset-border-size: $cursor-border-size - $cursor-border-thickness * math.sqrt(2);
 
       top: 50%;
       margin-top: -$cursor-size / 2;
@@ -29,18 +29,30 @@
       height: 0;
       border-top: $cursor-border-size solid transparent;
       border-bottom: $cursor-border-size solid transparent;
-      border-left: $cursor-border-size solid black;
+      border-left: $cursor-border-size solid $cursor-border-color;
 
       &::after {
         content: ' ';
         position: absolute;
         top: -$cursor-inset-border-size;
-        right: $cursor-border-thickness;
+        right: $cursor-border-thickness * math.sqrt(2);
         width: 0;
         height: 0;
         border-top: $cursor-inset-border-size solid transparent;
         border-bottom: $cursor-inset-border-size solid transparent;
         border-left: $cursor-inset-border-size solid $white;
+      }
+
+      &::before {
+        $height: 4 * $cursor-border-size;
+
+        content: ' ';
+        position: absolute;
+        width: $cursor-border-thickness;
+        height: $height;
+        top: -$height / 2;
+        right: $cursor-border-size - $cursor-border-thickness;
+        background: $cursor-border-color;
       }
     }
   }
