@@ -30,13 +30,13 @@ function InfiniteScroll<T, ElementProps extends Record<string, unknown>>({
     [state.data.length, state.total],
   );
 
-  const handler = useCallback(async () => {
+  const checkScroll = useCallback(async () => {
     if (!isReady || !bottomTarget || allLoaded) return;
 
+    let timeoutId: number | undefined;
     const rect = bottomTarget.getBoundingClientRect();
-    const width = window.innerWidth || document.documentElement.clientWidth;
     const height = window.innerHeight || document.documentElement.clientHeight;
-    const notVisible = rect.top > height || rect.bottom < 0 || rect.right < 0 || rect.left > width;
+    const notVisible = !rect.height || rect.top > height || rect.bottom < 0;
 
     if (!notVisible) {
       setIsReady(false);
@@ -49,18 +49,23 @@ function InfiniteScroll<T, ElementProps extends Record<string, unknown>>({
       }));
       await wait();
       setIsReady(true);
+      timeoutId = window.setTimeout(() => checkScroll(), 0);
     }
+
+    return () => {
+      if (timeoutId) window.clearTimeout(timeoutId);
+    };
   }, [allLoaded, bottomTarget, state.data.length, isReady, loadData]);
 
   useEffect(() => {
-    document.addEventListener('scroll', handler, true);
+    document.addEventListener('scroll', checkScroll, true);
     return () => {
-      document.removeEventListener('scroll', handler, true);
+      document.removeEventListener('scroll', checkScroll, true);
     };
-  }, [handler]);
+  }, [checkScroll]);
 
   useEffect(() => {
-    if (bottomTarget) handler();
+    if (bottomTarget) checkScroll();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bottomTarget]);
 

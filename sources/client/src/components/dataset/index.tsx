@@ -49,13 +49,13 @@ const Dataset: FC = () => {
 
   // Infinite list loader:
   const loadResults = useCallback(
-    async (from: number, options: { onlyIDs?: boolean } = {}) => {
+    async (from: number) => {
       const { results, total } = await searchTextUnits({
         from,
         datasetSlug: dataset.slug,
         query: state.query,
         filters: state.filters,
-        onlyIDs: options.onlyIDs,
+        onlyIDs: false,
       });
       return { total, data: results as TextUnitEs[] };
     },
