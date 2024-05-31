@@ -39,7 +39,9 @@ export const DateFacet: FC<{
           selected={typeof min === 'number' ? new Date(min) : undefined}
           onChange={(date) => setState((s) => ({ ...s, min: date ? +date : undefined }))}
         />
-        <label htmlFor={`${id}-min`}>From</label>
+        <label className="text-muted" htmlFor={`${id}-min`}>
+          From
+        </label>
       </div>
       <div className="form-floating">
         <DatePicker
@@ -50,7 +52,9 @@ export const DateFacet: FC<{
           selected={typeof max === 'number' ? new Date(max) : undefined}
           onChange={(date) => setState((s) => ({ ...s, max: date ? +date : undefined }))}
         />
-        <label htmlFor={`${id}-max`}>To</label>
+        <label className="text-muted" htmlFor={`${id}-max`}>
+          To
+        </label>
       </div>
       <button type="reset" className="btn btn-outline-primary small" onClick={() => onChange({})}>
         <FaRegTimesCircle />

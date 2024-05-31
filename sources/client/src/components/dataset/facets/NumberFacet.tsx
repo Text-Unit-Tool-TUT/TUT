@@ -44,7 +44,9 @@ export const NumberFacet: FC<{
           placeholder=" "
           onChange={(e) => setState((s) => ({ ...s, min: cleanNumberInput(e.target.value) }))}
         />
-        <label htmlFor={`${id}-min`}>From</label>
+        <label className="text-muted" htmlFor={`${id}-min`}>
+          From
+        </label>
       </div>
       <div className="form-floating">
         <input
@@ -56,7 +58,9 @@ export const NumberFacet: FC<{
           placeholder=" "
           onChange={(e) => setState((s) => ({ ...s, max: cleanNumberInput(e.target.value) }))}
         />
-        <label htmlFor={`${id}-max`}>To</label>
+        <label className="text-muted" htmlFor={`${id}-max`}>
+          To
+        </label>
       </div>
       <button type="reset" className="btn btn-outline-primary small" onClick={() => onChange({})}>
         <FaRegTimesCircle />
