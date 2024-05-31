@@ -749,6 +749,81 @@
 				}
 			}
 		},
+		"/api/textUnits/autocomplete/{datasetSlug}": {
+			"post": {
+				"operationId": "Autocomplete",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"properties": {
+											"count": {
+												"type": "number",
+												"format": "double"
+											},
+											"value": {
+												"type": "string"
+											}
+										},
+										"required": [
+											"count",
+											"value"
+										],
+										"type": "object"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "datasetSlug",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"properties": {
+									"includes": {
+										"type": "string"
+									},
+									"filters": {
+										"$ref": "#/components/schemas/Record_string.Filter_"
+									},
+									"size": {
+										"type": "number",
+										"format": "double"
+									},
+									"query": {
+										"type": "string"
+									},
+									"field": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"field"
+								],
+								"type": "object"
+							}
+						}
+					}
+				}
+			}
+		},
 		"/api/textUnits/similar/{datasetSlug}": {
 			"get": {
 				"operationId": "SimilarTextUnits",

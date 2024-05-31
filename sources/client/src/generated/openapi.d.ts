@@ -8,6 +8,9 @@ export interface paths {
   "/api/textUnits/search/{datasetSlug}": {
     post: operations["SearchTextUnits"];
   };
+  "/api/textUnits/autocomplete/{datasetSlug}": {
+    post: operations["Autocomplete"];
+  };
   "/api/textUnits/similar/{datasetSlug}": {
     get: operations["SimilarTextUnits"];
   };
@@ -240,6 +243,37 @@ export interface operations {
             /** Format: double */
             total: number;
           };
+        };
+      };
+    };
+  };
+  Autocomplete: {
+    parameters: {
+      path: {
+        datasetSlug: string;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          includes?: string;
+          filters?: components["schemas"]["Record_string.Filter_"];
+          /** Format: double */
+          size?: number;
+          query?: string;
+          field: string;
+        };
+      };
+    };
+    responses: {
+      /** @description Ok */
+      200: {
+        content: {
+          "application/json": {
+              /** Format: double */
+              count: number;
+              value: string;
+            }[];
         };
       };
     };

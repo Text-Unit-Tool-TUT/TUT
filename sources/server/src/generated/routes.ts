@@ -279,6 +279,37 @@ export function RegisterRoutes(app: Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/api/textUnits/autocomplete/:datasetSlug',
+            ...(fetchMiddlewares<RequestHandler>(TextUnitsController)),
+            ...(fetchMiddlewares<RequestHandler>(TextUnitsController.prototype.autocomplete)),
+
+            async function TextUnitsController_autocomplete(request: ExRequest, response: ExResponse, next: any) {
+            const args: Record<string, TsoaRoute.ParameterSchema> = {
+                    datasetSlug: {"in":"path","name":"datasetSlug","required":true,"dataType":"string"},
+                    undefined: {"in":"body","required":true,"dataType":"nestedObjectLiteral","nestedProperties":{"includes":{"dataType":"string"},"filters":{"ref":"Record_string.Filter_"},"size":{"dataType":"double"},"query":{"dataType":"string"},"field":{"dataType":"string","required":true}}},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = templateService.getValidatedArgs({ args, request, response });
+
+                const controller = new TextUnitsController();
+
+              await templateService.apiHandler({
+                methodName: 'autocomplete',
+                controller,
+                response,
+                next,
+                validatedArgs,
+                successStatus: undefined,
+              });
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
         app.get('/api/textUnits/similar/:datasetSlug',
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController)),
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController.prototype.similarTextUnits)),

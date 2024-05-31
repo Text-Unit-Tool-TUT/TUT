@@ -5,6 +5,7 @@ import {
   DateFilter,
   Facet,
   Filter,
+  FilterState,
   FiltersCollections,
   NumberFilter,
   TextFilter,
@@ -16,13 +17,13 @@ import { TextFacet } from './facets/TextFacet';
 
 const Facets: FC<{
   facets: Facet[];
-  filters: FiltersCollections;
+  filterState: FilterState;
   onChange(newFilters: FiltersCollections): void;
-}> = ({ filters, onChange, facets }) => {
+}> = ({ facets, onChange, filterState }) => {
   return (
     <>
       {facets.map((facet) => {
-        let filter: Filter | undefined = filters[facet.id];
+        let filter: Filter | undefined = (filterState.filters || {})[facet.id];
         if (filter && filter.type !== facet.type) filter = undefined;
 
         let facetComponent: ReactNode;
@@ -37,7 +38,7 @@ const Facets: FC<{
                 max={numberFilter?.max}
                 onChange={(newFilter) =>
                   onChange({
-                    ...filters,
+                    ...filterState.filters,
                     [facet.id]: {
                       type: 'number',
                       ...newFilter,
@@ -57,7 +58,7 @@ const Facets: FC<{
                 max={dateFilter?.max}
                 onChange={(newFilter) =>
                   onChange({
-                    ...filters,
+                    ...filterState.filters,
                     [facet.id]: {
                       type: 'date',
                       ...newFilter,
@@ -72,11 +73,12 @@ const Facets: FC<{
             const textFilter = filter as TextFilter | undefined;
             facetComponent = (
               <TextFacet
-                id={facet.id}
+                field={facet.id}
                 values={textFilter?.values}
+                filterState={filterState}
                 onChange={(newFilter) =>
                   onChange({
-                    ...filters,
+                    ...filterState.filters,
                     [facet.id]: {
                       type: 'text',
                       values: newFilter.values || [],
@@ -96,7 +98,7 @@ const Facets: FC<{
                 query={contentFilter?.query}
                 onChange={(newFilter) =>
                   onChange({
-                    ...filters,
+                    ...filterState.filters,
                     [facet.id]: {
                       type: 'content',
                       query: newFilter.query || '',

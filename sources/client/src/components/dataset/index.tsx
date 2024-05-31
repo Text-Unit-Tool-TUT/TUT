@@ -108,7 +108,7 @@ const Dataset: FC = () => {
               <h3>Facets</h3>
               <Facets
                 facets={facets}
-                filters={state.filters || {}}
+                filterState={state}
                 onChange={(filters) => setState((s) => ({ ...s, filters }))}
               />
             </div>

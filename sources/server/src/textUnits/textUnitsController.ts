@@ -34,6 +34,34 @@ export class TextUnitsController extends Controller {
     });
   }
 
+  @Post('/autocomplete/{datasetSlug}')
+  public async autocomplete(
+    @Path() datasetSlug: string,
+    @Body()
+    {
+      field,
+      query = '',
+      filters = {},
+      size = 5,
+      includes,
+    }: {
+      field: string;
+      query?: string;
+      size?: number;
+      filters?: Record<string, Filter>;
+      includes?: string;
+    },
+  ) {
+    return new TextUnitsService().autocomplete({
+      datasetSlug,
+      query,
+      filters,
+      size,
+      field,
+      includes,
+    });
+  }
+
   @Get('/similar/{datasetSlug}')
   public async similarTextUnits(
     @Path() datasetSlug: string,

@@ -1,53 +1,49 @@
-import { isEqual } from 'lodash';
-import { FC, useEffect, useMemo, useState } from 'react';
-import { FaRegCheckCircle, FaRegTimesCircle } from 'react-icons/fa';
+import { omit } from 'lodash';
+import { FC } from 'react';
+import AsyncCreatableSelect from 'react-select/async-creatable';
+
+import { autocomplete } from '../../../core/api';
+import { useDatasetContext } from '../../../core/context';
+import { FilterState } from '../../../types';
+
+type Option = {
+  value: string;
+};
 
 export const TextFacet: FC<{
-  id: string;
+  field: string;
   values?: string[];
   onChange: (newFilter: { values?: string[] }) => void;
-}> = (props) => {
-  const { id, onChange, values: propValues } = props;
-  const [{ values }, setState] = useState<{ values?: string[] }>({});
-  const disabled = useMemo(
-    () => isEqual(new Set(values), new Set(propValues)),
-    [propValues, values],
-  );
-
-  useEffect(() => {
-    setState({ values: propValues });
-  }, [propValues]);
+  filterState: FilterState;
+}> = ({ field, onChange, filterState, values }) => {
+  const { dataset } = useDatasetContext();
 
   return (
-    <form
-      className="input-group"
-      onSubmit={(e) => {
-        e.preventDefault();
-
-        if (disabled) return;
-        onChange({ values });
+    <AsyncCreatableSelect<Option, true>
+      isMulti
+      isClearable
+      defaultOptions
+      placeholder="Start typing to see suggestions..."
+      id={`${field}-query`}
+      className="form-control p-0 border-0"
+      classNames={{
+        control: () => 'm-0 rounded-end-0 rounded-start-2',
       }}
-    >
-      <input
-        type="text"
-        className="form-control"
-        id={`${id}-query`}
-        value={(values || []).join(', ')}
-        placeholder=" "
-        onChange={(e) =>
-          setState((s) => ({ ...s, values: e.target.value.split(', ').filter((v) => !!v) }))
-        }
-      />
-      <button
-        type="reset"
-        className="btn btn-outline-primary small"
-        onClick={() => onChange({ values: [] })}
-      >
-        <FaRegTimesCircle />
-      </button>
-      <button type="submit" className="btn btn-outline-success small" disabled={disabled}>
-        <FaRegCheckCircle />
-      </button>
-    </form>
+      styles={{
+        menu: (style) => ({ ...style, zIndex: 1080 }),
+      }}
+      value={values?.map((v) => ({ value: v }))}
+      getOptionLabel={(o) => o.value}
+      onChange={(newValues) => onChange({ values: newValues?.map((o) => o.value) })}
+      loadOptions={async (inputValue) =>
+        await autocomplete({
+          includes: inputValue,
+          datasetSlug: dataset.slug,
+          field,
+          query: filterState.query,
+          filters: omit(filterState.filters, field),
+        })
+      }
+    />
   );
 };

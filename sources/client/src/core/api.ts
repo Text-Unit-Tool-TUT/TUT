@@ -72,6 +72,29 @@ export async function getAllTextUnitsIDs({
   return { ids, total };
 }
 
+export async function autocomplete({
+  field,
+  datasetSlug,
+  query = '',
+  size = 5,
+  includes,
+  filters = {},
+}: {
+  field: string;
+  datasetSlug: string;
+  size?: number;
+  query?: string;
+  includes?: string;
+  filters?: Record<string, Filter>;
+}) {
+  const res = await api.POST('/api/textUnits/autocomplete/{datasetSlug}', {
+    params: { path: { datasetSlug } },
+    body: { field, filters, query, size, includes },
+  });
+  if (res.data && !res.error) return res.data;
+  else throw new Error(res.error);
+}
+
 export async function getSimilarTextUnits({
   datasetSlug,
   textUnitId,
