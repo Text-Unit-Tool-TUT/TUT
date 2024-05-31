@@ -18,8 +18,20 @@ function getCategoryLabel(dataset: DataSetEs, category: string): string {
 const DatasetRoot: FC = () => {
   const { dataset } = useLoaderData<typeof datasetLoader>();
   const facets: Facet[] = useMemo(
-    () =>
-      flatMap(dataset.extraFieldsSchema, (collection, category) =>
+    () => [
+      {
+        type: 'text',
+        id: `source.id`,
+        label: `${getCategoryLabel(dataset, 'source')}`,
+        multiple: true,
+      },
+      {
+        type: 'text',
+        id: `collection.id`,
+        label: `${getCategoryLabel(dataset, 'collection')}`,
+        multiple: true,
+      },
+      ...flatMap(dataset.extraFieldsSchema, (collection, category) =>
         map(collection, ({ type, multiple }, field) => ({
           type,
           multiple,
@@ -27,6 +39,7 @@ const DatasetRoot: FC = () => {
           label: `${getCategoryLabel(dataset, category)} ${field.replace(/_/g, ' ')}`,
         })),
       ),
+    ],
     [dataset],
   );
   const [positionsState, setPositionsState] = useState<DatasetContextType['positionsState']>({

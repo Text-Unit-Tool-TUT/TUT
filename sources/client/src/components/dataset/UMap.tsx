@@ -13,16 +13,21 @@ import { Loader } from '../utils/Loader';
 const PALETTES = RAW_PALETTES as Record<number, number[]>;
 const GREY = '#ccc';
 
-const ReducersController: FC<{ highlights?: Set<string> }> = ({ highlights }) => {
+const ReducersController: FC<{ hovered?: string | null; highlights?: Set<string> }> = ({
+  hovered,
+  highlights,
+}) => {
   const setSettings = useSetSettings();
 
   useEffect(() => {
     setSettings({
-      nodeReducer: highlights
-        ? (node, data) => (highlights.has(node) ? data : { ...data, color: GREY })
-        : undefined,
+      nodeReducer: (node, data) => ({
+        ...data,
+        color: !highlights || highlights.has(node) ? data.color : GREY,
+        size: node === hovered ? data.size * 3 : data.size,
+      }),
     });
-  }, [highlights, setSettings]);
+  }, [hovered, highlights, setSettings]);
 
   return null;
 };
@@ -47,7 +52,8 @@ const Controls: FC = () => {
 const UMap: FC<{
   positions?: Record<string, TextUnitPosition>;
   highlights?: Set<string>;
-}> = ({ positions, highlights }) => {
+  hovered?: string | null;
+}> = ({ positions, highlights, hovered }) => {
   const graph = useMemo(() => {
     const g = new Graph();
     const clusters = new Set<string>();
@@ -65,7 +71,7 @@ const UMap: FC<{
     <div className="projection-chart">
       {positions ? (
         <SigmaContainer graph={graph} settings={{ allowInvalidContainer: true }}>
-          <ReducersController highlights={highlights} />
+          <ReducersController hovered={hovered} highlights={highlights} />
           <Controls />
         </SigmaContainer>
       ) : (

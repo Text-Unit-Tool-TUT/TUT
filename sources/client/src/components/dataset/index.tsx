@@ -21,6 +21,7 @@ const Dataset: FC = () => {
   const navigate = useNavigate();
   const queryParams = new URLSearchParams(search);
   const [state, setState] = useState(searchToState(queryParams, facets));
+  const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 
   // Infinite list related components:
   const List = useMemo(
@@ -42,7 +43,14 @@ const Dataset: FC = () => {
   const ListElement = useMemo(
     () =>
       function ListElement({ data }: { data: TextUnitEs }) {
-        return <TextUnitLight datasetSlug={dataset.slug} textUnit={data} />;
+        return (
+          <div
+            onMouseEnter={() => setHoveredItem(data.id)}
+            onMouseLeave={() => setHoveredItem(null)}
+          >
+            <TextUnitLight datasetSlug={dataset.slug} textUnit={data} />
+          </div>
+        );
       },
     [dataset.slug],
   );
@@ -103,7 +111,11 @@ const Dataset: FC = () => {
           <div className="col-facets rtl px-3 border-right pb-5">
             <div className="ltr">
               <h3>Umap representation</h3>
-              <UMap positions={positionsState.positions} highlights={idsData && idsData.idsSet} />
+              <UMap
+                positions={positionsState.positions}
+                highlights={idsData && idsData.idsSet}
+                hovered={hoveredItem}
+              />
               <br />
               <h3>Facets</h3>
               <Facets

@@ -1,7 +1,9 @@
+import cx from 'classnames';
 import { truncate } from 'lodash';
-import { FC } from 'react';
+import { FC, useMemo } from 'react';
 import { FaLink } from 'react-icons/fa';
 
+import { useDatasetContext } from '../../core/context';
 import { getTextUnitURL } from '../../core/router';
 import { TextUnitEs } from '../../types';
 
@@ -9,6 +11,27 @@ const TextUnitLight: FC<{ datasetSlug: string; textUnit: TextUnitEs }> = ({
   datasetSlug,
   textUnit,
 }) => {
+  const { dataset } = useDatasetContext();
+  const badges: { label?: string; value: string; className?: string }[] = useMemo(
+    () => [
+      {
+        label: dataset.sourceLabel,
+        value: textUnit.source.label || textUnit.source.id,
+        className: 'bg-primary',
+      },
+      { label: dataset.documentLabel, value: textUnit.document.label, className: 'bg-primary' },
+      ...(textUnit.tags || []).map((tag) => ({ value: tag })),
+    ],
+    [
+      dataset.documentLabel,
+      dataset.sourceLabel,
+      textUnit.document.label,
+      textUnit.source.id,
+      textUnit.source.label,
+      textUnit.tags,
+    ],
+  );
+
   return (
     <article className="mb-4 d-flex flex-row align-items-center">
       <div className="flex-shrink-0">
@@ -20,18 +43,15 @@ const TextUnitLight: FC<{ datasetSlug: string; textUnit: TextUnitEs }> = ({
         <p className="m-0">{truncate(textUnit.content, { length: 150, separator: ' ' })}</p>
 
         <ul className="list-unstyled m-0">
-          <span className="badge rounded-pill bg-primary me-2 small">
-            source: {textUnit.source.label || textUnit.source.id}
-          </span>
-          <span className="badge rounded-pill bg-primary me-2 small">
-            document: {textUnit.document.label}
-          </span>
-          {!!textUnit.tags?.length &&
-            textUnit.tags.map((tag) => (
-              <span key={tag} className="badge rounded-pill bg-outline-primary me-2 small">
-                {tag}
-              </span>
-            ))}
+          {badges.map(({ label, value, className }, i) => (
+            <span
+              key={i}
+              className={cx('badge rounded-pill small me-2', className || 'bg-outline-primary')}
+            >
+              {label && <span className="opacity-75">{label}: </span>}
+              {value}
+            </span>
+          ))}
         </ul>
       </div>
     </article>

@@ -24,7 +24,7 @@ export type FiltersCollections = Record<string, Filter>;
 export type FilterState = { query?: string; filters?: FiltersCollections };
 
 export type Facet = {
-  type: ExtraFieldType;
+  type: string;
   multiple?: boolean;
   id: string;
   label: string;
