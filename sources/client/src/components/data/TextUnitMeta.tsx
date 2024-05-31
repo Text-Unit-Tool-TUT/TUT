@@ -24,9 +24,8 @@ const TextUnitMeta: FC<{ datasetSlug: string; textUnit: TextUnitEs }> = ({
       {
         label: dataset.sourceLabel,
         value: textUnit.source.label || textUnit.source.id,
-        className: 'bg-primary',
       },
-      { label: dataset.documentLabel, value: textUnit.document.label, className: 'bg-primary' },
+      { label: dataset.documentLabel, value: textUnit.document.label },
       ...(textUnit.tags || []).map((tag) => ({ value: tag })),
     ],
     [
@@ -55,9 +54,12 @@ const TextUnitMeta: FC<{ datasetSlug: string; textUnit: TextUnitEs }> = ({
         {badges.map(({ label, value, className }, i) => (
           <span
             key={i}
-            className={cx('badge rounded-pill me-2', className || 'bg-outline-primary')}
+            className={cx(
+              'badge rounded-pill me-2',
+              className || 'text-primary border border-primary',
+            )}
           >
-            {label && <span className="opacity-75">{label}: </span>}
+            {label && <span className="opacity-50">{label}: </span>}
             {value}
           </span>
         ))}
