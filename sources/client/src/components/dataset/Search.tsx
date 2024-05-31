@@ -6,7 +6,7 @@ const Search: FC<{ initialQuery?: string; onChange: (query: string) => void }> =
   onChange,
 }) => {
   const [query, setQuery] = useState<{ text: string }>({ text: initialQuery });
-  const isDisabled = useMemo(() => !query.text, [query]);
+  const isDisabled = useMemo(() => query.text === initialQuery, [initialQuery, query.text]);
 
   useEffect(() => {
     setQuery({ text: initialQuery });

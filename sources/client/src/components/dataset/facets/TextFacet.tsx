@@ -34,7 +34,9 @@ export const TextFacet: FC<{
         id={`${id}-query`}
         value={(values || []).join(', ')}
         placeholder=" "
-        onChange={(e) => setState((s) => ({ ...s, values: e.target.value.split(', ') }))}
+        onChange={(e) =>
+          setState((s) => ({ ...s, values: e.target.value.split(', ').filter((v) => !!v) }))
+        }
       />
       <button
         type="reset"
