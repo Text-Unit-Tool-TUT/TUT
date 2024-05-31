@@ -25,6 +25,7 @@ const ReducersController: FC<{ hovered?: string | null; highlights?: Set<string>
         ...data,
         color: !highlights || highlights.has(node) ? data.color : GREY,
         size: node === hovered ? data.size * 3 : data.size,
+        zIndex: node === hovered ? 3 : highlights && highlights.has(node) ? 2 : 1,
       }),
     });
   }, [hovered, highlights, setSettings]);
@@ -70,7 +71,7 @@ const UMap: FC<{
   return (
     <div className="projection-chart">
       {positions ? (
-        <SigmaContainer graph={graph} settings={{ allowInvalidContainer: true }}>
+        <SigmaContainer graph={graph} settings={{ allowInvalidContainer: true, zIndex: true }}>
           <ReducersController hovered={hovered} highlights={highlights} />
           <Controls />
         </SigmaContainer>

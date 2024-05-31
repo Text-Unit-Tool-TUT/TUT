@@ -53,23 +53,38 @@ const DocumentPage: FC = () => {
     <>
       <NavBar fluid currentPage="datasets" />
 
-      <div className="split-view">
-        <div className="left-col">
-          <header className="container my-4">
-            <nav aria-label="breadcrumb">
-              <ol className="breadcrumb">
-                <li className="breadcrumb-item">
-                  <Link to="/">root</Link>
-                </li>
-                <li className="breadcrumb-item">
-                  <Link to={getDatasetURL(dataset.slug)}>{dataset.name}</Link>
-                </li>
-                <li className="breadcrumb-item active" aria-current="page">
-                  {doc.label}
-                </li>
-              </ol>
-            </nav>
+      <header className="container-fluid my-4">
+        <nav aria-label="breadcrumb">
+          <ol className="breadcrumb">
+            <li className="breadcrumb-item">
+              <Link to="/">root</Link>
+            </li>
+            <li className="breadcrumb-item">
+              <Link to={getDatasetURL(dataset.slug)}>{dataset.name}</Link>
+            </li>
+            <li className="breadcrumb-item active" aria-current="page">
+              {doc.label}
+            </li>
+          </ol>
+        </nav>
+      </header>
 
+      <div className="split-view">
+        <div className="selection-col">
+          <div className="panel rtl">
+            <div className="ltr">
+              {focusedTextUnit && textUnitsDict[focusedTextUnit] && (
+                <TextUnitMeta
+                  datasetSlug={dataset.slug}
+                  textUnit={textUnitsDict[focusedTextUnit]}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="content-col">
+          <header className="container my-4">
             <h1>{doc.label}</h1>
             <p className="fs-4">Collection: {doc.collection.label}</p>
           </header>
@@ -89,14 +104,6 @@ const DocumentPage: FC = () => {
               ))}
             </section>
           </main>
-        </div>
-
-        <div className="right-col">
-          <div className="panel">
-            {focusedTextUnit && textUnitsDict[focusedTextUnit] && (
-              <TextUnitMeta datasetSlug={dataset.slug} textUnit={textUnitsDict[focusedTextUnit]} />
-            )}
-          </div>
         </div>
       </div>
     </>

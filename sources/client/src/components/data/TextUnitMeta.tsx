@@ -1,7 +1,10 @@
-import { FC, useEffect, useState } from 'react';
+import cx from 'classnames';
+import { FC, useEffect, useMemo, useState } from 'react';
 
 import { getSimilarTextUnits } from '../../core/api';
+import { useDatasetContext } from '../../core/context';
 import { TextUnitEs } from '../../types';
+import UMap from '../dataset/UMap';
 import TextUnitLight from './TextUnitLight';
 
 //TODO: move datasetId in context ?
@@ -10,7 +13,31 @@ const TextUnitMeta: FC<{ datasetSlug: string; textUnit: TextUnitEs }> = ({
   datasetSlug,
   textUnit,
 }) => {
+  const { dataset, positionsState } = useDatasetContext();
   const [similarTextUnits, setSimilarTextUnit] = useState<TextUnitEs[]>([]);
+  const highlights = useMemo(
+    () => new Set([textUnit.id, ...similarTextUnits.map((u) => u.id)]),
+    [similarTextUnits, textUnit.id],
+  );
+  const badges: { label?: string; value: string; className?: string }[] = useMemo(
+    () => [
+      {
+        label: dataset.sourceLabel,
+        value: textUnit.source.label || textUnit.source.id,
+        className: 'bg-primary',
+      },
+      { label: dataset.documentLabel, value: textUnit.document.label, className: 'bg-primary' },
+      ...(textUnit.tags || []).map((tag) => ({ value: tag })),
+    ],
+    [
+      dataset.documentLabel,
+      dataset.sourceLabel,
+      textUnit.document.label,
+      textUnit.source.id,
+      textUnit.source.label,
+      textUnit.tags,
+    ],
+  );
 
   useEffect(() => {
     getSimilarTextUnits({ datasetSlug, textUnitId: textUnit.id }).then((r) =>
@@ -25,16 +52,20 @@ const TextUnitMeta: FC<{ datasetSlug: string; textUnit: TextUnitEs }> = ({
       </h2>
 
       <ul className="list-unstyled">
-        <span className="badge rounded-pill bg-primary me-2 small">
-          source: {textUnit.source.label || textUnit.source.id}
-        </span>
-        {!!textUnit.tags?.length &&
-          textUnit.tags.map((tag) => (
-            <span key={tag} className="badge rounded-pill bg-primary me-4">
-              {tag}
-            </span>
-          ))}
+        {badges.map(({ label, value, className }, i) => (
+          <span
+            key={i}
+            className={cx('badge rounded-pill me-2', className || 'bg-outline-primary')}
+          >
+            {label && <span className="opacity-75">{label}: </span>}
+            {value}
+          </span>
+        ))}
       </ul>
+
+      <UMap positions={positionsState.positions} highlights={highlights} hovered={textUnit.id} />
+
+      <br />
 
       {similarTextUnits.length > 0 && (
         <div className="d-flex flex-column gap-2">
