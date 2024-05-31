@@ -94,12 +94,16 @@ const DocumentPage: FC = () => {
               {textUnits.map((textUnit) => (
                 <p
                   key={textUnit.id}
-                  className={cx(textUnit.id !== focusedTextUnit && 'text-muted')}
+                  className={cx(
+                    'position-relative my-2 p-0',
+                    textUnit.id !== focusedTextUnit && 'text-muted',
+                  )}
                   ref={(dom) => {
                     if (dom) unitRefs.current[textUnit.id] = dom;
                   }}
                 >
                   {textUnit.content}
+                  {textUnit.id === focusedTextUnit && <div className="cursor"></div>}
                 </p>
               ))}
             </section>
