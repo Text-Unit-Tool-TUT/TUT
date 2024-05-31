@@ -1,10 +1,11 @@
-import { SigmaContainer, useSetSettings } from '@react-sigma/core';
+import { SigmaContainer, useSetSettings, useSigma } from '@react-sigma/core';
 import Graph from 'graphology';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import RAW_PALETTES from 'iwanthue/precomputed/force-vector-pimp.js';
 import { forEach } from 'lodash';
 import { FC, useEffect, useMemo } from 'react';
+import { FaRegDotCircle } from 'react-icons/fa';
 
 import { TextUnitPosition } from '../../types';
 import { Loader } from '../utils/Loader';
@@ -24,6 +25,23 @@ const ReducersController: FC<{ highlights?: Set<string> }> = ({ highlights }) =>
   }, [highlights, setSettings]);
 
   return null;
+};
+
+const Controls: FC = () => {
+  const sigma = useSigma();
+
+  return (
+    <div className="controls">
+      <button
+        className="btn btn-outline-primary bg-white btn-sm"
+        onClick={() => {
+          sigma.getCamera().animatedReset();
+        }}
+      >
+        <FaRegDotCircle />
+      </button>
+    </div>
+  );
 };
 
 const UMap: FC<{
@@ -48,6 +66,7 @@ const UMap: FC<{
       {positions ? (
         <SigmaContainer graph={graph} settings={{ allowInvalidContainer: true }}>
           <ReducersController highlights={highlights} />
+          <Controls />
         </SigmaContainer>
       ) : (
         <Loader />

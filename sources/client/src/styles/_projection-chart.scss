@@ -4,11 +4,17 @@
   overflow: hidden;
   border-radius: 10px;
   background: #f3f3f3;
-  box-shadow: 0 .3rem 1rem rgba($black, .15) inset;
+  box-shadow: 0 0.3rem 1rem rgba($black, 0.15) inset;
 
   .react-sigma,
   .sigma-container {
     position: absolute;
     inset: 0;
+  }
+
+  .controls {
+    position: absolute;
+    right: 5px;
+    bottom: 5px;
   }
 }
