@@ -24,7 +24,7 @@ export class TextUnitsService {
     size?: number;
     onlyIDs: T['onlyIDs'];
   }): Promise<{ total: number; results: T['returnType'][] }> {
-    const filtersQuery = filtersToESQuery(filters);
+    const filtersQuery = filtersToESQuery(query, filters);
 
     const {
       hits: { hits, total },
@@ -32,7 +32,6 @@ export class TextUnitsService {
       index: `${datasetSlug}_textunit`,
       from,
       size,
-      q: query,
       _source: !onlyIDs,
       ...(!isEmpty(filtersQuery) ? { query: filtersQuery } : {}),
     });

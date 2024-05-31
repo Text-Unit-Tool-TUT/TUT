@@ -3,8 +3,18 @@ import { forEach } from 'lodash';
 
 import { Filter } from '../types';
 
-export function filtersToESQuery(filters: Record<string, Filter> = {}): QueryDslQueryContainer {
+export function filtersToESQuery(
+  query = '',
+  filters: Record<string, Filter> = {},
+): QueryDslQueryContainer {
   const queries: QueryDslQueryContainer[] = [];
+
+  if (query)
+    queries.push({
+      query_string: {
+        query,
+      },
+    });
 
   forEach(filters, (filter, field) => {
     switch (filter.type) {
