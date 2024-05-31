@@ -1,7 +1,6 @@
 #!/bin/sh
 set -e
 
-
 if [ "$MODE" = "dev" ]; then
   echo "/!\\ Mode is set to DEV /!\\"
 else
@@ -10,9 +9,6 @@ fi
 echo "(i) Npm version is $(npm -v)"
 echo "(i) Node version is $(node -v)"
 echo "(i) Python version is $(python3 --version)"
-
-
-
 
 echo
 echo " ~"
