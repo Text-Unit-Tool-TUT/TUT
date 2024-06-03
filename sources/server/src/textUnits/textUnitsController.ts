@@ -12,13 +12,7 @@ export class TextUnitsController extends Controller {
   async searchTextUnits(
     @Path() datasetSlug: string,
     @Body()
-    {
-      query,
-      filters = {},
-      from = 0,
-      size = 30,
-      onlyIDs = false,
-    }: {
+    body: {
       query: string;
       from?: number;
       size?: number;
@@ -28,11 +22,13 @@ export class TextUnitsController extends Controller {
   ) {
     return new TextUnitsService().search({
       datasetSlug,
-      query,
-      filters,
-      from,
-      size,
-      onlyIDs,
+      ...{
+        filters: {},
+        from: 0,
+        size: 30,
+        onlyIDs: false,
+      },
+      ...body,
     });
   }
 
@@ -40,13 +36,7 @@ export class TextUnitsController extends Controller {
   async autocomplete(
     @Path() datasetSlug: string,
     @Body()
-    {
-      field,
-      query = '',
-      filters = {},
-      size = 5,
-      includes,
-    }: {
+    body: {
       field: string;
       query?: string;
       size?: number;
@@ -56,11 +46,12 @@ export class TextUnitsController extends Controller {
   ) {
     return this.tus.autocomplete({
       datasetSlug,
-      query,
-      filters,
-      size,
-      field,
-      includes,
+      ...{
+        query: '',
+        filters: {},
+        size: 5,
+      },
+      ...body,
     });
   }
 

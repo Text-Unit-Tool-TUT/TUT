@@ -255,7 +255,7 @@ export function RegisterRoutes(app: Router) {
             async function TextUnitsController_searchTextUnits(request: ExRequest, response: ExResponse, next: any) {
             const args: Record<string, TsoaRoute.ParameterSchema> = {
                     datasetSlug: {"in":"path","name":"datasetSlug","required":true,"dataType":"string"},
-                    undefined: {"in":"body","required":true,"dataType":"nestedObjectLiteral","nestedProperties":{"onlyIDs":{"dataType":"boolean"},"filters":{"ref":"Record_string.Filter_"},"size":{"dataType":"double"},"from":{"dataType":"double"},"query":{"dataType":"string","required":true}}},
+                    body: {"in":"body","name":"body","required":true,"dataType":"nestedObjectLiteral","nestedProperties":{"onlyIDs":{"dataType":"boolean"},"filters":{"ref":"Record_string.Filter_"},"size":{"dataType":"double"},"from":{"dataType":"double"},"query":{"dataType":"string","required":true}}},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
@@ -286,7 +286,7 @@ export function RegisterRoutes(app: Router) {
             async function TextUnitsController_autocomplete(request: ExRequest, response: ExResponse, next: any) {
             const args: Record<string, TsoaRoute.ParameterSchema> = {
                     datasetSlug: {"in":"path","name":"datasetSlug","required":true,"dataType":"string"},
-                    undefined: {"in":"body","required":true,"dataType":"nestedObjectLiteral","nestedProperties":{"includes":{"dataType":"string"},"filters":{"ref":"Record_string.Filter_"},"size":{"dataType":"double"},"query":{"dataType":"string"},"field":{"dataType":"string","required":true}}},
+                    body: {"in":"body","name":"body","required":true,"dataType":"nestedObjectLiteral","nestedProperties":{"includes":{"dataType":"string"},"filters":{"ref":"Record_string.Filter_"},"size":{"dataType":"double"},"query":{"dataType":"string"},"field":{"dataType":"string","required":true}}},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa

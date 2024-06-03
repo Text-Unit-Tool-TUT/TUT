@@ -1,12 +1,5 @@
-import express, {
-  Request as ExRequest,
-  Response as ExResponse,
-  NextFunction,
-  json,
-  urlencoded,
-} from 'express';
+import express, { Request as ExRequest, Response as ExResponse, json, urlencoded } from 'express';
 import swaggerUi from 'swagger-ui-express';
-import { ValidateError } from 'tsoa';
 
 import { errorHandler } from './errorHandler';
 import { RegisterRoutes } from './generated/routes';
