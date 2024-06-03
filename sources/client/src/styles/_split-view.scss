@@ -9,8 +9,8 @@
 
     flex-grow: 1;
     flex-shrink: 1;
-    padding-bottom: 40vh;
-    padding-top: 20vh;
+    padding-bottom: 50vh;
+    padding-top: 30vh;
     padding-left: $content-col-left-padding;
 
     .cursor {
@@ -18,10 +18,10 @@
       $cursor-border-color: $primary;
       $cursor-border-thickness: 4px;
       $cursor-border-size: $cursor-size / math.sqrt(2);
-      $cursor-inset-border-size: $cursor-border-size - $cursor-border-thickness * math.sqrt(2);
+      $cursor-inset-border-size: $cursor-border-size - $cursor-border-thickness * math.sqrt(2) + 2;
 
       top: 50%;
-      margin-top: -$cursor-size / 2;
+      margin-top: -$cursor-size / 2 - $cursor-border-thickness;
       left: -$content-col-left-padding - 1;
       position: absolute;
 

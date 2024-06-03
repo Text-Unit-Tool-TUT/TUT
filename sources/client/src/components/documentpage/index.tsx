@@ -95,7 +95,7 @@ const DocumentPage: FC = () => {
                 <p
                   key={textUnit.id}
                   className={cx(
-                    'position-relative my-2 p-0',
+                    'position-relative my-4 p-0',
                     textUnit.id !== focusedTextUnit && 'text-muted',
                   )}
                   ref={(dom) => {
