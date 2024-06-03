@@ -7,8 +7,9 @@
     "clean": "rimraf build src/generated",
     "build": "npm run clean && npm run tsoa && tsc",
     "tsoa": "tsoa spec-and-routes",
-    "start": "npm run build && node build/server.js",
-    "postinstall": "npm run tsoa"
+    "start": "npm run build && pm2 start 'node build/server.js' --name server && pm2 log server",
+    "postinstall": "npm run tsoa",
+    "pm2": "pm2"
   },
   "dependencies": {
     "@elastic/elasticsearch": "^8.13.1",
