@@ -47,9 +47,11 @@ const DatasetRoot: FC = () => {
   });
 
   useEffect(() => {
-    loadPositions({ datasetId: dataset.id }).then((positions) => {
-      setPositionsState({ type: 'ready', positions });
-    });
+    loadPositions({ datasetId: dataset.id })
+      .then((positions) => {
+        setPositionsState({ type: 'ready', positions });
+      })
+      .catch(() => setPositionsState({ type: 'ready', positions: {} }));
   }, [dataset.id]);
 
   return (

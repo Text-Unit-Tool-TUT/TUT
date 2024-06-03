@@ -65,9 +65,17 @@ const TextUnitMeta: FC<{ datasetSlug: string; textUnit: TextUnitEs }> = ({
         ))}
       </ul>
 
-      <UMap positions={positionsState.positions} highlights={highlights} hovered={textUnit.id} />
-
-      <br />
+      {positionsState.type === 'loading' ||
+        (Object.keys(positionsState.positions).length > 0 && (
+          <>
+            <UMap
+              positions={positionsState.positions}
+              highlights={highlights}
+              hovered={textUnit.id}
+            />
+            <br />
+          </>
+        ))}
 
       {similarTextUnits.length > 0 && (
         <div className="d-flex flex-column gap-2">

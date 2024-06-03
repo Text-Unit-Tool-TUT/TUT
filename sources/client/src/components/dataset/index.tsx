@@ -110,13 +110,18 @@ const Dataset: FC = () => {
         <div className="search-layout">
           <div className="col-facets rtl px-3 border-right pb-5">
             <div className="ltr">
-              <h3>Umap representation</h3>
-              <UMap
-                positions={positionsState.positions}
-                highlights={idsData && idsData.idsSet}
-                hovered={hoveredItem}
-              />
-              <br />
+              {positionsState.type === 'loading' ||
+                (Object.keys(positionsState.positions).length > 0 && (
+                  <>
+                    <h3>Umap representation</h3>
+                    <UMap
+                      positions={positionsState.positions}
+                      highlights={idsData && idsData.idsSet}
+                      hovered={hoveredItem}
+                    />
+                    <br />
+                  </>
+                ))}
               <h3>Facets</h3>
               <Facets
                 facets={facets}
