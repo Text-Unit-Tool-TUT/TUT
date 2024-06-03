@@ -2,8 +2,13 @@
   "extends": "../tsconfig.base.json",
   "include": ["src"],
   "compilerOptions": {
-    "rootDir": ".",
+    "emitDecoratorMetadata": true,
+    "esModuleInterop": true,
+    "experimentalDecorators": true,
+    "strictPropertyInitialization": false,
+    "rootDir": "src",
     "outDir": "build",
-    "experimentalDecorators": true
+    "module": "CommonJS",
+    "moduleResolution": "node",
   }
 }

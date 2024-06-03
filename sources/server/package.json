@@ -1,13 +1,13 @@
 {
   "name": "@tut/server",
   "version": "1.0.0",
-  "main": "build/src/server.js",
+  "main": "build/server.js",
   "scripts": {
     "dev": "concurrently \"nodemon\" \"nodemon -x tsoa spec-and-routes\"",
     "clean": "rimraf build src/generated",
     "build": "npm run clean && npm run tsoa && tsc",
     "tsoa": "tsoa spec-and-routes",
-    "start": "npm run build && node build/src/server.js",
+    "start": "npm run build && node build/server.js",
     "postinstall": "npm run tsoa"
   },
   "dependencies": {
