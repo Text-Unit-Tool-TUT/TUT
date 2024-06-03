@@ -4,8 +4,10 @@ import { DocumentsService } from './documentsService';
 
 @Route('api/documents')
 export class DocumentsController extends Controller {
+  ds = new DocumentsService();
+
   @Get('{datasetSlug}/{documentId}')
-  public async getDocument(@Path() datasetSlug: string, @Path() documentId: string) {
-    return new DocumentsService().get(datasetSlug, documentId);
+  async getDocument(@Path() datasetSlug: string, @Path() documentId: string) {
+    return this.ds.get(datasetSlug, documentId);
   }
 }

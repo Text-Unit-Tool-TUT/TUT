@@ -37,24 +37,26 @@ const HomePage: FC = () => {
 
       <br />
 
-      <main className="container">
-        <div className="row">
-          <h2>All available datasets</h2>
-          {datasets.map((dataset) => (
-            <div key={dataset.id} className="col-sm-6 mb-3">
-              <div className="card">
-                <h5 className="card-header small">Dataset</h5>
-                <div className="card-body">
-                  <h5 className="card-title">{dataset.name || dataset.slug}</h5>
-                  <a href={getDatasetURL(dataset.slug, '*')} className="btn btn-primary small">
-                    Start exploring
-                  </a>
+      {datasets.length > 0 && (
+        <main className="container">
+          <div className="row">
+            <h2>All available datasets</h2>
+            {datasets.map((dataset) => (
+              <div key={dataset.id} className="col-sm-6 mb-3">
+                <div className="card">
+                  <h5 className="card-header small">Dataset</h5>
+                  <div className="card-body">
+                    <h5 className="card-title">{dataset.name || dataset.slug}</h5>
+                    <a href={getDatasetURL(dataset.slug, '*')} className="btn btn-primary small">
+                      Start exploring
+                    </a>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
-      </main>
+            ))}
+          </div>
+        </main>
+      )}
     </>
   );
 };

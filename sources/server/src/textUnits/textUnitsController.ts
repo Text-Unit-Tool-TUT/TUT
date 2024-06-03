@@ -6,8 +6,10 @@ import { TextUnitsService } from './textUnitsService';
 
 @Route('api/textUnits')
 export class TextUnitsController extends Controller {
+  tus = new TextUnitsService();
+
   @Post('/search/{datasetSlug}')
-  public async searchTextUnits(
+  async searchTextUnits(
     @Path() datasetSlug: string,
     @Body()
     {
@@ -35,7 +37,7 @@ export class TextUnitsController extends Controller {
   }
 
   @Post('/autocomplete/{datasetSlug}')
-  public async autocomplete(
+  async autocomplete(
     @Path() datasetSlug: string,
     @Body()
     {
@@ -52,7 +54,7 @@ export class TextUnitsController extends Controller {
       includes?: string;
     },
   ) {
-    return new TextUnitsService().autocomplete({
+    return this.tus.autocomplete({
       datasetSlug,
       query,
       filters,
@@ -63,19 +65,19 @@ export class TextUnitsController extends Controller {
   }
 
   @Get('/similar/{datasetSlug}')
-  public async similarTextUnits(
+  async similarTextUnits(
     @Path() datasetSlug: string,
     @Query() textUnitId: string,
     @Query() limit?: number,
   ) {
-    return new TextUnitsService().similar(datasetSlug, textUnitId, limit);
+    return this.tus.similar(datasetSlug, textUnitId, limit);
   }
 
   @Get('/positions/{datasetId}')
   @Produces('text/csv')
-  public async textUnitsPositions(@Path() datasetId: string): Promise<Readable> {
+  async textUnitsPositions(@Path() datasetId: string): Promise<Readable> {
     this.setHeader('Content-Type', 'text/csv');
     this.setHeader('Content-Disposition', `attachment; filename=${datasetId}-positions.csv`);
-    return new TextUnitsService().positions(datasetId);
+    return this.tus.positions(datasetId);
   }
 }

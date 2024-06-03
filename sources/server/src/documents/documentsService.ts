@@ -1,10 +1,11 @@
 import { MsearchResponseItem } from '@elastic/elasticsearch/lib/api/types';
+import Boom from '@hapi/boom';
 
 import { client } from '../lib/elastic';
 import { DocumentEs, FullDocument, TextUnitEs } from '../types';
 
 export class DocumentsService {
-  public async get(datasetSlug: string, id: string): Promise<FullDocument> {
+  async get(datasetSlug: string, id: string): Promise<FullDocument> {
     const { responses } = await client.msearch({
       searches: [
         { index: `${datasetSlug}_document` },
@@ -36,7 +37,7 @@ export class DocumentsService {
     if ('error' in docResp) throw new Error(docResp.error.type);
     if ('error' in unitsResp) throw new Error(unitsResp.error.type);
     if (!docResp.hits.hits.length)
-      throw new Error(`Document ${id} not found in dataset ${datasetSlug}.`);
+      throw Boom.notFound(`Document ${id} not found in dataset ${datasetSlug}.`);
 
     return {
       document: docResp.hits.hits[0]._source as DocumentEs,

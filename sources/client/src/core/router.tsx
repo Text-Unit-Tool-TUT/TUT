@@ -5,6 +5,7 @@ import DatasetRoot from '../components/dataset/DatasetRoot';
 import { datasetLoader } from '../components/dataset/datasetLoader';
 import DocumentPage from '../components/documentpage';
 import { documentPageLoader } from '../components/documentpage/documentPageLoader';
+import { Error } from '../components/error';
 import HomePage from '../components/homepage';
 import { homePageLoader } from '../components/homepage/homePageLoader';
 
@@ -24,12 +25,14 @@ export function getRouter() {
   return createBrowserRouter([
     {
       path: '/',
-      element: <HomePage />,
       loader: homePageLoader,
+      errorElement: <Error />,
+      element: <HomePage />,
     },
     {
       path: getDatasetURL(':datasetSlug'),
       loader: datasetLoader,
+      errorElement: <Error />,
       element: <DatasetRoot />,
       children: [
         {

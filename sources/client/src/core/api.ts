@@ -3,6 +3,7 @@ import { parse } from 'papaparse';
 
 import type { paths } from '../generated/openapi';
 import { Filter, TextUnitPosition } from '../types';
+import { ApiError } from '../utils/error';
 import config from './config';
 
 const api = createClient<paths>({ baseUrl: `${config.server.host}` });
@@ -11,16 +12,17 @@ export async function loadDatasets() {
   const res = await api.GET('/api/datasets');
 
   if (res.data && !res.error) return res.data;
-  else throw new Error(res.error);
+  else throw new ApiError(res.error);
 }
 
 export async function loadDataset({ datasetSlug }: { datasetSlug: string }) {
   const res = await api.GET('/api/datasets/{datasetSlug}', {
     params: { path: { datasetSlug } },
   });
-
   if (res.data && !res.error) return res.data;
-  else throw new Error(res.error);
+  else {
+    throw new ApiError(res.error);
+  }
 }
 
 export async function searchTextUnits({
@@ -43,7 +45,7 @@ export async function searchTextUnits({
     body: { filters, query, from, size, onlyIDs },
   });
   if (res.data && !res.error) return res.data;
-  else throw new Error(res.error);
+  else throw new ApiError(res.error);
 }
 
 export async function getAllTextUnitsIDs({
@@ -92,7 +94,7 @@ export async function autocomplete({
     body: { field, filters, query, size, includes },
   });
   if (res.data && !res.error) return res.data;
-  else throw new Error(res.error);
+  else throw new ApiError(res.error);
 }
 
 export async function getSimilarTextUnits({
@@ -108,7 +110,7 @@ export async function getSimilarTextUnits({
     params: { path: { datasetSlug }, query: { textUnitId, limit } },
   });
   if (res.data && !res.error) return res.data;
-  else throw new Error(res.error);
+  else throw new ApiError(res.error);
 }
 
 export async function loadDocument({
@@ -123,7 +125,7 @@ export async function loadDocument({
   });
 
   if (res.data && !res.error) return res.data;
-  else throw new Error(res.error);
+  else throw new ApiError(res.error);
 }
 
 export async function loadPositions({

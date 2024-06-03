@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@elastic/elasticsearch": "^8.13.1",
+    "@hapi/boom": "^10.0.1",
     "express": "^4.19.2",
     "lodash": "^4.17.21",
     "pg": "^8.11.5",
