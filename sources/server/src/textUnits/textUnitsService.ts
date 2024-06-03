@@ -1,9 +1,10 @@
 import { AggregationsTermsAggregateBase } from '@elastic/elasticsearch/lib/api/types';
 import Boom from '@hapi/boom';
-import { createReadStream } from 'fs';
+import fs, { createReadStream } from 'fs';
 import { isEmpty, map } from 'lodash';
 import { Readable } from 'stream';
 
+import config from '../lib/config';
 import { client } from '../lib/elastic';
 import { Filter, TextUnitEs } from '../types';
 import { filtersToESQuery, getESIncludeRegexp } from '../utils/filtering';
@@ -126,7 +127,11 @@ export class TextUnitsService {
   }
 
   async positions(datasetId: string): Promise<Readable> {
+    const filepath = `${config.dataFolder}/file/${datasetId}/textUnitsPositions.csv`;
+    if (!fs.existsSync(filepath))
+      throw Boom.notFound(`Position file for dataset ${datasetId} not found`);
+
     // /!\ file name defined by python script in admin/core/services/embeddings/reduction.py
-    return createReadStream(`${process.env.DATA_FOLDER}/file/${datasetId}/textUnitsPositions.csv`);
+    return createReadStream(`${config.dataFolder}/file/${datasetId}/textUnitsPositions.csv`);
   }
 }

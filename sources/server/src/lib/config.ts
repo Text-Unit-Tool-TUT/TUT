@@ -1,4 +1,5 @@
 export default {
+  dataFolder: process.env.DATA_FOLDER || '/',
   server: {
     port: process.env.SERVER_PORT || 3000,
   },
