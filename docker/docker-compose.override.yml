@@ -1,15 +1,15 @@
 services:
-  tut-postgres:
+  postgres:
     ports:
       - ${POSTGRES_PORT}:5432
-  tut-elasticsearch:
+  elasticsearch:
     ports:
       - ${ELASTICSEARCH_PORT}:9200
-  tut-project:
+  project:
     ports:
       - ${CLIENT_PORT}:5173
       - ${ADMIN_PORT}:3000
       - ${SERVER_PORT}:4000
-  tut-web:
+  web:
     ports:
       - ${NGINX_PORT}:80
