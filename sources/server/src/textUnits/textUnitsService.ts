@@ -94,33 +94,39 @@ export class TextUnitsService {
   async similar(datasetSlug: string, textUnitId: string, limit: number = 5) {
     const index = `${datasetSlug}_textunit`;
     const textUnit = await this.elastic.get<TextUnitEs>({ index, id: textUnitId });
-    if (textUnit.found && textUnit._source) {
-      const {
-        hits: { hits, total },
-      } = await this.elastic.search<TextUnitEs>({
-        index,
-        knn: {
-          field: 'vector',
-          query_vector: textUnit._source.vector,
-          k: limit,
-          num_candidates: 100,
-          filter: {
-            bool: {
-              must_not: [
-                {
-                  ids: {
-                    values: [textUnitId],
+    if (textUnit.found) {
+      if (textUnit._source && textUnit._source.vector) {
+        const {
+          hits: { hits, total },
+        } = await this.elastic.search<TextUnitEs>({
+          index,
+          knn: {
+            field: 'vector',
+            query_vector: textUnit._source.vector,
+            k: limit,
+            num_candidates: 100,
+            filter: {
+              bool: {
+                must_not: [
+                  {
+                    ids: {
+                      values: [textUnitId],
+                    },
                   },
-                },
-              ],
+                ],
+              },
             },
           },
-        },
-      });
+        });
 
+        return {
+          total: (typeof total === 'number' ? total : total?.value) ?? hits.length,
+          results: hits.map((hit) => hit._source as TextUnitEs),
+        };
+      }
       return {
-        total: (typeof total === 'number' ? total : total?.value) ?? hits.length,
-        results: hits.map((hit) => hit._source as TextUnitEs),
+        total: 0,
+        results: [],
       };
     }
     throw Boom.notFound(`TextUnit ${textUnitId} not found`);
