@@ -83,19 +83,19 @@ export class DatasetManager {
    * NB: at next startup,  dataset tables are auto-created by keystone, and
    * a custom script is run to import the data and index them in ES
    */
-  async index(id: string): Promise<void> {
-    const dataset = await this.findById(id);
+  async index(slug: string): Promise<void> {
+    const dataset = await this.findBySlug(slug);
 
     // Create the Dataset index if not already done
     await this.elastic.createIndex('dataset', merge(defaultIndexConfig, datasetESMappings));
     // index dataset object
     await this.elastic.indexDocument('dataset', this.getElasticPayload(dataset));
     // index all models
-    await this.collectionManager.indexAll(dataset.id);
-    await this.documentManager.indexAll(dataset.id);
-    await this.textunitManager.indexAll(dataset.id);
-    await this.sourceManager.indexAll(dataset.id);
-    await this.mediaManager.indexAll(dataset.id);
+    await this.collectionManager.indexAll(dataset.slug);
+    await this.documentManager.indexAll(dataset.slug);
+    await this.textunitManager.indexAll(dataset.slug);
+    await this.sourceManager.indexAll(dataset.slug);
+    await this.mediaManager.indexAll(dataset.slug);
   }
 
   /**
@@ -151,6 +151,17 @@ export class DatasetManager {
     const [dataset] = await this.postgres.sql<
       DataSet[]
     >`SELECT * from "DataSet" WHERE id = ${id} LIMIT 1`;
+    if (!dataset) throw new Error('Not found');
+    return dataset;
+  }
+
+  /**
+   * Retrieve a dataset by its slug.
+   */
+  async findBySlug(slug: string): Promise<DataSet> {
+    const [dataset] = await this.postgres.sql<
+      DataSet[]
+    >`SELECT * from "DataSet" WHERE slug = ${slug} LIMIT 1`;
     if (!dataset) throw new Error('Not found');
     return dataset;
   }

@@ -158,11 +158,18 @@
 					},
 					"label": {
 						"type": "string"
+					},
+					"alt": {
+						"type": "string"
+					},
+					"filepath": {
+						"type": "string"
 					}
 				},
 				"required": [
 					"id",
-					"label"
+					"label",
+					"filepath"
 				],
 				"type": "object",
 				"additionalProperties": false

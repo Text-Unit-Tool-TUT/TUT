@@ -1,5 +1,6 @@
 import cx from 'classnames';
 import { FC, useState } from 'react';
+import { Link } from 'react-router-dom';
 
 const PAGES = [
   { id: 'datasets', label: 'All datasets', href: '/' },
@@ -14,9 +15,9 @@ const NavBar: FC<{ currentPage?: string; fluid?: boolean }> = ({ currentPage, fl
     <div className="bg-primary">
       <nav className="navbar navbar-dark navbar-expand-lg bg-primary">
         <div className={fluid ? 'container-fluid' : 'container'}>
-          <a className="navbar-brand" href="/">
+          <Link className="navbar-brand" to="/">
             TUT
-          </a>
+          </Link>
           <button
             className="navbar-toggler"
             type="button"
@@ -34,13 +35,13 @@ const NavBar: FC<{ currentPage?: string; fluid?: boolean }> = ({ currentPage, fl
             <ul className="navbar-nav me-auto mb-2 mb-lg-0">
               {PAGES.map(({ id, label, href }) => (
                 <li key={id} className="nav-item">
-                  <a
+                  <Link
                     className={cx('nav-link', currentPage === id && 'active')}
                     aria-current={currentPage === id ? 'page' : undefined}
-                    href={href}
+                    to={href}
                   >
                     {label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -96,6 +96,8 @@ export interface Source {
 export interface Media {
   id: string;
   label: string;
+  alt?: string;
+  filepath: string;
 }
 
 export interface ImportReport {

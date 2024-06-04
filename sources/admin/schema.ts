@@ -10,11 +10,14 @@ import {
   text,
   timestamp,
 } from '@keystone-6/core/fields';
+import { document } from '@keystone-6/fields-document';
+import { omit, toPairs } from 'lodash';
 
 import { isAnyAdmin, isServerAdmin } from './core/auth';
 import { generateDataSetsSchemas } from './core/schema.dataset';
 import { DatasetManager } from './core/services/data/Dataset';
 import { DataSet, DataSetInSession, DataSetStatusEnum } from './core/types';
+import { saveJson } from './core/utils/filesystem';
 import { slugify } from './core/utils/slugs';
 import { readOnlyFieldUI } from './core/utils/ui';
 import type { Lists } from '.keystone/types';
@@ -27,6 +30,23 @@ umapMetrics = require('./core/services/embeddings/umap_metrics.json');
 const dataSetManager = new DatasetManager();
 
 export const lists: Lists = {
+  Content: list({
+    access: isServerAdmin,
+    isSingleton: true,
+    fields: {
+      welcome: document({ formatting: true }),
+      about: document({ formatting: true }),
+    },
+    hooks: {
+      afterOperation: async ({ item }) => {
+        await Promise.all(
+          toPairs(omit(item, ['id'])).map(([key, value]) => {
+            saveJson(value, `${process.env.DATA_FOLDER}/content/${key}.json`);
+          }),
+        );
+      },
+    },
+  }),
   User: list({
     access: isServerAdmin,
     fields: {

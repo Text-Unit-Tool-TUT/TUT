@@ -8,7 +8,7 @@ import { getModelESMappings } from './elasticMappings';
 import { mediaManyToManyTableNames } from './mediaManyToMany';
 
 abstract class AbstractDataManager<
-  T extends { id: string; label: string },
+  T extends { id: string; label: string } = { id: string; label: string },
   ES extends { id: string; label: string } = T,
 > {
   /**
@@ -39,11 +39,10 @@ abstract class AbstractDataManager<
    * Index all document in ES.
    * This function create a new index, populate it, and then change the alias.
    *
-   * @param datasetId ID of the dataset
+   * @param slug Slug of the dataset
    */
-  async indexAll(datasetId: string): Promise<void> {
-    const slug = await this.getDataSetSlug(datasetId);
-
+  async indexAll(slug: string): Promise<void> {
+    const datasetId = await this.getDataSetId(slug);
     // Create the new index
     const aliasName = this.getEsName(slug);
     const indexName = `${aliasName}_${Date.now()}`;
@@ -72,12 +71,10 @@ abstract class AbstractDataManager<
    * Index a unique element in ES.
    * It works for create & update.
    *
-   * @param datasetId ID of the dataset
+   * @param slug Slug of the dataset
    * @param id ID of the element to index
    */
-  async index(datasetId: string, id: string): Promise<void> {
-    const slug = await this.getDataSetSlug(datasetId);
-
+  async index(slug: string, id: string): Promise<void> {
     // Get the data
     const [element] = await this.getElasticPayload(slug, id);
     if (!element) throw new Error('Not found');
@@ -89,11 +86,10 @@ abstract class AbstractDataManager<
   /**
    * Remove a unique element in ES.
    *
-   * @param datasetId ID of the dataset
+   * @param slug Slug of the dataset
    * @param id ID of the document
    */
-  async delete(datasetId: string, id: string): Promise<void> {
-    const slug = await this.getDataSetSlug(datasetId);
+  async delete(slug: string, id: string): Promise<void> {
     this.elastic.deleteDocument(this.getEsName(slug), id);
   }
 
@@ -122,6 +118,20 @@ abstract class AbstractDataManager<
     >`SELECT * FROM "DataSet" WHERE id = ${datasetId} LIMIT 1`;
     if (!dataset) throw new Error('Not found');
     return dataset.slug;
+  }
+
+  /**
+   * Given a dataset slug, return its ID.
+   * if the dataset is not found, an error is thrown.
+   *
+   * @param slug Slug of the dataset
+   */
+  protected async getDataSetId(slug: string): Promise<string> {
+    const [dataset] = await this.postgres.sql<
+      DataSet[]
+    >`SELECT * FROM "DataSet" WHERE slug = ${slug} LIMIT 1`;
+    if (!dataset) throw new Error('Not found');
+    return dataset.id;
   }
 
   /**

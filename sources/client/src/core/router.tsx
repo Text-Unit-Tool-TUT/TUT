@@ -1,5 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom';
 
+import AboutPage from '../components/aboutpage';
+import { aboutPageLoader } from '../components/aboutpage/aboutPageLoader';
 import Dataset from '../components/dataset';
 import DatasetRoot from '../components/dataset/DatasetRoot';
 import { datasetLoader } from '../components/dataset/datasetLoader';
@@ -28,6 +30,12 @@ export function getRouter() {
       loader: homePageLoader,
       errorElement: <Error />,
       element: <HomePage />,
+    },
+    {
+      path: '/about',
+      loader: aboutPageLoader,
+      errorElement: <Error />,
+      element: <AboutPage />,
     },
     {
       path: getDatasetURL(':datasetSlug'),

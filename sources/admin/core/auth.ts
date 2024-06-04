@@ -4,9 +4,9 @@ import { BaseListTypeInfo } from '@keystone-6/core/types';
 import bcrypt from 'bcryptjs';
 import { isNil } from 'lodash';
 
-import type { Context } from '.keystone/types';
 import { config } from './config';
 import { DataSetInSession } from './types';
+import type { Context } from '.keystone/types';
 
 // withAuth is a function we can use to wrap our base configuration
 const { withAuth } = createAuth({

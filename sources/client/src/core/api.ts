@@ -1,3 +1,4 @@
+import { DocumentRendererProps } from '@keystone-6/document-renderer';
 import createClient from 'openapi-fetch';
 import { parse } from 'papaparse';
 
@@ -153,4 +154,10 @@ export async function loadPositions({
       },
     );
   });
+}
+
+export async function loadContent(name: string): Promise<DocumentRendererProps['document']> {
+  const resp = await fetch(`/data/content/${name}.json`);
+  const json = await resp.json();
+  return json as DocumentRendererProps['document'];
 }

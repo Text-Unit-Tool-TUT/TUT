@@ -224,11 +224,7 @@ export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSe
         Start Umap + HDBScan
       </Button>
       {data?.dataSet?.status && data?.dataSet?.status >= DataSetStatusEnum.ClusterDone && (
-        <iframe
-          width="100%"
-          height="500px"
-          src={`/admin/data/media/${dataSet.id}/umap_plot.html`}
-        />
+        <iframe width="100%" height="500px" src={`/data/media/${dataSet.id}/umap_plot.html`} />
       )}
       <h4>5. Publish data (index in ES)</h4>
       <Button

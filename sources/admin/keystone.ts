@@ -57,18 +57,18 @@ export default withAuth(
         kind: 'local',
         type: 'file',
         storagePath: `${process.env.DATA_FOLDER || './data'}/file`,
-        generateUrl: (path) => `/admin/data/file${path}`,
+        generateUrl: (path) => `/data/file${path}`,
         serverRoute: {
-          path: '/admin/data/file',
+          path: '/data/file',
         },
       },
       media: {
         kind: 'local',
         type: 'image',
         storagePath: `${process.env.DATA_FOLDER || './data'}/media`,
-        generateUrl: (path) => `/admin/data/media${path}`,
+        generateUrl: (path) => `/data/media${path}`,
         serverRoute: {
-          path: '/admin/data/media',
+          path: '/data/media',
         },
       },
     },

@@ -10,7 +10,7 @@ export async function indexDataSet(req: Request, res: Response) {
     const dataSet = await dataSetManager.findById(dataSetId);
     if (dataSet) {
       console.log(`indexing dataset ${dataSetId}...`);
-      await dataSetManager.index(dataSetId);
+      await dataSetManager.index(dataSet.slug);
       await dataSetManager.updateStatus(dataSet.id, DataSetStatusEnum.IndexUpdated);
       console.log(`indexing dataset ${dataSetId}: done`);
 

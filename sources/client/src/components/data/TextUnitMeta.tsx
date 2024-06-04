@@ -4,6 +4,7 @@ import { FC, useEffect, useMemo, useState } from 'react';
 import { getSimilarTextUnits } from '../../core/api';
 import { useDatasetContext } from '../../core/context';
 import { TextUnitEs } from '../../types';
+import { MediaGallery } from '../MediaGallery';
 import UMap from '../dataset/UMap';
 import TextUnitLight from './TextUnitLight';
 
@@ -76,6 +77,16 @@ const TextUnitMeta: FC<{ datasetSlug: string; textUnit: TextUnitEs }> = ({
             <br />
           </>
         ))}
+
+      {textUnit.medias && textUnit.medias.length > 0 && (
+        <>
+          <div className="d-flex flex-column gap-2">
+            <h3 className="fs-5">Medias</h3>
+            <MediaGallery medias={textUnit.medias} />
+          </div>
+          <br />
+        </>
+      )}
 
       {similarTextUnits.length > 0 && (
         <div className="d-flex flex-column gap-2">

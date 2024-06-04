@@ -89,6 +89,8 @@ const models: TsoaRoute.Models = {
         "properties": {
             "id": {"dataType":"string","required":true},
             "label": {"dataType":"string","required":true},
+            "alt": {"dataType":"string"},
+            "filepath": {"dataType":"string","required":true},
         },
         "additionalProperties": false,
     },

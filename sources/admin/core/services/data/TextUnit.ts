@@ -1,3 +1,5 @@
+import { isNil } from 'lodash';
+
 import {
   Collection,
   Document,
@@ -24,10 +26,14 @@ export class TextUnitManager extends AbstractDataManager<TextUnit, TextUnitEs> {
 
   /**
    * ES data payload
+   * @param slug Slug of the dataset
+   * @param id ID of the textunit to index. If not specify, we index everything
    */
   protected async getElasticPayload(slug: string, id?: string): Promise<TextUnitEs[]> {
     const modelManyToManyField = 'Media' < this.modelName ? 'B' : 'A';
     const mediaManyToManyField = 'Media' < this.modelName ? 'A' : 'B';
+
+    const datasetId = await this.getDataSetId(slug);
 
     const _textUnitsEs = await this.postgres.sql<
       {
@@ -36,9 +42,16 @@ export class TextUnitManager extends AbstractDataManager<TextUnit, TextUnitEs> {
         _source: WithExtraFields<Source>;
         _collection: WithExtraFields<Collection>;
         _parent?: WithExtraFields<TextUnit>;
-        _medias: WithExtraFields<Media>[];
+        _medias: WithExtraFields<Media>[] | null;
       }[]
-    >`SELECT to_json(textunit.*) as _textunit, to_json(_document.*) as _document,  to_json(_source.*) as _source, to_json(_collection.*) as _collection, to_json(_parent.*) AS _parent, to_json(_medias.*) AS _medias FROM ${this.getPgName(slug)} textunit
+    >`SELECT 
+        to_json(textunit.*) as _textunit, 
+        to_json(_document.*) as _document,  
+        to_json(_source.*) as _source, 
+        to_json(_collection.*) as _collection, 
+        to_json(_parent.*) AS _parent, 
+        to_json(array_agg(_medias.*)) AS _medias 
+      FROM ${this.getPgName(slug)} textunit
         LEFT JOIN ${this.postgres.sql(`${slug}_Document`)} _document ON _document.id = textunit.document
         LEFT JOIN ${this.postgres.sql(`${slug}_Source`)} _source ON _source.id = textunit.source
         LEFT JOIN ${this.postgres.sql(`${slug}_Collection`)} _collection ON _collection.id = _document.collection
@@ -46,16 +59,25 @@ export class TextUnitManager extends AbstractDataManager<TextUnit, TextUnitEs> {
         LEFT JOIN ${this.postgres.sql(mediaManyToManyTableNames['TextUnit'](slug))} _media ON ${this.postgres.sql(`_media.${modelManyToManyField}`)} = textunit.id
         LEFT JOIN ${this.postgres.sql(`${slug}_Media`)} _medias ON _medias.id = ${this.postgres.sql(`_media.${mediaManyToManyField}`)}
     
-      ${id !== undefined ? this.postgres.sql` WHERE textunit.id = ${id} LIMIT 1` : this.postgres.sql``}`;
-    const textUnitEs = _textUnitsEs.map((tu) => ({
-      ...tu._textunit,
-      // replace FK id by the join results
-      document: tu._document,
-      source: tu._source,
-      collection: tu._collection,
-      parent: tu._parent,
-      medias: tu._medias,
-    }));
+      ${id !== undefined ? this.postgres.sql` WHERE textunit.id = ${id}` : this.postgres.sql``}
+      GROUP BY textunit.*, _document.*, _source.*, _collection.*, _parent.* `;
+
+    const textUnitEs = _textUnitsEs.map((tu) => {
+      return {
+        ...tu._textunit,
+        // replace FK id by the join results
+        document: tu._document,
+        source: tu._source,
+        collection: tu._collection,
+        parent: tu._parent,
+        medias: (isNil(tu._medias) ? [] : tu._medias)
+          .filter((m) => !isNil(m))
+          .map((m) => ({
+            ...m,
+            filepath: `/data/media/${datasetId}/${m.filepath}`,
+          })),
+      };
+    });
 
     return textUnitEs;
   }

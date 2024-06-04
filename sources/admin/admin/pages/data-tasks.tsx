@@ -32,7 +32,7 @@ export default function DataTasks() {
         filesize
       }
     }
-  }`)
+  }`),
   );
   useEffect(() => {
     if (selectedDataSet) localStorage.setItem(localStorageSelectedDataSetKey, selectedDataSet?.id);

@@ -13,7 +13,7 @@ import { readExtraFieldsSchemaFromFile } from './services/tabularData/extraField
 import { ModelNameType } from './types';
 import { readOnlyFieldUI } from './utils/ui';
 
-export const generateDataSetsSchemas = (): ListSchemaConfig => {
+export function generateDataSetsSchemas(): ListSchemaConfig {
   const dataSetsSchemas: ListSchemaConfig = {};
 
   const extraFieldsSchemaByDataSet = readExtraFieldsSchemaFromFile();
@@ -23,8 +23,8 @@ export const generateDataSetsSchemas = (): ListSchemaConfig => {
 
   values(extraFieldsSchemaByDataSet).forEach((dataSetExtraFieldsSchema) => {
     const ListName = (list: ModelNameType) => `${dataSetExtraFieldsSchema.slug}_${list}`;
-    // TODO: change this
-    const datasetId = '1';
+
+    const datasetSlug = dataSetExtraFieldsSchema.slug;
 
     // TextUnit
     // ~~~~~~~~
@@ -71,12 +71,12 @@ export const generateDataSetsSchemas = (): ListSchemaConfig => {
       hooks: {
         beforeOperation: (params) => {
           if (params.operation === 'delete') {
-            textUnitManager.delete(datasetId, params.item.id);
+            textUnitManager.delete(datasetSlug, params.item.id);
           }
         },
         afterOperation: (params) => {
           if (params.operation === 'update' || params.operation === 'create') {
-            textUnitManager.index(datasetId, params.item.id);
+            textUnitManager.index(datasetSlug, params.item.id);
           }
         },
       },
@@ -101,10 +101,10 @@ export const generateDataSetsSchemas = (): ListSchemaConfig => {
         afterOperation: (params) => {
           switch (params.operation) {
             case 'delete':
-              sourceManager.delete(datasetId, params.originalItem.id);
+              sourceManager.delete(datasetSlug, params.originalItem.id);
               break;
             default:
-              sourceManager.index(datasetId, params.item.id);
+              sourceManager.index(datasetSlug, params.item.id);
               break;
           }
         },
@@ -145,10 +145,10 @@ export const generateDataSetsSchemas = (): ListSchemaConfig => {
         afterOperation: (params) => {
           switch (params.operation) {
             case 'delete':
-              documentManager.delete(datasetId, params.originalItem.id);
+              documentManager.delete(datasetSlug, params.originalItem.id);
               break;
             default:
-              documentManager.index(datasetId, params.item.id);
+              documentManager.index(datasetSlug, params.item.id);
               break;
           }
         },
@@ -173,10 +173,10 @@ export const generateDataSetsSchemas = (): ListSchemaConfig => {
         afterOperation: (params) => {
           switch (params.operation) {
             case 'delete':
-              collectionManager.delete(datasetId, params.originalItem.id);
+              collectionManager.delete(datasetSlug, params.originalItem.id);
               break;
             default:
-              collectionManager.index(datasetId, params.item.id);
+              collectionManager.index(datasetSlug, params.item.id);
               break;
           }
         },
@@ -215,10 +215,10 @@ export const generateDataSetsSchemas = (): ListSchemaConfig => {
         afterOperation: (params) => {
           switch (params.operation) {
             case 'delete':
-              mediaManager.delete(datasetId, params.originalItem.id);
+              mediaManager.delete(datasetSlug, params.originalItem.id);
               break;
             default:
-              mediaManager.index(datasetId, params.item.id);
+              mediaManager.index(datasetSlug, params.item.id);
               break;
           }
         },
@@ -227,4 +227,4 @@ export const generateDataSetsSchemas = (): ListSchemaConfig => {
   });
 
   return dataSetsSchemas;
-};
+}
