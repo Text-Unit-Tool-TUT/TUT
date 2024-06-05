@@ -1,0 +1,91 @@
+= Backup and restore
+
+== Backup 
+
+These elements need to be saved : 
+- the data folder on the filesystem (see config `DATA_FOLDER`)
+- postgres database
+- stack configuration
+
+The configuration is based on env variables. So its backup depends on how you set them.
+Generally these variables are set in `~/.bash_profile` file.
+
+=== How to backup the whole platform 
+
+- Create a temp directory which will be used to store backup's files
+```
+$> WORK_DIR=`mktemp -d`
+$> cd $WORK_DIR
+```
+
+- Make a copy data folder : 
+```
+$> cp -rf $DATA_FOLDER .
+```
+
+- Create a dump of the database 
+```
+$> pg_dump -U $POSTGRES_USER -d $POSTGRES_DB -f dump.sql
+```
+
+- Create an archive of the folder 
+```
+$>tar czvf "$(date +"%Y%m%d")-backup.tar.gz" data dump.sql
+```
+
+=== How to backup one dataset
+
+To dump a dataset, you must know its **id** and its **slug**
+
+- Create a temp directory which will be used to store backup's files
+```
+$> WORK_DIR=`mktemp -d`
+$> cd $WORK_DIR
+```
+
+- Create a `data` folder with inner `file` & `media` folders
+```
+$> mkdir data
+$> mkdir data/file
+$> mkdir data/media
+```
+
+- Copy the folders `$DATA_FOLDER/file/$DATASET_ID/` & `$DATA_FOLDER/file/$DATASET_ID/`
+```
+$> cp -rf $DATA_FOLDER/file/$DATASET_ID data/file
+$> cp -rf $DATA_FOLDER/media/$DATASET_ID data/media
+```
+
+- Make a SQL backup of the dataset's tables 
+```
+$> pg_dump -U $POSTGRES_USER -d $POSTGRES_DB -T "${DATASET_SLUG}*" -f dump.sql
+```
+
+IMPORTANT:  TODO => the original zip file + the row in the dataset table
+
+== Restore
+
+The restore process is pretty much the same for the whole plateform or one dataset : 
+
+- restore the data folder
+- restore the database 
+
+=== Data folder 
+
+A copy command of the backup folder into the data folder location is enought :
+
+```
+$> cp -rf $MY_BACKUP_DIR/data/* $DATA_FOLDER/data
+```
+
+=== SQL dump 
+
+Before to load the dump : 
+- if you restore the whole stack be sure to do it on an empty database (newly created)
+- if you restore one dataset, be sure to delete it in the admin before (so it will drop all the related tables)
+
+To load the dump, you have to run this command :
+
+```
+$> psql -U $POSTGRES_USER -d $POSTGRES_DB -f dump.sql
+```
