@@ -248,6 +248,9 @@ export const lists: Lists = {
               process.exit();
             });
             break;
+          default:
+            if (params.originalItem) dataSetManager.index(params.originalItem.slug, false);
+            break;
         }
       },
     },

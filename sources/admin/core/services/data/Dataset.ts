@@ -83,7 +83,7 @@ export class DatasetManager {
    * NB: at next startup,  dataset tables are auto-created by keystone, and
    * a custom script is run to import the data and index them in ES
    */
-  async index(slug: string): Promise<void> {
+  async index(slug: string, cascade = true): Promise<void> {
     const dataset = await this.findBySlug(slug);
 
     // Create the Dataset index if not already done
@@ -91,11 +91,13 @@ export class DatasetManager {
     // index dataset object
     await this.elastic.indexDocument('dataset', this.getElasticPayload(dataset));
     // index all models
-    await this.collectionManager.indexAll(dataset.slug);
-    await this.documentManager.indexAll(dataset.slug);
-    await this.textunitManager.indexAll(dataset.slug);
-    await this.sourceManager.indexAll(dataset.slug);
-    await this.mediaManager.indexAll(dataset.slug);
+    if (cascade) {
+      await this.collectionManager.indexAll(dataset.slug);
+      await this.documentManager.indexAll(dataset.slug);
+      await this.textunitManager.indexAll(dataset.slug);
+      await this.sourceManager.indexAll(dataset.slug);
+      await this.mediaManager.indexAll(dataset.slug);
+    }
   }
 
   /**
