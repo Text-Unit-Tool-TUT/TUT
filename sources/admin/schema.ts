@@ -15,7 +15,7 @@ import { omit, toPairs } from 'lodash';
 
 import { isAnyAdmin, isServerAdmin } from './core/auth';
 import { generateDataSetsSchemas } from './core/schema.dataset';
-import { DatasetManager } from './core/services/data/Dataset';
+import dataSetManager from './core/services/data/Dataset';
 import { DataSet, DataSetInSession, DataSetStatusEnum } from './core/types';
 import { saveJson } from './core/utils/filesystem';
 import { slugify } from './core/utils/slugs';
@@ -26,8 +26,6 @@ let embeddingsModels: string[] = [];
 embeddingsModels = require('./core/services/embeddings/models.json');
 let umapMetrics: { label: string; value: string }[] = [];
 umapMetrics = require('./core/services/embeddings/umap_metrics.json');
-
-const dataSetManager = new DatasetManager();
 
 export const lists: Lists = {
   Content: list({

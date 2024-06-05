@@ -59,6 +59,7 @@ export class DatasetManager {
    * Default constructor.
    */
   constructor() {
+    console.log('ho');
     this.postgres = Postgres.getInstance();
     this.elastic = ElasticSearch.getInstance();
 
@@ -67,7 +68,6 @@ export class DatasetManager {
     this.textunitManager = new TextUnitManager();
     this.sourceManager = new SourceManager();
     this.mediaManager = new MediaManager();
-
     this.dataManagers = {
       Collection: this.collectionManager,
       Document: this.documentManager,
@@ -267,3 +267,6 @@ export class DatasetManager {
     }
   }
 }
+
+const dataSetManager = new DatasetManager();
+export default dataSetManager;

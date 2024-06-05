@@ -10,7 +10,7 @@ import { importOriginalData } from './core/rest/import';
 import { indexDataSet } from './core/rest/indexDataSet';
 import { reduceEmbeddings } from './core/rest/reduction';
 import { resetDataSet } from './core/rest/reset';
-import { DatasetManager } from './core/services/data/Dataset';
+import datasetManager from './core/services/data/Dataset';
 import { DataSetStatusEnum } from './core/types';
 import { lists } from './schema';
 // to keep this file tidy, we define our schema in a different file
@@ -29,7 +29,6 @@ export default withAuth(
           where: { status: DataSetStatusEnum.DataChecked, originalData_filename: { not: null } },
         });
         if (dataSetToInsert.length > 0) {
-          const datasetManager = new DatasetManager();
           await Promise.all(
             dataSetToInsert.map(async (dataSet) => {
               console.log(`inserting ${dataSet.originalData_filename} in ${dataSet.slug}`);
