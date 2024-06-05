@@ -37,7 +37,7 @@ export function generateDataSetsSchemas(): ListSchemaConfig {
       },
       fields: {
         label: text(),
-        content: text({ validation: { isRequired: true } }),
+        content: text({ validation: { isRequired: true }, ui: { displayMode: 'textarea' } }),
         vector: json({
           ui: {
             ...readOnlyFieldUI,
