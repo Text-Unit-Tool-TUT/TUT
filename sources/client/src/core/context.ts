@@ -1,6 +1,7 @@
-import { createContext, useContext } from 'react';
+import { createContext, useCallback, useContext } from 'react';
 
 import { DataSetEs, Facet, TextUnitPosition } from '../types';
+import { getDatasetLabel } from '../utils/translate';
 
 export type DatasetContextType = {
   dataset: DataSetEs;
@@ -13,5 +14,13 @@ export type DatasetContextType = {
 export const DatasetContext = createContext(null as unknown as DatasetContextType);
 
 export function useDatasetContext() {
-  return useContext(DatasetContext);
+  const context = useContext(DatasetContext);
+
+  const translate = useCallback(
+    (name: 'TextUnit' | 'Document' | 'Source' | 'Collection', plural = false) => {
+      return getDatasetLabel(context.dataset, name, plural);
+    },
+    [context.dataset],
+  );
+  return { ...context, translate };
 }

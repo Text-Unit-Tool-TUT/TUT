@@ -12,24 +12,17 @@ const TextUnitLight: FC<{ datasetSlug: string; textUnit: TextUnitEs }> = ({
   datasetSlug,
   textUnit,
 }) => {
-  const { dataset } = useDatasetContext();
+  const { translate } = useDatasetContext();
   const badges: { label?: string; value: string; className?: string }[] = useMemo(
     () => [
       {
-        label: dataset.sourceLabel,
+        label: translate('Source'),
         value: textUnit.source.label || textUnit.source.id,
       },
-      { label: dataset.documentLabel, value: textUnit.document.label },
+      { label: translate('Document'), value: textUnit.document.label },
       ...(textUnit.tags || []).map((tag) => ({ value: tag })),
     ],
-    [
-      dataset.documentLabel,
-      dataset.sourceLabel,
-      textUnit.document.label,
-      textUnit.source.id,
-      textUnit.source.label,
-      textUnit.tags,
-    ],
+    [translate, textUnit.document.label, textUnit.source.id, textUnit.source.label, textUnit.tags],
   );
 
   return (

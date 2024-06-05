@@ -14,7 +14,7 @@ const TextUnitMeta: FC<{ datasetSlug: string; textUnit: TextUnitEs }> = ({
   datasetSlug,
   textUnit,
 }) => {
-  const { dataset, positionsState } = useDatasetContext();
+  const { positionsState, translate } = useDatasetContext();
   const [similarTextUnits, setSimilarTextUnit] = useState<TextUnitEs[]>([]);
   const highlights = useMemo(
     () => new Set([textUnit.id, ...similarTextUnits.map((u) => u.id)]),
@@ -23,20 +23,13 @@ const TextUnitMeta: FC<{ datasetSlug: string; textUnit: TextUnitEs }> = ({
   const badges: { label?: string; value: string; className?: string }[] = useMemo(
     () => [
       {
-        label: dataset.sourceLabel,
+        label: translate('Source'),
         value: textUnit.source.label || textUnit.source.id,
       },
-      { label: dataset.documentLabel, value: textUnit.document.label },
+      { label: translate('Document'), value: textUnit.document.label },
       ...(textUnit.tags || []).map((tag) => ({ value: tag })),
     ],
-    [
-      dataset.documentLabel,
-      dataset.sourceLabel,
-      textUnit.document.label,
-      textUnit.source.id,
-      textUnit.source.label,
-      textUnit.tags,
-    ],
+    [translate, textUnit.document.label, textUnit.source.id, textUnit.source.label, textUnit.tags],
   );
 
   useEffect(() => {
@@ -90,7 +83,7 @@ const TextUnitMeta: FC<{ datasetSlug: string; textUnit: TextUnitEs }> = ({
 
       {similarTextUnits.length > 0 && (
         <div className="d-flex flex-column gap-2">
-          <h3 className="fs-5">Similar text units</h3>
+          <h3 className="fs-5">Similar {translate('TextUnit', true)}</h3>
           {similarTextUnits.map((tu) => (
             <TextUnitLight key={tu.id} datasetSlug={datasetSlug} textUnit={tu} />
           ))}
