@@ -157,7 +157,12 @@ export async function loadPositions({
 }
 
 export async function loadContent(name: string): Promise<DocumentRendererProps['document']> {
-  const resp = await fetch(`/data/content/${name}.json`);
-  const json = await resp.json();
-  return json as DocumentRendererProps['document'];
+  try {
+    const resp = await fetch(`/data/content/${name}.json`);
+    const json = await resp.json();
+    return json as DocumentRendererProps['document'];
+  } catch (e) {
+    console.error(e);
+    return [];
+  }
 }
