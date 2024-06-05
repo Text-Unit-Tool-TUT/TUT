@@ -38,24 +38,28 @@ export const readOriginalFile = async (dataFileName: string) => {
   }
 };
 
-export const extractMediaFile = async (
+export async function extractMediaFile(
   directory: CentralDirectory,
   dataSetId: string,
   filepath: string,
-) => {
+) {
   if (config.storage?.media && config.storage?.media.kind === 'local') {
     const mediaOutDirectory = path.join(config.storage.media.storagePath, dataSetId);
     const mediaFile = directory.files.find((f) => f.type === 'File' && f.path === filepath);
     if (mediaFile) {
       const outPath = path.join(mediaOutDirectory, filepath);
 
-      mkdir(path.dirname(outPath), { recursive: true });
+      await mkdir(path.dirname(outPath), { recursive: true });
       console.log(`write media to ${outPath}`);
       const writeStream = mediaFile.stream().pipe(createWriteStream(outPath));
       return new Promise((resolve, reject) => {
-        writeStream.on('finish', () => resolve(true)).on('error', (err) => reject(err));
+        writeStream
+          .on('finish', () => resolve(true))
+          .on('error', (err) =>
+            reject(`Failed to write media ${mediaFile}: ${JSON.stringify(err)}`),
+          );
       });
     }
   }
   return false;
-};
+}
