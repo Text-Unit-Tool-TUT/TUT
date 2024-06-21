@@ -93,6 +93,15 @@ def generate_embeddings(dataSet_slug):
                 SQL('UPDATE "DataSet" SET "taskEmbeddings" = %s, "taskLogs" = jsonb_set("taskLogs", \'{taskEmbeddings}\', to_jsonb(%s::text), true) WHERE slug=%s'),
                 ["success",  '{"status": "success", "data": "" }', dataSet_slug]
             )
+            if total > 0:
+                write_cursor.execute(
+                    SQL('UPDATE "DataSet" SET "taskReductionClustering" = %s WHERE slug=%s'),
+                    ["outdated",   dataSet_slug]
+                )
+                write_cursor.execute(
+                    SQL('UPDATE "DataSet" SET "taskIndexation" = %s WHERE slug=%s'),
+                    ["outdated",   dataSet_slug]
+                )
     except Exception as e:
         errorLog = '{{}"status": "error", "data": {} }}'
         traceback.print_exc()

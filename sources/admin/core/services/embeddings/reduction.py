@@ -193,6 +193,10 @@ def reduce_dimensions(dataSet_id):
                         SQL('UPDATE "DataSet" SET "taskReductionClustering" = %s, "taskLogs" = jsonb_set("taskLogs", \'{taskReductionClustering}\', to_jsonb(%s::text), true) WHERE id=%s'),
                         ["success",  '{"status": "success", "data": "" }', dataSet_id]
                     )
+                    write_cursor.execute(
+                        SQL('UPDATE "DataSet" SET "taskIndexation" = %s WHERE id=%s'),
+                        ["outdated", dataSet_id]
+                    )
         except Exception as e:
             errorLog = '{{}"status": "error", "data": {} }}'
             traceback.print_exc()

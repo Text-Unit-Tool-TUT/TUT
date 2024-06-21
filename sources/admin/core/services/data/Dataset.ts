@@ -327,6 +327,15 @@ export class DatasetManager {
           await this.updateExtraFieldSchema(id, report.extraFields);
           // Write status in DB
           await this.updateTaskStatus(id, 'taskCheckFormat', TaskStatusEnum.Success, report);
+          await this.updateTaskStatus(id, 'taskIndexation', TaskStatusEnum.OutDated, report);
+          await this.updateTaskStatus(id, 'taskDataImport', TaskStatusEnum.OutDated, report);
+          await this.updateTaskStatus(id, 'taskEmbeddings', TaskStatusEnum.OutDated, report);
+          await this.updateTaskStatus(
+            id,
+            'taskReductionClustering',
+            TaskStatusEnum.OutDated,
+            report,
+          );
           return report;
         } else {
           throw new Error(
@@ -376,9 +385,9 @@ export class DatasetManager {
 
         // Invalidate related task
         if (nbInserted > 0) {
-          await this.updateTaskStatus(id, 'taskEmbeddings', TaskStatusEnum.Unknown);
-          await this.updateTaskStatus(id, 'taskReductionClustering', TaskStatusEnum.Unknown);
-          await this.updateTaskStatus(id, 'taskIndexation', TaskStatusEnum.Unknown);
+          await this.updateTaskStatus(id, 'taskEmbeddings', TaskStatusEnum.OutDated);
+          await this.updateTaskStatus(id, 'taskReductionClustering', TaskStatusEnum.OutDated);
+          await this.updateTaskStatus(id, 'taskIndexation', TaskStatusEnum.OutDated);
         }
         await this.updateTaskStatus(id, 'taskDataImport', TaskStatusEnum.Success, result);
         return result;

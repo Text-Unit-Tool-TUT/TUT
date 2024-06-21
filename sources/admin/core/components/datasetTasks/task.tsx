@@ -4,7 +4,7 @@ import { Notice } from '@keystone-ui/notice';
 import { Pill } from '@keystone-ui/pill';
 import { useToasts } from '@keystone-ui/toast';
 import { isFunction } from 'lodash';
-import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import { FC, useCallback, useMemo, useState } from 'react';
 
 import { DataSetInDataTasks } from '../../../admin/pages/data-tasks';
 import { DatasetTaskType, TaskStatusEnum } from './type';
@@ -19,6 +19,7 @@ const TaskStatus: FC<{ status?: string }> = ({ status }) => {
       if (status === TaskStatusEnum.Error) return { label: 'Error', tone: 'negative' };
       if (status === TaskStatusEnum.InProgress) return { label: 'Running', tone: 'help' };
       if (status === TaskStatusEnum.Success) return { label: 'Ok', tone: 'positive' };
+      if (status === TaskStatusEnum.OutDated) return { label: 'Outdated', tone: 'warning' };
     }
     return { label: 'unknown', tone: 'passive' };
   }, [status]);
@@ -111,11 +112,12 @@ export const DatasetTask: FC<{ dataset: DataSetInDataTasks; task: DatasetTaskTyp
         )}
 
         {/* If action is OK */}
-        {status === TaskStatusEnum.Success && !task.opts?.hideSuccessNotice && (
-          <Notice title={'Success'} tone={'positive'}>
-            <div className="notice">{successNote}</div>
-          </Notice>
-        )}
+        {(status === TaskStatusEnum.Success || status === TaskStatusEnum.OutDated) &&
+          !task.opts?.hideSuccessNotice && (
+            <Notice title={'Success'} tone={'positive'}>
+              <div className="notice">{successNote}</div>
+            </Notice>
+          )}
       </div>
       <div className="task-footer">
         <Button

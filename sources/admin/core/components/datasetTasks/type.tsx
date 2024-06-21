@@ -34,4 +34,5 @@ export enum TaskStatusEnum {
   InProgress = 'running',
   Success = 'success',
   Error = 'error',
+  OutDated = 'outdated',
 }
