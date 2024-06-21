@@ -9,7 +9,7 @@ async function run() {
     console.log('ExtraFields: done');
   } catch (error) {
     console.error(error);
-    process.exit(1);
+    process.exit();
   } finally {
     process.exit();
   }

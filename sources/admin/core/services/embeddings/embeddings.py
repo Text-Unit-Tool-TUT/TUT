@@ -5,9 +5,10 @@ import psycopg2
 from psycopg2.sql import SQL, Identifier
 from psycopg2.extras import Json, RealDictCursor
 import os
+import json
+import traceback
 
 from sympy import true
-
 
 def get_pg():
     # Establish a database connection
@@ -21,52 +22,85 @@ def get_pg():
 
 
 def generate_embeddings(dataSet_slug):
-
     connection = get_pg()
-
-    textUnit_table = Identifier(f"{dataSet_slug}_TextUnit")
-    dataSet_table = Identifier("DataSet")
-    if connection:
-        read_cursor = connection.cursor(cursor_factory=RealDictCursor)
-        write_cursor = connection.cursor()
-        read_cursor.execute(
-            SQL("SELECT * FROM {} WHERE slug=%s").format(dataSet_table),
-            [dataSet_slug],
-        )
-
-        dataSet = list(read_cursor)[0]
-        model = SentenceTransformer(
-            dataSet["embeddingsModel"]
-            if "embeddingsModel" in dataSet
-            else "all-mpnet-base-v2"
-        )
-
-        read_cursor.execute(
-            SQL("SELECT id,content FROM {} WHERE vector is null").format(textUnit_table)
-        )
-        for row in read_cursor:
-            # TODO: print progression every w items?
-            print(row)
-            embeddings = model.encode(
-                row["content"],
-                precision="binary",
-            )
-            serialiazable_vector = (
-                embeddings.tolist()
-                if isinstance(embeddings, numpy.ndarray)
-                else embeddings
+    try:
+        textUnit_table = Identifier(f"{dataSet_slug}_TextUnit")
+        dataSet_table = Identifier("DataSet")
+        if connection:
+            read_cursor = connection.cursor(cursor_factory=RealDictCursor)
+            write_cursor = connection.cursor()
+            read_cursor.execute(
+                SQL("SELECT * FROM {} WHERE slug=%s").format(dataSet_table),
+                [dataSet_slug],
             )
 
+            dataSet = list(read_cursor)[0]
+            model = SentenceTransformer(
+                dataSet["embeddingsModel"]
+                if "embeddingsModel" in dataSet
+                else "all-mpnet-base-v2"
+            )
+
+            read_cursor.execute(
+                SQL("SELECT count(*) FROM {} WHERE vector is null").format(textUnit_table)
+            )
+            total = list(read_cursor)[0]["count"]
+
+            print("Found {} text units without vector".format(total))
             write_cursor.execute(
-                SQL("UPDATE {} SET vector=%s WHERE id=%s").format(textUnit_table),
-                [Json(serialiazable_vector), row["id"]],
+                    SQL('UPDATE "DataSet" SET "taskEmbeddings"=%s, "taskLogs" = jsonb_set("taskLogs", \'{taskEmbeddings}\', to_jsonb(%s::text), true) WHERE slug=%s'),
+                    [
+                        "running", 
+                        '{{"status": "running", "data": {} }}'.format(json.dumps("Found {} text units without vector".format(total))),
+                        dataSet_slug
+                    ]
+                )
+            
+            read_cursor.execute(
+                SQL("SELECT id,content FROM {} WHERE vector is null").format(textUnit_table)
             )
-        print("done")
+            index = 0;
+            progressNote = "Compute vector {} on {}"
+            for row in read_cursor:
+                index += 1
+                print(progressNote.format(index, total))
+                write_cursor.execute(
+                    SQL('UPDATE "DataSet" SET "taskEmbeddings"=%s, "taskLogs" = jsonb_set("taskLogs", \'{taskEmbeddings}\', to_jsonb(%s::text), true) WHERE slug=%s'),
+                    [
+                        "running", 
+                        '{{"status": "running", "data": {} }}'.format(json.dumps(progressNote.format(index, total))),
+                        dataSet_slug
+                    ]
+                )
+                
+                embeddings = model.encode(
+                    row["content"],
+                    precision="binary",
+                )
+                serialiazable_vector = (
+                    embeddings.tolist()
+                    if isinstance(embeddings, numpy.ndarray)
+                    else embeddings
+                )
+
+                write_cursor.execute(
+                    SQL("UPDATE {} SET vector=%s WHERE id=%s").format(textUnit_table),
+                    [Json(serialiazable_vector), row["id"]],
+                )
+            
+            print("Success!")
+            write_cursor.execute(
+                SQL('UPDATE "DataSet" SET "taskEmbeddings" = %s, "taskLogs" = jsonb_set("taskLogs", \'{taskEmbeddings}\', to_jsonb(%s::text), true) WHERE slug=%s'),
+                ["success",  '{"status": "success", "data": "" }', dataSet_slug]
+            )
+    except Exception as e:
+        errorLog = '{{}"status": "error", "data": {} }}'
+        traceback.print_exc()
         write_cursor.execute(
-            SQL('UPDATE "DataSet" SET status=%s WHERE slug=%s'),
-            # EmbeddingsDone status is defined by a TypeScript enum as 30 number...
-            [30, dataSet_slug],
+            SQL('UPDATE "DataSet" SET "taskEmbeddings" = %s, "taskLogs" = jsonb_set("taskLogs", \'{taskEmbeddings}\', to_jsonb(%s::text), true) WHERE slug=%s'),
+            ["error",  errorLog.format( json.dumps(str(e))), dataSet_slug]
         )
+
 
 
 if __name__ == "__main__":

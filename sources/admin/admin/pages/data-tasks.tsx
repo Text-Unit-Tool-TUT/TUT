@@ -1,25 +1,22 @@
 import { gql, useQuery } from '@keystone-6/core/admin-ui/apollo';
 import { GraphQLErrorNotice, PageContainer } from '@keystone-6/core/admin-ui/components';
-import { useKeystone } from '@keystone-6/core/admin-ui/context';
 import { Box, Heading, Stack } from '@keystone-ui/core';
 import { Select } from '@keystone-ui/fields';
 import { useEffect, useState } from 'react';
 
-import { ImportOriginalData } from '../../core/components/dataSetTasks';
+import { ImportOriginalData } from '../../core/components/datasetTasks/';
 import { DataSetsInDataTasksQuery } from '../../core/types/gql/graphql';
 
 const localStorageSelectedDataSetKey = 'admin.importTaskPage.selectedDataSet';
 
 export type DataSetInDataTasks = NonNullable<DataSetsInDataTasksQuery['dataSets']>[number];
+
 const datasetToOption = (dataset: DataSetInDataTasks) => ({
   label: dataset.name || dataset.slug || 'N/A',
   value: dataset.id,
 });
 
 export default function DataTasks() {
-  const keystone = useKeystone();
-  console.log(keystone);
-
   const [selectedDataSet, selectDataSet] = useState<DataSetInDataTasks | null>(null);
   const { data, loading, error } = useQuery<DataSetsInDataTasksQuery>(
     gql(`query DataSetsInDataTasks {
@@ -27,9 +24,17 @@ export default function DataTasks() {
       id
       name
       slug
+      taskReset
+      taskCheckFormat
+      taskDataImport
+      taskEmbeddings
+      taskReductionClustering
+      taskIndexation
+      taskLogs
       originalData {
         filename
         filesize
+        url
       }
     }
   }`),
@@ -59,7 +64,6 @@ export default function DataTasks() {
               id="dataset-select"
               value={selectedDataSet ? datasetToOption(selectedDataSet) : null}
               onChange={(selectedOption) => {
-                console.log(selectedOption);
                 const d =
                   selectedOption && data.dataSets?.find((d) => d.id === selectedOption.value);
                 selectDataSet(d || null);

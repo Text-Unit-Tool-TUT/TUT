@@ -10,9 +10,7 @@ import { importOriginalData } from './core/rest/import';
 import { indexDataSet } from './core/rest/indexDataSet';
 import { reduceEmbeddings } from './core/rest/reduction';
 import { resetDataSet } from './core/rest/reset';
-import datasetManager from './core/services/data/Dataset';
-import { DataSetStatusEnum } from './core/types';
-import { lists } from './schema';
+import { extendGraphqlSchema, lists } from './schema';
 // to keep this file tidy, we define our schema in a different file
 import type { Context } from '.keystone/types';
 
@@ -24,28 +22,12 @@ export default withAuth(
       enableLogging: true,
       onConnect: async (context: Context) => {
         await initializeAdminUser(context);
-        // is there data insertions to be done on some datasets
-        const dataSetToInsert = await context.prisma.dataSet.findMany({
-          where: { status: DataSetStatusEnum.DataChecked, originalData_filename: { not: null } },
-        });
-        if (dataSetToInsert.length > 0) {
-          await Promise.all(
-            dataSetToInsert.map(async (dataSet) => {
-              console.log(`inserting ${dataSet.originalData_filename} in ${dataSet.slug}`);
-              try {
-                await datasetManager.insertOriginalData(dataSet.id);
-              } catch (error) {
-                console.error(`could not insert data into dataset ${dataSet.slug}`);
-                console.error(error);
-              }
-            }),
-          );
-        }
       },
     },
     ui: {
       basePath: '/admin',
     },
+    extendGraphqlSchema,
     graphql: {
       path: '/admin/api/graphql',
     },

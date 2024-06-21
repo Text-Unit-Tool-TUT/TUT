@@ -1,11 +1,13 @@
 import { rm } from 'fs/promises';
 import { merge, omit } from 'lodash';
 
+import { TaskType } from '../../components/datasetTasks/collection';
+import { TaskStatusEnum } from '../../components/datasetTasks/type';
 import { defaultIndexConfig } from '../../config/elastic-default-indices';
 import {
   DataSet,
   DataSetEs,
-  DataSetStatusEnum,
+  ImportErrors,
   ImportReport,
   ModelNameType,
   ProcessedDataTypes,
@@ -59,7 +61,6 @@ export class DatasetManager {
    * Default constructor.
    */
   constructor() {
-    console.log('ho');
     this.postgres = Postgres.getInstance();
     this.elastic = ElasticSearch.getInstance();
 
@@ -85,18 +86,83 @@ export class DatasetManager {
    */
   async index(slug: string, cascade = true): Promise<void> {
     const dataset = await this.findBySlug(slug);
+    // handle task status
+    try {
+      await dataSetManager.updateTaskStatus(
+        dataset.id,
+        'taskIndexation',
+        TaskStatusEnum.InProgress,
+        'Update dataset index...',
+      );
 
-    // Create the Dataset index if not already done
-    await this.elastic.createIndex('dataset', merge(defaultIndexConfig, datasetESMappings));
-    // index dataset object
-    await this.elastic.indexDocument('dataset', this.getElasticPayload(dataset));
-    // index all models
-    if (cascade) {
-      await this.collectionManager.indexAll(dataset.slug);
-      await this.documentManager.indexAll(dataset.slug);
-      await this.textunitManager.indexAll(dataset.slug);
-      await this.sourceManager.indexAll(dataset.slug);
-      await this.mediaManager.indexAll(dataset.slug);
+      // Create the Dataset index if not already done
+      await this.elastic.createIndex('dataset', merge(defaultIndexConfig, datasetESMappings));
+
+      // index dataset object
+      await dataSetManager.updateTaskStatus(
+        dataset.id,
+        'taskIndexation',
+        TaskStatusEnum.InProgress,
+        'Indexing datasets...',
+      );
+      await this.elastic.indexDocument('dataset', this.getElasticPayload(dataset));
+
+      // index all models
+      if (cascade) {
+        // Collection
+        await dataSetManager.updateTaskStatus(
+          dataset.id,
+          'taskIndexation',
+          TaskStatusEnum.InProgress,
+          'Indexing collections...',
+        );
+        await this.collectionManager.indexAll(dataset.slug);
+
+        // Documents
+        await dataSetManager.updateTaskStatus(
+          dataset.id,
+          'taskIndexation',
+          TaskStatusEnum.InProgress,
+          'Indexing documents...',
+        );
+        await this.documentManager.indexAll(dataset.slug);
+
+        // Text Unit
+        await dataSetManager.updateTaskStatus(
+          dataset.id,
+          'taskIndexation',
+          TaskStatusEnum.InProgress,
+          'Indexing text units...',
+        );
+        await this.textunitManager.indexAll(dataset.slug);
+
+        // Source
+        await dataSetManager.updateTaskStatus(
+          dataset.id,
+          'taskIndexation',
+          TaskStatusEnum.InProgress,
+          'Indexing sources...',
+        );
+        await this.sourceManager.indexAll(dataset.slug);
+
+        // Medias
+        await dataSetManager.updateTaskStatus(
+          dataset.id,
+          'taskIndexation',
+          TaskStatusEnum.InProgress,
+          'Indexing medias...',
+        );
+        await this.mediaManager.indexAll(dataset.slug);
+      }
+
+      await dataSetManager.updateTaskStatus(dataset.id, 'taskIndexation', TaskStatusEnum.Success);
+    } catch (e) {
+      await dataSetManager.updateTaskStatus(
+        dataset.id,
+        'taskIndexation',
+        TaskStatusEnum.Error,
+        e instanceof Error ? e.message : e,
+      );
     }
   }
 
@@ -104,7 +170,17 @@ export class DatasetManager {
    * getElasticPayload
    */
   private getElasticPayload(dataset: DataSet): DataSetEs {
-    return omit(dataset, ['importLog', 'originalData_filename', 'originalData_filesize']);
+    return omit(dataset, [
+      'taskLogs',
+      'originalData_filename',
+      'originalData_filesize',
+      'taskReset',
+      'taskCheckFormat',
+      'taskDataImport',
+      'taskEmbeddings',
+      'taskReductionClustering',
+      'taskIndexation',
+    ]);
   }
 
   /**
@@ -140,12 +216,40 @@ export class DatasetManager {
    * - reset importLog
    */
   async reset(dataset: DataSet): Promise<void> {
-    await this.updateExtraFieldSchema(dataset.id, null);
-    await this.updateStatus(dataset.id, DataSetStatusEnum.Empty);
-    await this.updateImportLog(dataset.id, null);
-    await this.delete(dataset);
+    // handle task status
+    try {
+      await this.updateTaskStatus(
+        dataset.id,
+        'taskReset',
+        TaskStatusEnum.InProgress,
+        'Reset schema...',
+      );
+      await this.updateExtraFieldSchema(dataset.id, null);
+      await this.updateTaskStatus(
+        dataset.id,
+        'taskReset',
+        TaskStatusEnum.InProgress,
+        'Remove data...',
+      );
+      await this.delete(dataset);
+      await this.updateTaskStatus(
+        dataset.id,
+        'taskReset',
+        TaskStatusEnum.InProgress,
+        'Reset impacted tasks...',
+      );
+      await this.updateTaskStatus(dataset.id, 'taskCheckFormat', TaskStatusEnum.Unknown);
+      await this.updateTaskStatus(dataset.id, 'taskDataImport', TaskStatusEnum.Unknown);
+      await this.updateTaskStatus(dataset.id, 'taskEmbeddings', TaskStatusEnum.Unknown);
+      await this.updateTaskStatus(dataset.id, 'taskReductionClustering', TaskStatusEnum.Unknown);
+      await this.updateTaskStatus(dataset.id, 'taskIndexation', TaskStatusEnum.Unknown);
+    } catch (e) {
+      throw e;
+    } finally {
+      // for independant task like the reset one, default state is unknonwn
+      await this.updateTaskStatus(dataset.id, 'taskReset', TaskStatusEnum.Unknown);
+    }
   }
-
   /**
    * Retrieve a dataset by its ID.
    */
@@ -187,15 +291,22 @@ export class DatasetManager {
     return result.count;
   }
 
-  async updateStatus(id: string, status: DataSet['status']) {
-    const result = await this.postgres
-      .sql`UPDATE "DataSet" SET "status"=${status} WHERE id = ${id}`;
-    if (result.count === 0) throw new Error('Not found');
-    return result.count;
-  }
-  async updateImportLog(id: string, importLog: DataSet['importLog'] | null) {
-    const result = await this.postgres
-      .sql`UPDATE "DataSet" SET "importLog"=${importLog as any} WHERE id = ${id}`; // eslint-disable-line  @typescript-eslint/no-explicit-any
+  /**
+   * Update the status of a task in the database.
+   *
+   * @param id Dataset ID
+   * @param task ID of the task
+   * @param status Status of the task
+   * @param data Data that will be stored. Must be the same as the one returns by the API
+   */
+  async updateTaskStatus(id: string, task: TaskType, status: TaskStatusEnum, data?: any) {
+    const entry = JSON.stringify({ status, data: JSON.stringify(data || '') });
+    const result = await this.postgres.sql`
+        UPDATE "DataSet" 
+        SET 
+          ${this.postgres.sql({ [task]: status })}, 
+          "taskLogs" = jsonb_set("taskLogs", '{${this.postgres.sql(task)}}', to_jsonb(${entry}::text), true)
+        WHERE id = ${id}`;
     if (result.count === 0) throw new Error('Not found');
     return result.count;
   }
@@ -203,29 +314,34 @@ export class DatasetManager {
   async generateExtraFieldsSchema(id: string): Promise<ImportReport | null> {
     const dataSet = await this.findById(id);
     if (dataSet) {
-      if (dataSet.originalData_filename) {
-        const dataFileName = dataSet.originalData_filename;
+      try {
+        await this.updateTaskStatus(id, 'taskCheckFormat', TaskStatusEnum.InProgress);
 
-        const report = await computeExtraFieldsFromOriginalFile(dataFileName);
+        if (dataSet.originalData_filename) {
+          const dataFileName = dataSet.originalData_filename;
+          const report = await computeExtraFieldsFromOriginalFile(dataFileName);
 
-        // generate keystone data format
-        if (report.headersErrors.length == 0) {
-          //TODO: should we discard to modify an existing schema and demand a dataset reset first?
-          //const existingExtraFields = { ...dataSet.extraFieldsSchema };
+          if (report.headersErrors.length !== 0) throw report;
 
-          // write the model into DB to update Keystone List config at next start-up
+          // Write the model into DB to update Keystone List config at next start-up
           await this.updateExtraFieldSchema(id, report.extraFields);
-
-          // Flag the data set as ready for insert in DB
-          await this.updateStatus(id, DataSetStatusEnum.DataChecked);
+          // Write status in DB
+          await this.updateTaskStatus(id, 'taskCheckFormat', TaskStatusEnum.Success, report);
+          return report;
+        } else {
+          throw new Error(
+            "This DataSet can't be imported as there are no original data file associated",
+          );
         }
-        await this.postgres
-          .sql`UPDATE "DataSet" set ${this.postgres.sql({ importLog: report as any })} WHERE id=${id}`; // eslint-disable-line @typescript-eslint/no-explicit-any
-        return report;
-      } else {
-        throw new Error(
-          "This DataSet can't be imported as there are no original data file associated",
+      } catch (e) {
+        // Write status in DB
+        await this.updateTaskStatus(
+          id,
+          'taskCheckFormat',
+          TaskStatusEnum.Error,
+          e instanceof Error ? e.message : e,
         );
+        throw e;
       }
     } else return null;
   }
@@ -233,37 +349,50 @@ export class DatasetManager {
   /**
    * Insert original data file
    */
-  async insertOriginalData(id: string): Promise<number> {
-    const dataSet = await this.findById(id);
-    if (dataSet.originalData_filename !== null) {
-      try {
+  async insertOriginalData(
+    id: string,
+  ): Promise<{ errors: ImportErrors[]; summary: Record<string, number> }> {
+    const dataset = await this.findById(id);
+    if (!dataset) throw new Error('Dataset not found');
+    try {
+      if (dataset.originalData_filename !== null) {
+        await this.updateTaskStatus(id, 'taskDataImport', TaskStatusEnum.InProgress);
+
         const { dataErrors, dataInserts } = await insertOriginalDataFile(
-          dataSet.id,
-          dataSet.extraFieldsSchema,
-          dataSet.originalData_filename,
+          dataset.id,
+          dataset.extraFieldsSchema,
+          dataset.originalData_filename,
           // delegate data insertion to dataManagers
           (modelName: ModelNameType, dataToInsert: Record<string, ProcessedDataTypes>) => {
-            return this.dataManagers[modelName].insertOne(dataSet.slug, dataToInsert);
+            return this.dataManagers[modelName].insertOne(dataset.slug, dataToInsert);
           },
         );
-        const importLog: ImportReport = {
-          ...dataSet.importLog,
-          dataErrors,
-          dataInserts,
-        };
-        const newStatus: DataSet['status'] = DataSetStatusEnum.DataImported;
-        await this.postgres
-          .sql`UPDATE "DataSet" SET ${this.postgres.sql({ importLog: importLog as any, status: newStatus })} WHERE id=${id}`; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-        return 0;
-      } catch (error) {
-        console.error(error);
-        console.error(`Could not import ${dataSet.originalData_filename} into ${dataSet.slug}`);
-        return 1;
+        const nbInserted = Object.keys(dataInserts).reduce((acc, curr) => {
+          acc += dataInserts[curr as ModelNameType];
+          return acc;
+        }, 0);
+        const result = { errors: dataErrors, summary: dataInserts };
+
+        // Invalidate related task
+        if (nbInserted > 0) {
+          await this.updateTaskStatus(id, 'taskEmbeddings', TaskStatusEnum.Unknown);
+          await this.updateTaskStatus(id, 'taskReductionClustering', TaskStatusEnum.Unknown);
+          await this.updateTaskStatus(id, 'taskIndexation', TaskStatusEnum.Unknown);
+        }
+        await this.updateTaskStatus(id, 'taskDataImport', TaskStatusEnum.Success, result);
+        return result;
+      } else {
+        throw new Error(`Can't insert: undefined original data filename into ${dataset.slug}`);
       }
-    } else {
-      console.error(`Can't insert: undefined original data filename into ${dataSet.slug}`);
-      return 1;
+    } catch (error) {
+      await this.updateTaskStatus(
+        id,
+        'taskDataImport',
+        TaskStatusEnum.Error,
+        error instanceof Error ? error.message : error,
+      );
+      throw error;
     }
   }
 }

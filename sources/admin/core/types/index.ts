@@ -17,11 +17,16 @@ export interface DataSet {
   id: string;
   name: string;
   slug: string;
-  status: DataSetStatusEnum;
+  taskReset: string;
+  taskCheckFormat: string;
+  taskDataImport: string;
+  taskEmbeddings: string;
+  taskReductionClustering: string;
+  taskIndexation: string;
+  taskLogs: Record<string, { type: string; data: any }>;
   originalData_filename: string;
   originalData_filesize: number;
   extraFieldsSchema: ExtraFieldSchema;
-  importLog: ImportReport;
   embeddingsModel: string;
   embeddingsUmapNNeighboors: number;
   embeddingsUmapMinDist: number;
@@ -42,7 +47,15 @@ export interface DataSet {
 
 export type DataSetEs = Omit<
   DataSet,
-  'importLog' | 'originalData_filename' | 'originalData_filesize'
+  | 'taskLogs'
+  | 'originalData_filename'
+  | 'originalData_filesize'
+  | 'taskReset'
+  | 'taskCheckFormat'
+  | 'taskDataImport'
+  | 'taskEmbeddings'
+  | 'taskReductionClustering'
+  | 'taskIndexation'
 >;
 
 export type DataSetInSession = Pick<DataSet, 'id' | 'slug'>;

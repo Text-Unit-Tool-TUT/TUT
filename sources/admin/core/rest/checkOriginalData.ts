@@ -10,8 +10,10 @@ export async function checkOriginalData(req: Request, res: Response) {
     if (report) {
       res.json(report).end();
       if (report.headersErrors.length === 0) {
-        // insert data to be done after restart
-        console.log('DataSet ready for insert');
+        // Because we generate the extra fields definition, we need to regenerate the keystone schema
+        // so a restart is needed
+        console.log('killing myself');
+        process.exit();
       }
     } else res.status(404).send("DataSet can't be found");
   } catch (error) {

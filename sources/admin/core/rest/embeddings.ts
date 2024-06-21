@@ -4,32 +4,40 @@ import { exec as _exec } from 'node:child_process';
 import util from 'node:util';
 import pm2 from 'pm2';
 
+import { TaskStatusEnum } from '../components/datasetTasks/type';
 import { DatasetManager } from '../services/data/Dataset';
-import { DataSetStatusEnum } from '../types';
 
 const exec = util.promisify(_exec);
-
 const embeddingsPm2Name = (slug: string) => `${slug}_embeddings`;
 
 export async function generateEmbeddings(req: Request, res: Response) {
+  const { dataSetId } = req.params;
+  const dataSetManager = new DatasetManager();
   try {
-    const { dataSetId } = req.params;
-
-    const dataSetManager = new DatasetManager();
     const dataSet = await dataSetManager.findById(dataSetId);
-
     if (dataSet) {
+      await dataSetManager.updateTaskStatus(
+        dataSetId,
+        'taskEmbeddings',
+        TaskStatusEnum.InProgress,
+        'Creating python job...',
+      );
       // generate embeddings for newly created textunit
-      //TODO: call pm2.start instead ?
       await exec(
         `npm run --silent pm2 -- start "./core/services/embeddings/.venv/bin/python ./core/services/embeddings/embeddings.py ${dataSet.slug}" --no-autorestart --name ${embeddingsPm2Name(dataSet.slug)}`,
       );
       const message = `Generating embeddings for ${dataSet.slug}...`;
-      console.log(message);
       res.json({ message }).end();
-    } else res.status(404).send("DataSet can't be found");
+    } else {
+      res.status(404).send("DataSet can't be found");
+    }
   } catch (error) {
-    console.error(error);
+    await dataSetManager.updateTaskStatus(
+      dataSetId,
+      'taskEmbeddings',
+      TaskStatusEnum.Error,
+      error instanceof Error ? error.message : error,
+    );
     res.status(500).send(error).end();
   }
 }
@@ -42,7 +50,7 @@ export async function getEmbeddingsProcessStatus(req: Request, res: Response) {
     const dataSet = await dataSetManager.findById(dataSetId);
 
     if (dataSet) {
-      if (dataSet.status === DataSetStatusEnum.DataImported) {
+      if (dataSet.taskEmbeddings === TaskStatusEnum.InProgress) {
         // ask pm2 for processes status
         const { stdout } = await exec(`npm run --silent pm2 -- jlist`);
 
@@ -59,7 +67,7 @@ export async function getEmbeddingsProcessStatus(req: Request, res: Response) {
           res.json({ status: lastProcess?.pm2_env.status }).end();
         }
       } else {
-        if (dataSet.status === DataSetStatusEnum.EmbeddingsDone) res.json({ status: 'done' }).end();
+        if (dataSet.taskEmbeddings === TaskStatusEnum.Success) res.json({ status: 'done' }).end();
       }
     } else res.status(404).send("DataSet can't be found");
   } catch (error) {

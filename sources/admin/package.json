@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "compile": "tsc",
-    "clean": "rimraf .keystone node_modules schema.graphql schema.prisma",
+    "clean": "rimraf .keystone node_modules schema.graphql schema.prisma extraFields.json",
     "keystone": "keystone",
     "extrafields:generate": "tsx scripts/extrafieldsGenerate.ts",
     "migrate": "tsx scripts/updateDB.ts",
@@ -25,12 +25,14 @@
     "@prisma/migrate": "^5.13.0",
     "@types/lodash": "^4.17.0",
     "axios": "^1.6.8",
+    "graphql-type-json": "^0.3.2",
     "lodash": "^4.17.21",
     "pm2": "^5.3.1",
     "postgres": "^3.4.4",
     "react-calendar": "^4.8.0",
     "tsx": "^4.7.2",
     "unzipper": "^0.11.6",
+    "ws": "^8.17.1",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz"
   },
   "devDependencies": {

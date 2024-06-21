@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+
 import { DatasetManager } from '../services/data/Dataset';
 
 export const resetDataSet = async (req: Request, res: Response) => {
@@ -9,10 +10,9 @@ export const resetDataSet = async (req: Request, res: Response) => {
     const dataSet = await dataSetManager.findById(dataSetId);
     if (dataSet) {
       await dataSetManager.reset(dataSet);
-
       res.json({ message: 'DataSet reset, ready for new data file version, restarting' }).end();
-      // insert data to be done after restart
-      //kill itself to trigger a restart
+      // Because we remove the extra fields definition, we need to regenerate the keystone schema
+      // so a restart is needed
       console.log('killing myself');
       process.exit();
     } else res.status(404).send("DataSet can't be found");

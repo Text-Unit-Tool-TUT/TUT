@@ -1,3 +1,4 @@
+import { mergeSchemas } from '@graphql-tools/schema';
 import { group, list } from '@keystone-6/core';
 import {
   file,
@@ -11,9 +12,12 @@ import {
   timestamp,
 } from '@keystone-6/core/fields';
 import { document } from '@keystone-6/fields-document';
+import { type GraphQLSchema } from 'graphql';
+import GraphQLJSON from 'graphql-type-json';
 import { omit, toPairs } from 'lodash';
 
 import { isAnyAdmin, isServerAdmin } from './core/auth';
+import { getDatasetTasksField } from './core/components/datasetTasks/utils';
 import { generateDataSetsSchemas } from './core/schema.dataset';
 import dataSetManager from './core/services/data/Dataset';
 import { DataSet, DataSetInSession, DataSetStatusEnum } from './core/types';
@@ -108,7 +112,6 @@ export const lists: Lists = {
         isIndexed: 'unique',
         hooks: {
           resolveInput: async ({ resolvedData, fieldKey, operation }) => {
-            console.log('in slug hook');
             // create slug on dataSet creation
             // if we would want to let the user change the slug after creation we must adapt hooks to reset the dataset
             if (operation === 'create' && resolvedData.name) {
@@ -120,6 +123,7 @@ export const lists: Lists = {
         },
       }),
       originalData: file({ storage: 'originalData' }),
+      ...getDatasetTasksField(),
       status: select({
         access: {
           create: () => false,
@@ -139,11 +143,6 @@ export const lists: Lists = {
         defaultValue: 0,
       }),
       extraFieldsSchema: json({
-        ui: {
-          ...readOnlyFieldUI,
-        },
-      }),
-      importLog: json({
         ui: {
           ...readOnlyFieldUI,
         },
@@ -254,4 +253,14 @@ export const lists: Lists = {
     },
   }),
   ...generateDataSetsSchemas(),
+};
+
+export const extendGraphqlSchema = (schema: GraphQLSchema) => {
+  return mergeSchemas({
+    schemas: [schema],
+    typeDefs: ``,
+    resolvers: {
+      JSON: GraphQLJSON,
+    },
+  });
 };

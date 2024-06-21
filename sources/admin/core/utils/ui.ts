@@ -6,3 +6,12 @@ export const readOnlyFieldUI = {
     fieldMode: 'hidden',
   },
 } as const;
+
+export const hiddenFieldUI = {
+  itemView: {
+    fieldMode: 'hidden',
+  },
+  createView: {
+    fieldMode: 'hidden',
+  },
+} as const;

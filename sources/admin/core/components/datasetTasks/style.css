@@ -1,0 +1,24 @@
+.dataset-tasks { margin: 2em 0; }
+.dataset-tasks .task { padding: 1em;}
+.dataset-tasks .task.disabled {
+  opacity: 0.5;
+}
+.dataset-tasks .task.danger {
+  border-radius: 1em;
+  box-shadow: 0 0 0 .25rem #fee2e2;
+}
+.dataset-tasks .task .task-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+.dataset-tasks .task .task-header h3 { margin-top: 0}
+.dataset-tasks .task .task-body .notice { max-height: 400px; overflow-y: scroll;}
+.dataset-tasks .task .task-footer {
+  padding: 1em 0; 
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}

@@ -191,11 +191,6 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "DataSetStatusEnum": {
-        "dataType": "refEnum",
-        "enums": [0,10,20,30,40,50,60],
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "ExtraFieldTypes": {
         "dataType": "refAlias",
         "type": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["number"]},{"dataType":"enum","enums":["content"]},{"dataType":"enum","enums":["text"]},{"dataType":"enum","enums":["date"]}],"validators":{}},
@@ -225,19 +220,19 @@ const models: TsoaRoute.Models = {
         "type": {"ref":"Record_ModelNameType.Record_string.FieldType__","validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "Pick_DataSet.Exclude_keyofDataSet.importLog-or-originalData_filename-or-originalData_filesize__": {
+    "Pick_DataSet.Exclude_keyofDataSet.taskLogs-or-originalData_filename-or-originalData_filesize-or-taskReset-or-taskCheckFormat-or-taskDataImport-or-taskEmbeddings-or-taskReductionClustering-or-taskIndexation__": {
         "dataType": "refAlias",
-        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"id":{"dataType":"string","required":true},"name":{"dataType":"string","required":true},"slug":{"dataType":"string","required":true},"status":{"ref":"DataSetStatusEnum","required":true},"extraFieldsSchema":{"ref":"ExtraFieldSchema","required":true},"embeddingsModel":{"dataType":"string","required":true},"embeddingsUmapNNeighboors":{"dataType":"double","required":true},"embeddingsUmapMinDist":{"dataType":"double","required":true},"embeddingsUmapMetric":{"dataType":"string","required":true},"hdbscanMinClusterSize":{"dataType":"double","required":true},"hdbscanMinSamples":{"dataType":"double","required":true},"hdbscanClusterSelectionEpsilon":{"dataType":"double","required":true},"hdbscanClusterSelectionMethod":{"dataType":"string","required":true},"textUnitLabel":{"dataType":"string","required":true},"textUnitLabelPlural":{"dataType":"string","required":true},"documentLabel":{"dataType":"string","required":true},"documentLabelPlural":{"dataType":"string","required":true},"sourceLabel":{"dataType":"string","required":true},"sourceLabelPlural":{"dataType":"string","required":true},"collectionLabel":{"dataType":"string","required":true},"collectionLabelPlural":{"dataType":"string","required":true}},"validators":{}},
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"id":{"dataType":"string","required":true},"name":{"dataType":"string","required":true},"slug":{"dataType":"string","required":true},"extraFieldsSchema":{"ref":"ExtraFieldSchema","required":true},"embeddingsModel":{"dataType":"string","required":true},"embeddingsUmapNNeighboors":{"dataType":"double","required":true},"embeddingsUmapMinDist":{"dataType":"double","required":true},"embeddingsUmapMetric":{"dataType":"string","required":true},"hdbscanMinClusterSize":{"dataType":"double","required":true},"hdbscanMinSamples":{"dataType":"double","required":true},"hdbscanClusterSelectionEpsilon":{"dataType":"double","required":true},"hdbscanClusterSelectionMethod":{"dataType":"string","required":true},"textUnitLabel":{"dataType":"string","required":true},"textUnitLabelPlural":{"dataType":"string","required":true},"documentLabel":{"dataType":"string","required":true},"documentLabelPlural":{"dataType":"string","required":true},"sourceLabel":{"dataType":"string","required":true},"sourceLabelPlural":{"dataType":"string","required":true},"collectionLabel":{"dataType":"string","required":true},"collectionLabelPlural":{"dataType":"string","required":true}},"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "Omit_DataSet.importLog-or-originalData_filename-or-originalData_filesize_": {
+    "Omit_DataSet.taskLogs-or-originalData_filename-or-originalData_filesize-or-taskReset-or-taskCheckFormat-or-taskDataImport-or-taskEmbeddings-or-taskReductionClustering-or-taskIndexation_": {
         "dataType": "refAlias",
-        "type": {"ref":"Pick_DataSet.Exclude_keyofDataSet.importLog-or-originalData_filename-or-originalData_filesize__","validators":{}},
+        "type": {"ref":"Pick_DataSet.Exclude_keyofDataSet.taskLogs-or-originalData_filename-or-originalData_filesize-or-taskReset-or-taskCheckFormat-or-taskDataImport-or-taskEmbeddings-or-taskReductionClustering-or-taskIndexation__","validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "DataSetEs": {
         "dataType": "refAlias",
-        "type": {"ref":"Omit_DataSet.importLog-or-originalData_filename-or-originalData_filesize_","validators":{}},
+        "type": {"ref":"Omit_DataSet.taskLogs-or-originalData_filename-or-originalData_filesize-or-taskReset-or-taskCheckFormat-or-taskDataImport-or-taskEmbeddings-or-taskReductionClustering-or-taskIndexation_","validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 };
