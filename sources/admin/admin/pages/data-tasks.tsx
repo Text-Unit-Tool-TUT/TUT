@@ -31,6 +31,7 @@ export default function DataTasks() {
       taskReductionClustering
       taskIndexation
       taskLogs
+      taskExport
       originalData {
         filename
         filesize

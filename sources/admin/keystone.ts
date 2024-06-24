@@ -6,6 +6,7 @@ import { initializeAdminUser, session, withAuth } from './core/auth';
 import { hasRestAPIAccess } from './core/rest/checkAuth';
 import { checkOriginalData } from './core/rest/checkOriginalData';
 import { generateEmbeddings, getEmbeddingsProcessStatus } from './core/rest/embeddings';
+import { exportData } from './core/rest/export';
 import { importOriginalData } from './core/rest/import';
 import { indexDataSet } from './core/rest/indexDataSet';
 import { reduceEmbeddings } from './core/rest/reduction';
@@ -64,6 +65,7 @@ export default withAuth(
         });
         app.get('/admin/api/rest/check/:dataSetId', checkOriginalData);
         app.get('/admin/api/rest/import/:dataSetId', importOriginalData);
+        app.get('/admin/api/rest/export/:dataSetId', exportData);
         app.get('/admin/api/rest/reset/:dataSetId', resetDataSet);
         app.get('/admin/api/rest/embeddings-generate/:dataSetId', generateEmbeddings);
         app.get('/admin/api/rest/embeddings-reduce/:dataSetId', reduceEmbeddings);

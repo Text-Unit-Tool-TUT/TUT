@@ -69,6 +69,7 @@ def generate_embeddings(dataSet_slug):
             if total > 0:
                 set_task_status(connection, dataset_id, "taskReductionClustering", "outdated", "")
                 set_task_status(connection, dataset_id, "taskIndexation", "outdated", "")
+                set_task_status(connection, dataset_id, "taskExport", "outdated", "")
                 
     except Exception as e:
         traceback.print_exc()

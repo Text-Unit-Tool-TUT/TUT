@@ -37,6 +37,7 @@ export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSe
           taskReductionClustering
           taskIndexation
           taskLogs
+          taskExport
         }
       }
     `,

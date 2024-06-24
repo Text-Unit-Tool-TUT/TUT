@@ -141,6 +141,7 @@ def reduce_dimensions(dataSet_id):
 
                     set_task_status(connection, dataSet_id, "taskReductionClustering", "success", "")
                     set_task_status(connection, dataSet_id, "taskIndexation", "outdated", "")
+                    set_task_status(connection, dataSet_id, "taskExport", "outdated", "")
                     
         except Exception as e:
             traceback.print_exc()

@@ -142,11 +142,11 @@ export const datasetTasks = [
       const resp = await axios.get<{ link: string }>(`/admin/api/rest/export/${dataset.id}`);
       return resp.data;
     },
-    parseSuccessData: (dataset, data: { link: string }) => {
+    parseSuccessData: (dataset, data: { file: string }) => {
       return (
         <p>
           Dataset export has been generated,{' '}
-          <a href={data.link} download={`export-${dataset.id}.xlsx`}>
+          <a href={data.file} download={`export-${dataset.slug}.zip`}>
             click here
           </a>{' '}
           to download it

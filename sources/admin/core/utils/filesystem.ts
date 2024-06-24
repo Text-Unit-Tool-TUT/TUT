@@ -1,5 +1,5 @@
+import archiver from 'archiver';
 import fs from 'fs';
-import os from 'os';
 import path from 'path';
 
 /**
@@ -11,12 +11,41 @@ export async function saveJson(json: unknown, filePath: string): Promise<void> {
 }
 
 /**
- *
- * Create a temp folder and returns it path.
- */
-export async function createTempFolder(): Promise<string> {
+   * Save a buffer into a temp folder.
+   *
+   * @param buffer The buffer to save
+     @param prefix The path prefix where to store the file
+   * @param filename The name of the file
+   * @returns the absolute path of the image (relative to the / on the FS)
+   */
+export async function saveBuffer(buffer: ArrayBuffer, filePath: string): Promise<string> {
   // Create the directory if needed
-  const dirPath = path.join(os.tmpdir(), 'tut');
-  await fs.promises.mkdir(dirPath, { recursive: true });
-  return dirPath;
+  await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
+
+  // write the file and return its path
+  return new Promise<string>((resolve, reject) => {
+    const stream = fs.createWriteStream(filePath);
+    stream.on('finish', () => resolve(filePath));
+    stream.on('error', (e: Error) => reject(e));
+    stream.write(buffer);
+    stream.end();
+  });
+}
+
+export async function zipFolder(folderPath: string, filePath: string): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    const output = fs.createWriteStream(filePath);
+    const archive = archiver('zip');
+    output.on('close', () => {
+      resolve();
+    });
+    archive.on('error', (err: Error) => {
+      reject(err);
+    });
+
+    archive.pipe(output);
+    archive.directory(folderPath, false);
+
+    archive.finalize();
+  });
 }

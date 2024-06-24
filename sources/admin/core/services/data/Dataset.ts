@@ -1,10 +1,14 @@
-import { rm } from 'fs/promises';
+import { cp, rm } from 'fs/promises';
 import { merge, omit } from 'lodash';
+import xlsx from 'node-xlsx';
+import os from 'os';
+import path from 'path';
 
 import { TaskType } from '../../components/datasetTasks/collection';
 import { TaskStatusEnum } from '../../components/datasetTasks/type';
 import { defaultIndexConfig } from '../../config/elastic-default-indices';
 import {
+  ColumnDef,
   DataSet,
   DataSetEs,
   ImportErrors,
@@ -12,8 +16,10 @@ import {
   MANDATORY_MODEL_FIELDS,
   ModelNameType,
   ProcessedDataTypes,
+  TEXTUNIT_FIELD_GENERATED,
 } from '../../types';
-import { createTempFolder } from '../../utils/filesystem';
+import { taskInSeries } from '../../utils/async';
+import { saveBuffer, zipFolder } from '../../utils/filesystem';
 import { ElasticSearch } from '../db/Elasticsearch';
 import { Postgres } from '../db/Postgres';
 import { computeExtraFieldsFromOriginalFile } from '../tabularData/computeExtraFieldsFromOriginalFile';
@@ -26,6 +32,7 @@ import { MediaManager } from './Media';
 import { SourceManager } from './Source';
 import { TextUnitManager } from './TextUnit';
 import { datasetESMappings } from './elasticMappings';
+import { mediaManyToManyTableNames } from './mediaManyToMany';
 
 export class DatasetManager {
   /**
@@ -344,6 +351,7 @@ export class DatasetManager {
           await this.updateTaskStatus(id, 'taskDataImport', TaskStatusEnum.OutDated);
           await this.updateTaskStatus(id, 'taskEmbeddings', TaskStatusEnum.OutDated);
           await this.updateTaskStatus(id, 'taskReductionClustering', TaskStatusEnum.OutDated);
+          await this.updateTaskStatus(id, 'taskExport', TaskStatusEnum.OutDated);
           return report;
         } else {
           throw new Error(
@@ -396,7 +404,9 @@ export class DatasetManager {
           await this.updateTaskStatus(id, 'taskEmbeddings', TaskStatusEnum.OutDated);
           await this.updateTaskStatus(id, 'taskReductionClustering', TaskStatusEnum.OutDated);
           await this.updateTaskStatus(id, 'taskIndexation', TaskStatusEnum.OutDated);
+          await this.updateTaskStatus(id, 'taskExport', TaskStatusEnum.OutDated);
         }
+
         await this.updateTaskStatus(id, 'taskDataImport', TaskStatusEnum.Success, result);
         return result;
       } else {
@@ -417,27 +427,222 @@ export class DatasetManager {
     const dataset = await this.findById(id);
     if (!dataset) throw new Error('Dataset not found');
 
-    // Text unit
-    // ~~~~~~~~~
-    // Compute columns
-    const textUnitFields: Array<{ dbName: string; exportName: string }> = [
-      ...MANDATORY_MODEL_FIELDS.TextUnit.map((field) => ({
-        dbName: field.endsWith('_id') ? field.replace(/_id$/, '') : field,
-        exportName: field,
-      })),
-      ...Object.keys(dataset.extraFieldsSchema.TextUnit).map((extraField) => {
-        const extraFieldDef = dataset.extraFieldsSchema.TextUnit[extraField];
-        return {
-          dbName: extraField,
-          exportName: `${extraField}:${extraFieldDef.type}${extraFieldDef.multiple === true ? '[]' : ''}`,
-        };
-      }),
-    ];
+    try {
+      const exportDef: Array<{
+        model: ModelNameType;
+        columns: ColumnDef[];
+        getData: (column: ColumnDef[]) => Promise<Array<Record<string, unknown>>>;
+      }> = [
+        {
+          model: 'TextUnit',
+          columns: [
+            ...MANDATORY_MODEL_FIELDS.TextUnit.map((field) => ({
+              dbName: field.endsWith('_id') ? field.replace(/_id?$/, '') : field,
+              exportName: field,
+            })),
+            ...Object.keys(dataset.extraFieldsSchema.TextUnit).map((extraField) => {
+              const extraFieldDef = dataset.extraFieldsSchema.TextUnit[extraField];
+              return {
+                dbName: extraField,
+                exportName: `${extraField}:${extraFieldDef.type}${extraFieldDef.multiple === true ? '[]' : ''}`,
+              };
+            }),
+            ...TEXTUNIT_FIELD_GENERATED,
+          ],
+          getData: async (columns) => {
+            const data = await this.postgres.sql<any>`
+            SELECT 
+              ${this.postgres.sql(columns.filter((f) => f.dbName !== 'media_ids').map((t) => `t.${t.dbName}`))},
+              array_agg(_media."B") AS medias_ids
+            FROM 
+              ${this.textunitManager.getPgName(dataset.slug)} t
+              LEFT JOIN ${this.postgres.sql(mediaManyToManyTableNames['TextUnit'](dataset.slug))} _media ON _media."A" = t.id
+            GROUP BY t.id`;
+            console.log(JSON.stringify(data[0]));
+            return data;
+          },
+        },
+        {
+          model: 'Document',
+          columns: [
+            ...MANDATORY_MODEL_FIELDS.Document.map((field) => ({
+              dbName: field.endsWith('_id') ? field.replace(/_id?$/, '') : field,
+              exportName: field,
+            })),
+            ...Object.keys(dataset.extraFieldsSchema.Document).map((extraField) => {
+              const extraFieldDef = dataset.extraFieldsSchema.Document[extraField];
+              return {
+                dbName: extraField,
+                exportName: `${extraField}:${extraFieldDef.type}${extraFieldDef.multiple === true ? '[]' : ''}`,
+              };
+            }),
+          ],
+          getData: async (columns) => {
+            const data = await this.postgres.sql<any>`
+            SELECT 
+              ${this.postgres.sql(columns.filter((f) => f.dbName !== 'media_ids').map((t) => `t.${t.dbName}`))},
+              array_agg(_media."B") AS medias_ids
+            FROM 
+              ${this.documentManager.getPgName(dataset.slug)} t
+              LEFT JOIN ${this.postgres.sql(mediaManyToManyTableNames['Document'](dataset.slug))} _media ON _media."A" = t.id
+            GROUP BY t.id`;
+            return data;
+          },
+        },
+        {
+          model: 'Collection',
+          columns: [
+            ...MANDATORY_MODEL_FIELDS.Collection.map((field) => ({
+              dbName: field.endsWith('_id') ? field.replace(/_id?$/, '') : field,
+              exportName: field,
+            })),
+            ...Object.keys(dataset.extraFieldsSchema.Collection).map((extraField) => {
+              const extraFieldDef = dataset.extraFieldsSchema.Collection[extraField];
+              return {
+                dbName: extraField,
+                exportName: `${extraField}:${extraFieldDef.type}${extraFieldDef.multiple === true ? '[]' : ''}`,
+              };
+            }),
+          ],
+          getData: async (columns) => {
+            const data = await this.postgres.sql<any>`
+            SELECT 
+              ${this.postgres.sql(columns.filter((f) => f.dbName !== 'media_ids').map((t) => `t.${t.dbName}`))},
+              array_agg(_media."B") AS medias_ids
+            FROM 
+              ${this.collectionManager.getPgName(dataset.slug)} as t
+              LEFT JOIN ${this.postgres.sql(mediaManyToManyTableNames['Collection'](dataset.slug))} _media ON _media."A" = t.id
+            GROUP BY t.id`;
+            return data;
+          },
+        },
+        {
+          model: 'Source',
+          columns: [
+            ...MANDATORY_MODEL_FIELDS.Source.map((field) => ({
+              dbName: field.endsWith('_id') ? field.replace(/_id?$/, '') : field,
+              exportName: field,
+            })),
+            ...Object.keys(dataset.extraFieldsSchema.Source).map((extraField) => {
+              const extraFieldDef = dataset.extraFieldsSchema.Source[extraField];
+              return {
+                dbName: extraField,
+                exportName: `${extraField}:${extraFieldDef.type}${extraFieldDef.multiple === true ? '[]' : ''}`,
+              };
+            }),
+          ],
+          getData: async (columns) => {
+            const data = await this.postgres.sql<any>`
+            SELECT 
+              ${this.postgres.sql(columns.filter((f) => f.dbName !== 'media_ids').map((t) => `t.${t.dbName}`))},
+              array_agg(_media."B") AS medias_ids
+            FROM 
+              ${this.sourceManager.getPgName(dataset.slug)} as t
+              LEFT JOIN ${this.postgres.sql(mediaManyToManyTableNames['Source'](dataset.slug))} _media ON _media."A" = t.id
+            GROUP BY t.id`;
+            return data;
+          },
+        },
+        {
+          model: 'Media',
+          columns: [
+            ...MANDATORY_MODEL_FIELDS.Media.map((field) => ({
+              dbName: field.endsWith('_id') ? field.replace(/_id?$/, '') : field,
+              exportName: field,
+            })),
+            ...Object.keys(dataset.extraFieldsSchema.Media).map((extraField) => {
+              const extraFieldDef = dataset.extraFieldsSchema.Media[extraField];
+              return {
+                dbName: extraField,
+                exportName: `${extraField}:${extraFieldDef.type}${extraFieldDef.multiple === true ? '[]' : ''}`,
+              };
+            }),
+          ],
+          getData: async (columns) => {
+            const data = await this.postgres.sql<any>`
+            SELECT 
+              ${this.postgres.sql(columns.map((f) => f.dbName))}
+            FROM 
+              ${this.mediaManager.getPgName(dataset.slug)} as t
+            GROUP BY t.id`;
+            return data;
+          },
+        },
+      ];
 
-    const textUnitData = await this.postgres
-      .sql<any>`SELECT ${this.postgres.sql(textUnitFields.map((f) => f.dbName))} from ${this.postgres.sql(this.textunitManager.getPgName(dataset.slug))}`;
-    console.log('Export text unit', textUnitData);
-    return '';
+      const excelData = await taskInSeries(
+        exportDef.map((def) => {
+          return async () => {
+            await this.updateTaskStatus(
+              id,
+              'taskExport',
+              TaskStatusEnum.InProgress,
+              `Retrieving ${def.model}...`,
+            );
+            const data = await def.getData(def.columns);
+            const header = def.columns.map((field) => field.exportName);
+            return {
+              name: def.model,
+              data: [
+                header,
+                ...data.map((row) =>
+                  def.columns.map((field) => {
+                    if (field.exportName.endsWith(':json')) {
+                      return JSON.stringify(row[field.dbName]);
+                    }
+                    // TODO: multi value fields ?
+                    return row[field.dbName];
+                  }),
+                ),
+              ],
+              options: {},
+            };
+          };
+        }),
+      );
+
+      await this.updateTaskStatus(
+        id,
+        'taskExport',
+        TaskStatusEnum.InProgress,
+        `Generating excel file...`,
+      );
+      const dirPath = path.join(os.tmpdir(), 'tut');
+      await saveBuffer(xlsx.build(excelData), `${dirPath}/data.xlsx`);
+
+      // Copy medias
+      console.log('************************************', id);
+      await this.updateTaskStatus(id, 'taskExport', TaskStatusEnum.InProgress, `Copying medias...`);
+      await cp(
+        `${process.env.DATA_FOLDER || './data'}/media/${dataset.id}/medias`,
+        `${dirPath}/medias`,
+        { recursive: true },
+      );
+
+      // Make a zip
+      await this.updateTaskStatus(
+        id,
+        'taskExport',
+        TaskStatusEnum.InProgress,
+        `Creating the archive...`,
+      );
+      const zipFilePath = `${process.env.DATA_FOLDER || './data'}/export/${dataset.slug}.zip`;
+      await zipFolder(dirPath, zipFilePath);
+
+      await this.updateTaskStatus(id, 'taskExport', TaskStatusEnum.Success, {
+        file: `/data/export/${dataset.slug}.zip`,
+      });
+
+      return zipFilePath;
+    } catch (e) {
+      await this.updateTaskStatus(
+        id,
+        'taskExport',
+        TaskStatusEnum.Error,
+        e instanceof Error ? e.message : e,
+      );
+      throw e;
+    }
   }
 }
 

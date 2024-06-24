@@ -13,6 +13,7 @@ export interface DataSet {
   taskEmbeddings: string;
   taskReductionClustering: string;
   taskIndexation: string;
+  taskExport: string;
   taskLogs: Record<string, { type: string; data: any }>;
   originalData_filename: string;
   originalData_filesize: number;
@@ -157,3 +158,11 @@ export const MANDATORY_MODEL_FIELDS: Record<ModelNameType, string[]> = {
   Source: ['id', 'label', 'media_ids'],
   Media: ['id', 'label', 'alt', 'filepath', 'type'],
 };
+
+export type ColumnDef = { dbName: string; exportName: string };
+export const TEXTUNIT_FIELD_GENERATED: Array<ColumnDef> = [
+  { dbName: 'vector', exportName: 'vector:json' },
+  { dbName: 'embedding', exportName: 'embedding:json' },
+  { dbName: 'cluster', exportName: 'cluster:text' },
+  { dbName: 'clusterProbability', exportName: 'clusterProbability:number' },
+];
