@@ -9,9 +9,11 @@ import {
   DataSetEs,
   ImportErrors,
   ImportReport,
+  MANDATORY_MODEL_FIELDS,
   ModelNameType,
   ProcessedDataTypes,
 } from '../../types';
+import { createTempFolder } from '../../utils/filesystem';
 import { ElasticSearch } from '../db/Elasticsearch';
 import { Postgres } from '../db/Postgres';
 import { computeExtraFieldsFromOriginalFile } from '../tabularData/computeExtraFieldsFromOriginalFile';
@@ -293,13 +295,25 @@ export class DatasetManager {
 
   /**
    * Update the status of a task in the database.
+   * If you add some new logic, please check also the function `set_task_status` in `utils.py`
    *
    * @param id Dataset ID
    * @param task ID of the task
    * @param status Status of the task
    * @param data Data that will be stored. Must be the same as the one returns by the API
    */
-  async updateTaskStatus(id: string, task: TaskType, status: TaskStatusEnum, data?: any) {
+  async updateTaskStatus(
+    id: string,
+    task: TaskType,
+    status: TaskStatusEnum,
+    data?: any,
+  ): Promise<void> {
+    // if futur status is "outdated" but current one is unknown, we do nothing (ie. keep unknown state)
+    if (status === TaskStatusEnum.OutDated) {
+      const [{ taskLogs }] = await this.postgres
+        .sql<any>`SELECT "taskLogs" FROM "DataSet" WHERE id=${id} LIMIT 1`;
+      if (taskLogs[task] === undefined || taskLogs[task].status === TaskStatusEnum.Unknown) return;
+    }
     const entry = JSON.stringify({ status, data: JSON.stringify(data || '') });
     const result = await this.postgres.sql`
         UPDATE "DataSet" 
@@ -308,7 +322,6 @@ export class DatasetManager {
           "taskLogs" = jsonb_set("taskLogs", '{${this.postgres.sql(task)}}', to_jsonb(${entry}::text), true)
         WHERE id = ${id}`;
     if (result.count === 0) throw new Error('Not found');
-    return result.count;
   }
 
   async generateExtraFieldsSchema(id: string): Promise<ImportReport | null> {
@@ -327,15 +340,10 @@ export class DatasetManager {
           await this.updateExtraFieldSchema(id, report.extraFields);
           // Write status in DB
           await this.updateTaskStatus(id, 'taskCheckFormat', TaskStatusEnum.Success, report);
-          await this.updateTaskStatus(id, 'taskIndexation', TaskStatusEnum.OutDated, report);
-          await this.updateTaskStatus(id, 'taskDataImport', TaskStatusEnum.OutDated, report);
-          await this.updateTaskStatus(id, 'taskEmbeddings', TaskStatusEnum.OutDated, report);
-          await this.updateTaskStatus(
-            id,
-            'taskReductionClustering',
-            TaskStatusEnum.OutDated,
-            report,
-          );
+          await this.updateTaskStatus(id, 'taskIndexation', TaskStatusEnum.OutDated);
+          await this.updateTaskStatus(id, 'taskDataImport', TaskStatusEnum.OutDated);
+          await this.updateTaskStatus(id, 'taskEmbeddings', TaskStatusEnum.OutDated);
+          await this.updateTaskStatus(id, 'taskReductionClustering', TaskStatusEnum.OutDated);
           return report;
         } else {
           throw new Error(
@@ -358,7 +366,7 @@ export class DatasetManager {
   /**
    * Insert original data file
    */
-  async insertOriginalData(
+  async importData(
     id: string,
   ): Promise<{ errors: ImportErrors[]; summary: Record<string, number> }> {
     const dataset = await this.findById(id);
@@ -403,6 +411,33 @@ export class DatasetManager {
       );
       throw error;
     }
+  }
+
+  async exportData(id: string): Promise<string> {
+    const dataset = await this.findById(id);
+    if (!dataset) throw new Error('Dataset not found');
+
+    // Text unit
+    // ~~~~~~~~~
+    // Compute columns
+    const textUnitFields: Array<{ dbName: string; exportName: string }> = [
+      ...MANDATORY_MODEL_FIELDS.TextUnit.map((field) => ({
+        dbName: field.endsWith('_id') ? field.replace(/_id$/, '') : field,
+        exportName: field,
+      })),
+      ...Object.keys(dataset.extraFieldsSchema.TextUnit).map((extraField) => {
+        const extraFieldDef = dataset.extraFieldsSchema.TextUnit[extraField];
+        return {
+          dbName: extraField,
+          exportName: `${extraField}:${extraFieldDef.type}${extraFieldDef.multiple === true ? '[]' : ''}`,
+        };
+      }),
+    ];
+
+    const textUnitData = await this.postgres
+      .sql<any>`SELECT ${this.postgres.sql(textUnitFields.map((f) => f.dbName))} from ${this.postgres.sql(this.textunitManager.getPgName(dataset.slug))}`;
+    console.log('Export text unit', textUnitData);
+    return '';
   }
 }
 

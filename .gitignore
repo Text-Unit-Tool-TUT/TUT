@@ -17,6 +17,7 @@ build
 sources/admin/data
 sources/admin/keystone.db
 sources/admin/extraFields.json
+sources/admin/core/services/embeddings/__pycache__
 sources/admin/.keystone
 sources/admin/schema.prisma
 sources/admin/schema.graphql

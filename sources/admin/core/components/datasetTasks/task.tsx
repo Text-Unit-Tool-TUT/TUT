@@ -104,7 +104,7 @@ export const DatasetTask: FC<{ dataset: DataSetInDataTasks; task: DatasetTaskTyp
           </Notice>
         )}
 
-        {/* If action is OK */}
+        {/* If action is running */}
         {status === TaskStatusEnum.InProgress && (
           <Notice title={'Running...'} tone={'help'}>
             <div className="notice">{inprogressNote}</div>
@@ -112,12 +112,11 @@ export const DatasetTask: FC<{ dataset: DataSetInDataTasks; task: DatasetTaskTyp
         )}
 
         {/* If action is OK */}
-        {(status === TaskStatusEnum.Success || status === TaskStatusEnum.OutDated) &&
-          !task.opts?.hideSuccessNotice && (
-            <Notice title={'Success'} tone={'positive'}>
-              <div className="notice">{successNote}</div>
-            </Notice>
-          )}
+        {status === TaskStatusEnum.Success && !task.opts?.hideSuccessNotice && (
+          <Notice title={'Success'} tone={'positive'}>
+            <div className="notice">{successNote}</div>
+          </Notice>
+        )}
       </div>
       <div className="task-footer">
         <Button

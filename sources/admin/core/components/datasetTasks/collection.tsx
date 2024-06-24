@@ -134,6 +134,27 @@ export const datasetTasks = [
     },
   } as DatasetTaskType<'taskIndexation', void>,
   {
+    id: 'taskExport',
+    label: 'Export',
+    description: <p>This action the whole dataset, with all the computed field</p>,
+    isDisabled: () => false,
+    action: async (dataset) => {
+      const resp = await axios.get<{ link: string }>(`/admin/api/rest/export/${dataset.id}`);
+      return resp.data;
+    },
+    parseSuccessData: (dataset, data: { link: string }) => {
+      return (
+        <p>
+          Dataset export has been generated,{' '}
+          <a href={data.link} download={`export-${dataset.id}.xlsx`}>
+            click here
+          </a>{' '}
+          to download it
+        </p>
+      );
+    },
+  } as DatasetTaskType<'taskExport', { link: string }>,
+  {
     id: 'taskReset',
     label: 'Reset',
     description: (

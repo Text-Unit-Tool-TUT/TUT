@@ -20,7 +20,7 @@ import { isAnyAdmin, isServerAdmin } from './core/auth';
 import { getDatasetTasksField } from './core/components/datasetTasks/utils';
 import { generateDataSetsSchemas } from './core/schema.dataset';
 import dataSetManager from './core/services/data/Dataset';
-import { DataSet, DataSetInSession, DataSetStatusEnum } from './core/types';
+import { DataSet, DataSetInSession } from './core/types';
 import { saveJson } from './core/utils/filesystem';
 import { slugify } from './core/utils/slugs';
 import { readOnlyFieldUI } from './core/utils/ui';
@@ -124,24 +124,6 @@ export const lists: Lists = {
       }),
       originalData: file({ storage: 'originalData' }),
       ...getDatasetTasksField(),
-      status: select({
-        access: {
-          create: () => false,
-          update: () => false,
-          read: isAnyAdmin,
-        },
-        ui: {
-          ...readOnlyFieldUI,
-        },
-        type: 'integer',
-        options: Object.entries(DataSetStatusEnum)
-          .map(([label, value]) => {
-            if (typeof value === 'number') return { label, value };
-            else return null;
-          })
-          .filter((o): o is { label: string; value: number } => o !== null),
-        defaultValue: 0,
-      }),
       extraFieldsSchema: json({
         ui: {
           ...readOnlyFieldUI,

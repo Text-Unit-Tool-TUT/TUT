@@ -27,13 +27,13 @@
     "axios": "^1.6.8",
     "graphql-type-json": "^0.3.2",
     "lodash": "^4.17.21",
+    "node-xlsx": "^0.24.0",
     "pm2": "^5.3.1",
     "postgres": "^3.4.4",
     "react-calendar": "^4.8.0",
     "tsx": "^4.7.2",
     "unzipper": "^0.11.6",
-    "ws": "^8.17.1",
-    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz"
+    "ws": "^8.17.1"
   },
   "devDependencies": {
     "@graphql-codegen/cli": "5.0.2",

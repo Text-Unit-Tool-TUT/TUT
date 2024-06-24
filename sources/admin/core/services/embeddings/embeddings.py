@@ -7,19 +7,9 @@ from psycopg2.extras import Json, RealDictCursor
 import os
 import json
 import traceback
+from utils import get_pg, set_task_status
 
 from sympy import true
-
-def get_pg():
-    # Establish a database connection
-    try:
-        connection = psycopg2.connect(os.environ["POSTGRES_URL"])
-        connection.autocommit = true
-        print("Connected to the database!")
-        return connection
-    except Exception as e:
-        print(f"Error connecting to the database: {e}")
-
 
 def generate_embeddings(dataSet_slug):
     connection = get_pg()
@@ -35,6 +25,8 @@ def generate_embeddings(dataSet_slug):
             )
 
             dataSet = list(read_cursor)[0]
+            dataset_id = dataSet["id"]
+
             model = SentenceTransformer(
                 dataSet["embeddingsModel"]
                 if "embeddingsModel" in dataSet
@@ -46,15 +38,7 @@ def generate_embeddings(dataSet_slug):
             )
             total = list(read_cursor)[0]["count"]
 
-            print("Found {} text units without vector".format(total))
-            write_cursor.execute(
-                    SQL('UPDATE "DataSet" SET "taskEmbeddings"=%s, "taskLogs" = jsonb_set("taskLogs", \'{taskEmbeddings}\', to_jsonb(%s::text), true) WHERE slug=%s'),
-                    [
-                        "running", 
-                        '{{"status": "running", "data": {} }}'.format(json.dumps("Found {} text units without vector".format(total))),
-                        dataSet_slug
-                    ]
-                )
+            set_task_status(connection, dataset_id, "taskEmbeddings", "running", "Found {} text units without vector".format(total))
             
             read_cursor.execute(
                 SQL("SELECT id,content FROM {} WHERE vector is null").format(textUnit_table)
@@ -63,15 +47,7 @@ def generate_embeddings(dataSet_slug):
             progressNote = "Compute vector {} on {}"
             for row in read_cursor:
                 index += 1
-                print(progressNote.format(index, total))
-                write_cursor.execute(
-                    SQL('UPDATE "DataSet" SET "taskEmbeddings"=%s, "taskLogs" = jsonb_set("taskLogs", \'{taskEmbeddings}\', to_jsonb(%s::text), true) WHERE slug=%s'),
-                    [
-                        "running", 
-                        '{{"status": "running", "data": {} }}'.format(json.dumps(progressNote.format(index, total))),
-                        dataSet_slug
-                    ]
-                )
+                set_task_status(connection, dataset_id, "taskEmbeddings", "running", progressNote.format(index, total))
                 
                 embeddings = model.encode(
                     row["content"],
@@ -88,28 +64,15 @@ def generate_embeddings(dataSet_slug):
                     [Json(serialiazable_vector), row["id"]],
                 )
             
-            print("Success!")
-            write_cursor.execute(
-                SQL('UPDATE "DataSet" SET "taskEmbeddings" = %s, "taskLogs" = jsonb_set("taskLogs", \'{taskEmbeddings}\', to_jsonb(%s::text), true) WHERE slug=%s'),
-                ["success",  '{"status": "success", "data": "" }', dataSet_slug]
-            )
+            set_task_status(connection, dataset_id, "taskEmbeddings", "success", "")
+           
             if total > 0:
-                write_cursor.execute(
-                    SQL('UPDATE "DataSet" SET "taskReductionClustering" = %s WHERE slug=%s'),
-                    ["outdated",   dataSet_slug]
-                )
-                write_cursor.execute(
-                    SQL('UPDATE "DataSet" SET "taskIndexation" = %s WHERE slug=%s'),
-                    ["outdated",   dataSet_slug]
-                )
+                set_task_status(connection, dataset_id, "taskReductionClustering", "outdated", "")
+                set_task_status(connection, dataset_id, "taskIndexation", "outdated", "")
+                
     except Exception as e:
-        errorLog = '{{}"status": "error", "data": {} }}'
         traceback.print_exc()
-        write_cursor.execute(
-            SQL('UPDATE "DataSet" SET "taskEmbeddings" = %s, "taskLogs" = jsonb_set("taskLogs", \'{taskEmbeddings}\', to_jsonb(%s::text), true) WHERE slug=%s'),
-            ["error",  errorLog.format( json.dumps(str(e))), dataSet_slug]
-        )
-
+        set_task_status(connection, dataset_id, "taskEmbeddings", "error", str(e))
 
 
 if __name__ == "__main__":

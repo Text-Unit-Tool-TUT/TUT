@@ -76,7 +76,10 @@ export const castFieldKey = (key: string) => {
       };
     }
   }
-  throw new Error(
-    `Column name "${key}" does not respect mandatory syntax 'field:type' or 'field:type[]' type must be one of ${EXTRA_FIELD_TYPES_STR}`,
-  );
+  return {
+    fieldName: slugify(key),
+    fieldType: {
+      type: 'text',
+    },
+  };
 };

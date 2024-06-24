@@ -11,16 +11,7 @@ from psycopg2.extras import Json, RealDictCursor, execute_values
 import umap.plot
 import json
 import traceback
-
-def get_pg():
-    # Establish a database connection
-    try:
-        connection = psycopg2.connect(os.environ["POSTGRES_URL"])
-        connection.autocommit = True
-        print("Connected to the database!")
-        return connection
-    except Exception as e:
-        print(f"Error connecting to the database: {e}")
+from utils import get_pg, set_task_status
 
 
 def reduce_dimensions(dataSet_id):
@@ -45,15 +36,7 @@ def reduce_dimensions(dataSet_id):
 
                     dataSet = list(read_cursor)[0]
 
-                    print("Starting...")
-                    write_cursor.execute(
-                        SQL('UPDATE "DataSet" SET "taskReductionClustering"=%s, "taskLogs" = jsonb_set("taskLogs", \'{taskReductionClustering}\', to_jsonb(%s::text), true) WHERE id=%s'),
-                        [
-                            "running", 
-                            '{{"status": "running", "data": {} }}'.format(json.dumps("Starting embeddings reduction...")),
-                            dataSet_id
-                        ]
-                    )
+                    set_task_status(connection, dataSet_id, "taskReductionClustering", "running", "Starting embeddings reduction...")
                     
                     textUnit_table = Identifier(f"{dataSet['slug']}_TextUnit")
                     # TODO load existing reducer form disk ?
@@ -64,15 +47,7 @@ def reduce_dimensions(dataSet_id):
                         metric=dataSet["embeddingsUmapMetric"],
                     )
 
-                    print("Retrieving data from database...")
-                    write_cursor.execute(
-                        SQL('UPDATE "DataSet" SET "taskReductionClustering"=%s, "taskLogs" = jsonb_set("taskLogs", \'{taskReductionClustering}\', to_jsonb(%s::text), true) WHERE id=%s'),
-                        [
-                            "running", 
-                            '{{"status": "running", "data": {} }}'.format(json.dumps("Retrieving data from database...")),
-                            dataSet_id
-                        ]
-                    )
+                    set_task_status(connection, dataSet_id, "taskReductionClustering", "running", "Retrieving data from database...")
                     read_cursor.execute(
                         SQL("SELECT id, vector FROM {} WHERE vector is not null").format(
                             textUnit_table
@@ -82,27 +57,11 @@ def reduce_dimensions(dataSet_id):
                     vectors = [tu["vector"] for tu in textUnits]
                     embeddings_vectors = numpy.array(vectors, numpy.int8)
 
-                    print("Computing reduction...")
-                    write_cursor.execute(
-                        SQL('UPDATE "DataSet" SET "taskReductionClustering"=%s, "taskLogs" = jsonb_set("taskLogs", \'{taskReductionClustering}\', to_jsonb(%s::text), true) WHERE id=%s'),
-                        [
-                            "running", 
-                            '{{"status": "running", "data": {} }}'.format(json.dumps("Computing reduction...")),
-                            dataSet_id
-                        ]
-                    )
+                    set_task_status(connection, dataSet_id, "taskReductionClustering", "running", "Computing reduction...")
                     mapper = reducer.fit(embeddings_vectors)
-
                     embeddings = mapper.embedding_
                     
-                    write_cursor.execute(
-                        SQL('UPDATE "DataSet" SET "taskReductionClustering"=%s, "taskLogs" = jsonb_set("taskLogs", \'{taskReductionClustering}\', to_jsonb(%s::text), true) WHERE id=%s'),
-                        [
-                            "running", 
-                            '{{"status": "running", "data": {} }}'.format(json.dumps("Computing clusters...")),
-                            dataSet_id
-                        ]
-                    )
+                    set_task_status(connection, dataSet_id, "taskReductionClustering", "running", "Computing clusters...")
                     clusterer = hdbscan.HDBSCAN(
                         min_cluster_size=dataSet["hdbscanMinClusterSize"],
                         min_samples=dataSet["hdbscanMinSamples"],
@@ -111,15 +70,7 @@ def reduce_dimensions(dataSet_id):
                         # TODO: add prediction_data=True to be able to predict cluster for new point
                     ).fit(embeddings)
 
-                    print("Writing result...")
-                    write_cursor.execute(
-                        SQL('UPDATE "DataSet" SET "taskReductionClustering"=%s, "taskLogs" = jsonb_set("taskLogs", \'{taskReductionClustering}\', to_jsonb(%s::text), true) WHERE id=%s'),
-                        [
-                            "running", 
-                            '{{"status": "running", "data": {} }}'.format(json.dumps("Writing result...")),
-                            dataSet_id
-                        ]
-                    )
+                    set_task_status(connection, dataSet_id, "taskReductionClustering", "running", "Writing result...")
                     for tu, embedding, cluster, cluster_probability in zip(
                         textUnits, embeddings, clusterer.labels_, clusterer.probabilities_
                     ):
@@ -188,22 +139,12 @@ def reduce_dimensions(dataSet_id):
                     p = umap.plot.interactive(mapper, clusterer.labels_)
                     umap.plot.show(p)
 
-                    print("Success!")
-                    write_cursor.execute(
-                        SQL('UPDATE "DataSet" SET "taskReductionClustering" = %s, "taskLogs" = jsonb_set("taskLogs", \'{taskReductionClustering}\', to_jsonb(%s::text), true) WHERE id=%s'),
-                        ["success",  '{"status": "success", "data": "" }', dataSet_id]
-                    )
-                    write_cursor.execute(
-                        SQL('UPDATE "DataSet" SET "taskIndexation" = %s WHERE id=%s'),
-                        ["outdated", dataSet_id]
-                    )
+                    set_task_status(connection, dataSet_id, "taskReductionClustering", "success", "")
+                    set_task_status(connection, dataSet_id, "taskIndexation", "outdated", "")
+                    
         except Exception as e:
-            errorLog = '{{}"status": "error", "data": {} }}'
             traceback.print_exc()
-            write_cursor.execute(
-                SQL('UPDATE "DataSet" SET "taskReductionClustering" = %s, "taskLogs" = jsonb_set("taskLogs", \'{taskReductionClustering}\', to_jsonb(%s::text), true) WHERE id=%s'),
-                ["error",  errorLog.format( json.dumps(str(e))), dataSet_id]
-            )
+            set_task_status(connection, dataSet_id, "taskReductionClustering", "error", str(e))
 
 
 if __name__ == "__main__":

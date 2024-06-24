@@ -107,6 +107,13 @@ abstract class AbstractDataManager<
   }
 
   /**
+   * Return the PG table name based on the slug.
+   */
+  getPgName(slug: string) {
+    return this.postgres.sql(`${slug}_${this.modelName}`);
+  }
+
+  /**
    * Given a datasetId, return its slug.
    * if the dataset is not found, an error is thrown.
    *
@@ -141,12 +148,6 @@ abstract class AbstractDataManager<
     return `${slug}_${this.modelName.toLowerCase()}`;
   }
 
-  /**
-   * Return the PG table name based on the slug.
-   */
-  protected getPgName(slug: string) {
-    return this.postgres.sql(`${slug}_${this.modelName}`);
-  }
   /**
    * Return the Keystone/prisma table name based on the slug.
    */

@@ -7,7 +7,7 @@ export async function importOriginalData(req: Request, res: Response) {
     const { dataSetId } = req.params;
     const dataSetManager = new DatasetManager();
     const dataSet = await dataSetManager.findById(dataSetId);
-    const report = await dataSetManager.insertOriginalData(dataSet.id);
+    const report = await dataSetManager.importData(dataSet.id);
     res.json(report).end();
   } catch (error) {
     console.error(error);

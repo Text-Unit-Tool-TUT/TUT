@@ -78,7 +78,6 @@ export function isJson(str: string): boolean {
   try {
     JSON.parse(str);
   } catch (e) {
-    console.log(str, e);
     return false;
   }
   return true;
@@ -98,10 +97,8 @@ export function getTaskNoteByStatus<T = any>(
 
   const taskLog = dataset.taskLogs[task.id];
   if (!taskLog) return null;
-
   if (isJson(taskLog)) {
     const entry = JSON.parse(taskLog) as { status: string; data: any };
-    console.log(task.id, entry);
     if (entry.status === status) {
       const dataValue = data || isJson(`${entry.data}`) ? JSON.parse(entry.data) : `${entry.data}`;
       if (status === TaskStatusEnum.Success) {
@@ -112,6 +109,7 @@ export function getTaskNoteByStatus<T = any>(
         );
       }
       if (status === TaskStatusEnum.Error) {
+        console.log(dataValue);
         return task.parseErrorData ? (
           task.parseErrorData(dataset, dataValue)
         ) : (

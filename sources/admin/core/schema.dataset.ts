@@ -61,7 +61,6 @@ export function generateDataSetsSchemas(): ListSchemaConfig {
         document: relationship({
           ref: `${ListName('Document')}.textUnits`,
         }),
-        indexInDocument: text(),
         source: relationship({ ref: `${ListName('Source')}.textUnits` }),
         parent: relationship({ ref: ListName('TextUnit') }),
         medias: relationship({ ref: `${ListName('Media')}.textUnits`, many: true }),

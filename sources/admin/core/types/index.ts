@@ -3,16 +3,6 @@ export * from './gql/graphql';
 
 export type ExtraFieldSchema = Record<ModelNameType, Record<string, FieldType>>;
 
-export enum DataSetStatusEnum {
-  Empty = 0,
-  DataChecked = 10,
-  DataImported = 20,
-  EmbeddingsDone = 30,
-  ReductionDone = 40,
-  ClusterDone = 50,
-  IndexUpdated = 60,
-}
-
 export interface DataSet {
   id: string;
   name: string;
@@ -74,7 +64,6 @@ export interface TextUnit {
   id: string;
   label: string;
   content: string;
-  indexInDocument: string;
   vector: number[];
   document: string;
   source: string;
@@ -156,7 +145,6 @@ export const MANDATORY_MODEL_FIELDS: Record<ModelNameType, string[]> = {
     'id',
     'label',
     'content',
-    'indexInDocument',
     'tags',
     // those Foreign Key fields will be renamed without the '_id' suffix to meet Keystone schema
     'document_id',
