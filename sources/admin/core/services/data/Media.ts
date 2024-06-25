@@ -1,4 +1,5 @@
 import { values } from 'lodash';
+
 import { Media } from '../../types';
 import { DataSet } from '../../types/';
 import AbstractDataManager from './AbstractDataManager';
@@ -21,8 +22,8 @@ export class MediaManager extends AbstractDataManager<Media> {
     await Promise.all(
       values(mediaManyToManyTableNames).map(async (manyToManyTableName) => {
         await this.postgres
-          .sql`DROP TABLE IF EXISTS ${this.postgres.sql(manyToManyTableName(dataset.slug))}`;
-      })
+          .sql`DROP TABLE IF EXISTS ${this.postgres.sql(manyToManyTableName.getTableName(dataset.slug))}`;
+      }),
     );
   }
 }

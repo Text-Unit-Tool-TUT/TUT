@@ -1,5 +1,5 @@
 import { isArray } from 'lodash';
-import React, { FC, useMemo } from 'react';
+import { FC, useMemo } from 'react';
 
 export const SimpleDataTable: FC<{ data: unknown }> = ({ data }) => {
   const headers = useMemo(() => {
@@ -23,7 +23,7 @@ export const SimpleDataTable: FC<{ data: unknown }> = ({ data }) => {
         {data.map((row, index) => (
           <tr key={index}>
             {headers.map((col) => (
-              <td key={`${index}-${col}`}>{row[col]}</td>
+              <td key={`${index}-${col}`}>{`${row[col]}`}</td>
             ))}
           </tr>
         ))}

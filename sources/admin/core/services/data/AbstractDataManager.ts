@@ -191,30 +191,32 @@ abstract class AbstractDataManager<
     // A field refers to the lower table name in alphabetic order
     // B field refers to the later table name in alphabetic order
     if (this.modelName !== 'Media') {
+      const many2manyDef = mediaManyToManyTableNames[this.modelName];
       const A = 'Media' < this.modelName ? mediaId : modelId;
       const B = 'Media' < this.modelName ? modelId : mediaId;
 
       const r = await this.postgres
-        .sql`INSERT INTO ${this.postgres.sql(mediaManyToManyTableNames[this.modelName](slug))} ${this.postgres.sql({ A, B })}`;
+        .sql`INSERT INTO ${this.postgres.sql(many2manyDef.getTableName(slug))} ${this.postgres.sql({ A, B })}`;
       return r;
     }
     throw new Error('Cant add Media to itself');
   }
+
   /**
    * Get Medias of Model
    */
-
   protected async getMedias(slug: string, modelId: string | number) {
     // Keystone/prisma implicit manytomany tables use a structure defined by alphabetic order or linked table names
     // A field refers to the lower table name in alphabetic order
     // B field refers to the later table name in alphabetic order
     if (this.modelName !== 'Media') {
+      const many2manyDef = mediaManyToManyTableNames[this.modelName];
       const modelManyToManyField = 'Media' < this.modelName ? 'B' : 'A';
       const mediaManyToManyField = 'Media' < this.modelName ? 'A' : 'B';
 
       const medias = await this.postgres.sql<
         Media[]
-      >`SELECT media.* FROM ${this.postgres.sql(mediaManyToManyTableNames[this.modelName](slug))}
+      >`SELECT media.* FROM ${this.postgres.sql(many2manyDef.getTableName(slug))}
         LEFT JOIN ${this.postgres.sql(`${slug}_Media`)} media ON media.id = ${this.postgres.sql(mediaManyToManyField)}
         WHERE
         ${this.postgres.sql(modelManyToManyField)} = ${modelId}`;
@@ -229,15 +231,16 @@ abstract class AbstractDataManager<
   public async insertOne(slug: string, data: Record<string, ProcessedDataTypes>) {
     const r = await this.postgres
       .sql`INSERT INTO ${this.getPgName(slug)} ${this.postgres.sql(omit(data, ['medias']))}`;
-    // handle many to many with Media table
 
+    // handle many to many with Media table
     if (this.modelName !== 'Media' && data.medias && Array.isArray(data.medias)) {
-      Promise.all(
+      await Promise.all(
         data.medias.map(async (mediaId) => {
           return await this.addMediaTo(slug, mediaId, data.id as string | number);
         }),
       );
     }
+
     return r;
   }
 }

@@ -1,7 +1,12 @@
 import { mapValues } from 'lodash';
 import XLSX from 'xlsx';
 
-import { ImportReport, MANDATORY_MODEL_FIELDS, MODEL_NAMES } from '../../types';
+import {
+  ImportReport,
+  MANDATORY_MODEL_FIELDS,
+  MODEL_NAMES,
+  TEXTUNIT_FIELD_GENERATED,
+} from '../../types';
 import { castFieldKey } from './dataSetFields';
 import { readOriginalFile } from './readOriginalFile';
 
@@ -17,7 +22,7 @@ export const computeExtraFieldsFromOriginalFile = async (dataFileName: string) =
     // read and check headers
     MODEL_NAMES.forEach((model_name) => {
       //TODO: fuzzy match on sheetname (lower + nospace)
-      if (!data.SheetNames.includes(model_name)) {
+      if (!data[model_name]) {
         report.headersErrors.push({
           dataFileName,
           model: model_name,
@@ -25,15 +30,22 @@ export const computeExtraFieldsFromOriginalFile = async (dataFileName: string) =
         });
         return;
       } else {
-        const sheet = data.Sheets[model_name];
-        const rows = XLSX.utils.sheet_to_json<string[]>(sheet, { header: 1 });
+        const sheet = data[model_name];
 
         // check headers
-        const headers = rows[0];
+        const headers = Object.keys(sheet[0]);
         const missingMandatoryFields = MANDATORY_MODEL_FIELDS[model_name].filter(
           (f) => !headers.includes(f),
         );
-        const extraFields = headers.filter((f) => !MANDATORY_MODEL_FIELDS[model_name].includes(f));
+        const extraFields = headers.filter(
+          (f) =>
+            !MANDATORY_MODEL_FIELDS[model_name].includes(f) &&
+            !(
+              model_name === 'TextUnit' &&
+              (TEXTUNIT_FIELD_GENERATED.map((e) => e.exportName).includes(f) ||
+                TEXTUNIT_FIELD_GENERATED.map((e) => e.dbName).includes(f))
+            ),
+        );
         if (missingMandatoryFields.length > 0) {
           report.headersErrors.push({
             dataFileName,

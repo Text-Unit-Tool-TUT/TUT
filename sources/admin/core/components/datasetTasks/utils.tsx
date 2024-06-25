@@ -54,17 +54,21 @@ export function getDatasetTasksField(): BaseFields<BaseListTypeInfo> {
  */
 export function castTaskCheckFormatAPIResponse(
   data: unknown,
-): Array<{ table: string; column: string; type: string }> {
+): Array<{ table: string; column: string; type: string; multiple: boolean }> {
   if (isObject(data)) {
     if ('extraFields' in data && isObject(data.extraFields)) {
       const extraFields = data.extraFields as Record<string, unknown>;
       return Object.keys(extraFields).flatMap((table) => {
         if (isObject(extraFields[table])) {
-          const tableFields = extraFields[table] as Record<string, { type: string }>;
+          const tableFields = extraFields[table] as Record<
+            string,
+            { type: string; multiple?: boolean }
+          >;
           return Object.keys(tableFields).map((column) => ({
             table,
             column,
             type: tableFields[column].type,
+            multiple: tableFields[column].multiple || false,
           }));
         }
         return [];
@@ -109,7 +113,6 @@ export function getTaskNoteByStatus<T = any>(
         );
       }
       if (status === TaskStatusEnum.Error) {
-        console.log(dataValue);
         return task.parseErrorData ? (
           task.parseErrorData(dataset, dataValue)
         ) : (

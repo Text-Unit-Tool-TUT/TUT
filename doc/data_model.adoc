@@ -72,10 +72,12 @@ The multivalue separator must always be the same in the dataset and must be set 
 Metadata possible types:
 
 - text: filterable values by select and exact match
-- number: filterable values by range filtering
+- integer: filterable values by range filtering
+- float: filterable values by range filtering
 - date: filterable values by range filtering
-- datetime: filterable values by range filtering
 - content: text content searchable as text but not filterable
+
+- datetime: filterable values by range filtering
 - url: will be rendered as links, are searchable but not filterable
 
 

@@ -9,7 +9,6 @@ export const IFrame: FC<IframeHTMLAttributes<HTMLIFrameElement> & { hideOnError?
 
   useEffect(() => {
     if (props.hideOnError && props.src) {
-      console.log('check iframe');
       // check it
       axios
         .get(props.src)

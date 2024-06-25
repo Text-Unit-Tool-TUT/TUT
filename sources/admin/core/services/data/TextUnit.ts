@@ -56,7 +56,7 @@ export class TextUnitManager extends AbstractDataManager<TextUnit, TextUnitEs> {
         LEFT JOIN ${this.postgres.sql(`${slug}_Source`)} _source ON _source.id = textunit.source
         LEFT JOIN ${this.postgres.sql(`${slug}_Collection`)} _collection ON _collection.id = _document.collection
         LEFT JOIN ${this.getPgName(slug)} _parent ON _parent.id = textunit.parent
-        LEFT JOIN ${this.postgres.sql(mediaManyToManyTableNames['TextUnit'](slug))} _media ON ${this.postgres.sql(`_media.${modelManyToManyField}`)} = textunit.id
+        LEFT JOIN ${this.postgres.sql(mediaManyToManyTableNames['TextUnit'].getTableName(slug))} _media ON ${this.postgres.sql(`_media.${modelManyToManyField}`)} = textunit.id
         LEFT JOIN ${this.postgres.sql(`${slug}_Media`)} _medias ON _medias.id = ${this.postgres.sql(`_media.${mediaManyToManyField}`)}
     
       ${id !== undefined ? this.postgres.sql` WHERE textunit.id = ${id}` : this.postgres.sql``}

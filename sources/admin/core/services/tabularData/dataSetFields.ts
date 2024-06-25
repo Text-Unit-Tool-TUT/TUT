@@ -1,7 +1,7 @@
 import { BaseFields } from '@keystone-6/core';
-import { integer, json, text } from '@keystone-6/core/fields';
+import { float, integer, json, text, timestamp } from '@keystone-6/core/fields';
 import { BaseListTypeInfo } from '@keystone-6/core/types';
-import { isNaN, mapValues } from 'lodash';
+import { isInteger, isNaN, isNil, isNumber, mapValues } from 'lodash';
 
 import { isoDate } from '../../components/IsoDateField';
 import { EXTRA_FIELD_TYPES_STR, ExtraFieldTypes, FieldType, ProcessedDataTypes } from '../../types';
@@ -16,10 +16,16 @@ export const keystoneFields = (
     switch (fieldType.type) {
       case 'text':
         return text({ db: { isNullable: true } });
-      case 'number':
+      case 'integer':
         return integer();
+      case 'float':
+        return float();
       case 'date':
         return isoDate();
+      case 'datetime':
+        return timestamp();
+      case 'json':
+        return json();
       default:
         //default to text
         return text({ db: { isNullable: true } });
@@ -28,40 +34,55 @@ export const keystoneFields = (
   return extraModel;
 };
 
-export function castFieldValue(_value: string | number, spec: FieldType): ProcessedDataTypes {
+export function castFieldValue(_value: unknown, spec: FieldType): ProcessedDataTypes {
   // cast to string
   const value = typeof _value === 'number' ? '' + _value : _value;
   //TODO: put separator configuration somewhere. In dataset?
-  let values: string[] | number[] = spec.multiple ? value.split('|') : [value];
+  let values: string[] | number[] = [];
+  if (spec.multiple) {
+    values = !isNil(value) && `${value}` !== '' ? `${value}`.split('|') : [];
+  } else {
+    values = !isNil(value) && `${value}` !== '' ? [`${value}`] : [];
+  }
+
   switch (spec.type) {
     case 'text':
       //nothing to do
       break;
-    case 'number':
+    case 'float':
       values = values.map((v) => {
         const n = +v;
-        if (isNaN(n))
+        if (!isNumber(n) || isNaN(n))
+          //TODO: use custom error
+          throw new Error(`value ${value} is not a valid float number`);
+        return n;
+      });
+      break;
+    case 'integer':
+      values = values.map((v) => {
+        const n = +v;
+        if (!isNumber(n) || isNaN(n) || !isInteger(n))
           //TODO: use custom error
           throw new Error(`value ${value} is not a valid number`);
         return n;
       });
       break;
+    case 'datetime':
     case 'date':
       values = values.map((value) => {
         try {
-          //TODO: should we return a real date or a string representation is better?
           const date = new Date(value);
           return date.toISOString();
         } catch (error) {
-          console.log(error);
           throw new Error(`value ${value} is not a valid date`);
         }
       });
   }
-  return spec.multiple ? values : values[0];
+  const result = spec.multiple ? values : values[0] || null;
+  return result;
 }
 
-export const castFieldKey = (key: string) => {
+export function castFieldKey(key: string): { fieldName: string; fieldType: FieldType } {
   // parse extraField type
   const r = key.match(/^(.*?):(.*?)(\[\])?$/);
   if (r) {
@@ -82,4 +103,4 @@ export const castFieldKey = (key: string) => {
       type: 'text',
     },
   };
-};
+}

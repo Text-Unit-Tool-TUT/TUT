@@ -1,5 +1,5 @@
 import { cp, rm } from 'fs/promises';
-import { merge, omit } from 'lodash';
+import { isArray, isNil, merge, omit } from 'lodash';
 import xlsx from 'node-xlsx';
 import os from 'os';
 import path from 'path';
@@ -450,15 +450,15 @@ export class DatasetManager {
             ...TEXTUNIT_FIELD_GENERATED,
           ],
           getData: async (columns) => {
+            const many2many = mediaManyToManyTableNames['TextUnit'];
             const data = await this.postgres.sql<any>`
             SELECT 
               ${this.postgres.sql(columns.filter((f) => f.dbName !== 'media_ids').map((t) => `t.${t.dbName}`))},
-              array_agg(_media."B") AS medias_ids
+              array_agg(_media."A") AS media_ids
             FROM 
               ${this.textunitManager.getPgName(dataset.slug)} t
-              LEFT JOIN ${this.postgres.sql(mediaManyToManyTableNames['TextUnit'](dataset.slug))} _media ON _media."A" = t.id
+              LEFT JOIN ${this.postgres.sql(many2many.getTableName(dataset.slug))} _media ON _media."B" = t.id
             GROUP BY t.id`;
-            console.log(JSON.stringify(data[0]));
             return data;
           },
         },
@@ -478,13 +478,14 @@ export class DatasetManager {
             }),
           ],
           getData: async (columns) => {
+            const many2many = mediaManyToManyTableNames['Document'];
             const data = await this.postgres.sql<any>`
             SELECT 
               ${this.postgres.sql(columns.filter((f) => f.dbName !== 'media_ids').map((t) => `t.${t.dbName}`))},
-              array_agg(_media."B") AS medias_ids
+              array_agg(_media."B") AS media_ids
             FROM 
               ${this.documentManager.getPgName(dataset.slug)} t
-              LEFT JOIN ${this.postgres.sql(mediaManyToManyTableNames['Document'](dataset.slug))} _media ON _media."A" = t.id
+              LEFT JOIN ${this.postgres.sql(many2many.getTableName(dataset.slug))} _media ON _media."A" = t.id
             GROUP BY t.id`;
             return data;
           },
@@ -505,13 +506,14 @@ export class DatasetManager {
             }),
           ],
           getData: async (columns) => {
+            const many2many = mediaManyToManyTableNames['Collection'];
             const data = await this.postgres.sql<any>`
             SELECT 
               ${this.postgres.sql(columns.filter((f) => f.dbName !== 'media_ids').map((t) => `t.${t.dbName}`))},
-              array_agg(_media."B") AS medias_ids
+              array_agg(_media."B") AS media_ids
             FROM 
               ${this.collectionManager.getPgName(dataset.slug)} as t
-              LEFT JOIN ${this.postgres.sql(mediaManyToManyTableNames['Collection'](dataset.slug))} _media ON _media."A" = t.id
+              LEFT JOIN ${this.postgres.sql(many2many.getTableName(dataset.slug))} _media ON _media."A" = t.id
             GROUP BY t.id`;
             return data;
           },
@@ -532,13 +534,14 @@ export class DatasetManager {
             }),
           ],
           getData: async (columns) => {
+            const many2many = mediaManyToManyTableNames['Source'];
             const data = await this.postgres.sql<any>`
             SELECT 
               ${this.postgres.sql(columns.filter((f) => f.dbName !== 'media_ids').map((t) => `t.${t.dbName}`))},
-              array_agg(_media."B") AS medias_ids
+              array_agg(_media."A") AS media_ids
             FROM 
               ${this.sourceManager.getPgName(dataset.slug)} as t
-              LEFT JOIN ${this.postgres.sql(mediaManyToManyTableNames['Source'](dataset.slug))} _media ON _media."A" = t.id
+              LEFT JOIN ${this.postgres.sql(many2many.getTableName(dataset.slug))} _media ON _media."B" = t.id
             GROUP BY t.id`;
             return data;
           },
@@ -587,11 +590,26 @@ export class DatasetManager {
                 header,
                 ...data.map((row) =>
                   def.columns.map((field) => {
+                    const value = row[field.dbName];
+                    if (isNil(value)) return undefined;
+
                     if (field.exportName.endsWith(':json')) {
-                      return JSON.stringify(row[field.dbName]);
+                      return `${JSON.stringify(value)}`;
                     }
+                    if (field.exportName === 'media_ids') {
+                      return `${(value as string[]).filter((e) => e !== 'NULL').join('|')}`;
+                    }
+
+                    if (
+                      field.exportName.endsWith(':date') ||
+                      field.exportName.endsWith(':datetime')
+                    ) {
+                      const date = new Date(`${value}`);
+                      return `${date.toISOString()}`;
+                    }
+
                     // TODO: multi value fields ?
-                    return row[field.dbName];
+                    return `${isArray(value) ? (value as string[]).join('|') : value}`;
                   }),
                 ),
               ],
@@ -600,7 +618,6 @@ export class DatasetManager {
           };
         }),
       );
-
       await this.updateTaskStatus(
         id,
         'taskExport',
@@ -611,7 +628,6 @@ export class DatasetManager {
       await saveBuffer(xlsx.build(excelData), `${dirPath}/data.xlsx`);
 
       // Copy medias
-      console.log('************************************', id);
       await this.updateTaskStatus(id, 'taskExport', TaskStatusEnum.InProgress, `Copying medias...`);
       await cp(
         `${process.env.DATA_FOLDER || './data'}/media/${dataset.id}/medias`,

@@ -1,4 +1,4 @@
-import { Dictionary, fromPairs, toPairs } from 'lodash';
+import { Dictionary, fromPairs, isNil, toPairs } from 'lodash';
 import postgres, { PostgresError } from 'postgres';
 import XLSX from 'xlsx';
 
@@ -9,12 +9,13 @@ import {
   MODEL_NAMES,
   ModelNameType,
   ProcessedDataTypes,
+  TEXTUNIT_FIELD_GENERATED,
 } from '../../types';
 import { taskInSeries } from '../../utils/async';
 import { castFieldKey, castFieldValue } from './dataSetFields';
 import { extractMediaFile, readOriginalFile } from './readOriginalFile';
 
-export const insertOriginalDataFile = async (
+export async function insertOriginalDataFile(
   datasetId: string,
   extraFields: ExtraFieldSchema,
   originalDataFileName: string,
@@ -22,7 +23,7 @@ export const insertOriginalDataFile = async (
     modelName: ModelNameType,
     dataRow: Dictionary<ProcessedDataTypes>,
   ) => Promise<postgres.RowList<postgres.Row[]>>,
-) => {
+) {
   const { data, directory } = await readOriginalFile(originalDataFileName);
   const importErrors: ImportErrors[] = [];
   const importedRows = fromPairs(MODEL_NAMES.map((m) => [m, 0])) as Record<ModelNameType, number>;
@@ -32,11 +33,9 @@ export const insertOriginalDataFile = async (
     // insertion strategy: leaf first to respect foreign key constraints
     await taskInSeries(
       MODEL_NAMES.map((modelName) => async (): Promise<void> => {
-        console.log(`start ${modelName}`);
-        const sheet = data.Sheets[modelName];
-        const rows = XLSX.utils.sheet_to_json<Record<string, string | number>>(sheet);
+        const sheet = data[modelName];
         await taskInSeries(
-          rows.map((row, rowIndex) => async () => {
+          sheet.map((row, rowIndex) => async () => {
             const dataToInsert = fromPairs(
               toPairs(row)
                 .map(([key, value]): [string, ProcessedDataTypes] | null => {
@@ -44,24 +43,46 @@ export const insertOriginalDataFile = async (
                   if (MANDATORY_MODEL_FIELDS[modelName].includes(key)) {
                     switch (key) {
                       case 'source_id':
-                        return ['source', value];
+                        return ['source', isNil(value) ? null : `${value}`];
                       case 'document_id':
-                        return ['document', value];
+                        return ['document', isNil(value) ? null : `${value}`];
                       case 'collection_id':
-                        return ['collection', value];
+                        return ['collection', isNil(value) ? null : `${value}`];
                       case 'parent_id':
-                        return ['parent', value];
+                        return ['parent', isNil(value) ? null : `${value}`];
                       case 'media_ids':
-                        return ['medias', castFieldValue(value, { type: 'text', multiple: true })];
+                        return [
+                          'medias',
+                          castFieldValue(value, {
+                            type: 'text',
+                            multiple: true,
+                          }),
+                        ];
                       case 'tags':
-                        return ['tags', castFieldValue(value, { type: 'text', multiple: true })];
+                        return [
+                          'tags',
+                          castFieldValue(value, {
+                            type: 'text',
+                            multiple: true,
+                          }),
+                        ];
                       default:
-                        return [key, value];
+                        return [key, isNil(value) ? null : `${value}`];
                     }
                   }
+                  const extraField = castFieldKey(key);
+
+                  // Generated field (in case of importing an import)
+                  // we omit them
+                  const generatedField = TEXTUNIT_FIELD_GENERATED.find(
+                    (e) => e.dbName === extraField.fieldName,
+                  );
+                  if (generatedField) {
+                    return null; //[extraField.fieldName, castFieldValue(value, generatedField.field)];
+                  }
+
                   // extra fields
                   try {
-                    const extraField = castFieldKey(key);
                     if (extraField.fieldName in extraFields[modelName]) {
                       return [
                         extraField.fieldName,
@@ -70,7 +91,6 @@ export const insertOriginalDataFile = async (
                     }
                   } catch (error) {
                     if (error instanceof Error) {
-                      console.error(error);
                       importErrors.push({
                         dataFileName: originalDataFileName as string,
                         model: modelName,
@@ -89,8 +109,6 @@ export const insertOriginalDataFile = async (
             );
             try {
               if (modelName === 'Media' && typeof dataToInsert['filepath'] === 'string') {
-                // extract media file
-
                 const copyResult = await extractMediaFile(
                   directory,
                   datasetId,
@@ -108,7 +126,6 @@ export const insertOriginalDataFile = async (
                   return;
                 }
               }
-
               const result = await insertOne(modelName, dataToInsert);
               if (result.count === 0) throw new Error('Not found');
 
@@ -138,4 +155,4 @@ export const insertOriginalDataFile = async (
   } else {
     throw new Error(`dataSet ${originalDataFileName} can't be read`);
   }
-};
+}

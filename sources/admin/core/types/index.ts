@@ -121,14 +121,23 @@ export interface ImportErrors {
 // EXTRA FIELD TYPES
 // ~~~~~~~~~~~~~~~~~
 
-export const EXTRA_FIELD_TYPES = ['text', 'number', 'date', 'content'] as const; //TODO: more types
+export const EXTRA_FIELD_TYPES = [
+  'text',
+  'integer',
+  'float',
+  'url',
+  'date',
+  'datetime',
+  'content',
+  'json',
+] as const; //TODO: more types
 export const EXTRA_FIELD_TYPES_STR = EXTRA_FIELD_TYPES as unknown as string[];
 export type ExtraFieldTypes = (typeof EXTRA_FIELD_TYPES)[number];
 export interface FieldType {
   type: ExtraFieldTypes;
   multiple?: true;
 }
-export type ProcessedDataTypes = string | number | string[] | number[];
+export type ProcessedDataTypes = string | number | string[] | number[] | null;
 
 export interface DataSetSpecifications {
   slug: string;
@@ -160,9 +169,13 @@ export const MANDATORY_MODEL_FIELDS: Record<ModelNameType, string[]> = {
 };
 
 export type ColumnDef = { dbName: string; exportName: string };
-export const TEXTUNIT_FIELD_GENERATED: Array<ColumnDef> = [
-  { dbName: 'vector', exportName: 'vector:json' },
-  { dbName: 'embedding', exportName: 'embedding:json' },
-  { dbName: 'cluster', exportName: 'cluster:text' },
-  { dbName: 'clusterProbability', exportName: 'clusterProbability:number' },
+export const TEXTUNIT_FIELD_GENERATED: Array<ColumnDef & { field: FieldType }> = [
+  { dbName: 'vector', exportName: 'vector:json', field: { type: 'json' } },
+  { dbName: 'embedding', exportName: 'embedding:json', field: { type: 'json' } },
+  { dbName: 'cluster', exportName: 'cluster:text', field: { type: 'text' } },
+  {
+    dbName: 'clusterProbability',
+    exportName: 'clusterProbability:float',
+    field: { type: 'float' },
+  },
 ];

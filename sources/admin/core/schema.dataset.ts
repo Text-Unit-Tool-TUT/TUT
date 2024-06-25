@@ -110,20 +110,6 @@ export function generateDataSetsSchemas(): ListSchemaConfig {
       },
     });
 
-    // Tag
-    // ~~~
-    // dataSetsSchemas[ListName('Tag')] = list({
-    //   access: getIsDatasetAdmin(dataSetExtraFieldsSchema.slug),
-
-    //   ui: {
-    //     isHidden: (props) => !getIsDatasetAdmin(dataSetExtraFieldsSchema.slug)(props),
-    //   },
-    //   fields: {
-    //     name: text(),
-    //     textUnits: relationship({ ref: `${ListName('TextUnit')}.tags`, many: true }),
-    //   },
-    // });
-
     // Document
     // ~~~~~~~~
     const documentManager = new DocumentManager();
@@ -208,7 +194,7 @@ export function generateDataSetsSchemas(): ListSchemaConfig {
         documents: relationship({ ref: `${ListName('Document')}.medias`, many: true }),
         collections: relationship({ ref: `${ListName('Collection')}.medias`, many: true }),
         sources: relationship({ ref: `${ListName('Source')}.medias`, many: true }),
-        ...keystoneFields(dataSetExtraFieldsSchema.extraFieldsSchema?.Collection),
+        ...keystoneFields(dataSetExtraFieldsSchema.extraFieldsSchema?.Media),
       },
       hooks: {
         afterOperation: (params) => {

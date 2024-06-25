@@ -476,10 +476,14 @@
 			"ExtraFieldTypes": {
 				"type": "string",
 				"enum": [
-					"number",
 					"content",
 					"text",
-					"date"
+					"integer",
+					"float",
+					"url",
+					"date",
+					"datetime",
+					"json"
 				]
 			},
 			"FieldType": {
@@ -551,6 +555,9 @@
 					"slug": {
 						"type": "string"
 					},
+					"taskExport": {
+						"type": "string"
+					},
 					"extraFieldsSchema": {
 						"$ref": "#/components/schemas/ExtraFieldSchema"
 					},
@@ -612,6 +619,7 @@
 					"id",
 					"name",
 					"slug",
+					"taskExport",
 					"extraFieldsSchema",
 					"embeddingsModel",
 					"embeddingsUmapNNeighboors",

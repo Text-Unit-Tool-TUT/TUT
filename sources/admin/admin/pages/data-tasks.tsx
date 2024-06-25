@@ -39,6 +39,7 @@ export default function DataTasks() {
       }
     }
   }`),
+    { fetchPolicy: 'no-cache' },
   );
   useEffect(() => {
     if (selectedDataSet) localStorage.setItem(localStorageSelectedDataSetKey, selectedDataSet?.id);
