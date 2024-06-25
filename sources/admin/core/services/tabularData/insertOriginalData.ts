@@ -78,6 +78,13 @@ export async function insertOriginalDataFile(
                     (e) => e.dbName === extraField.fieldName,
                   );
                   if (generatedField) {
+                    importErrors.push({
+                      dataFileName: originalDataFileName as string,
+                      model: modelName,
+                      line: rowIndex,
+                      fields: [key],
+                      message: `Field "${generatedField.dbName}" has been ignored (technical field)`,
+                    });
                     return null; //[extraField.fieldName, castFieldValue(value, generatedField.field)];
                   }
 
