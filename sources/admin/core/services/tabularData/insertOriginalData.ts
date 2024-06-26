@@ -128,14 +128,13 @@ export async function insertOriginalDataFile(
               // handle parent_id
               if (
                 MANDATORY_MODEL_FIELDS[modelName].includes('parent_id') &&
-                !isNil(dataToInsert['parent_id'])
+                !isNil(dataToInsert['parent'])
               ) {
                 parentIdsRel.push({
                   source: `${dataToInsert['id']}`,
-                  target: `${dataToInsert['parent_id']}`,
+                  target: `${dataToInsert['parent']}`,
                 });
-                delete dataToInsert['parent_id'];
-                console.log('####', dataToInsert);
+                delete dataToInsert['parent'];
               }
 
               // insert media
@@ -184,7 +183,7 @@ export async function insertOriginalDataFile(
           parentIdsRel.map((link) => {
             return async () => {
               console.log('@@@@', modelName, link);
-              await updateOne(modelName, link.source, { parent_id: link.target });
+              await updateOne(modelName, link.source, { parent: link.target });
             };
           }),
         );
