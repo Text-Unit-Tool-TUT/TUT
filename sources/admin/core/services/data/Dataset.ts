@@ -166,6 +166,7 @@ export class DatasetManager {
 
       await dataSetManager.updateTaskStatus(dataset.id, 'taskIndexation', TaskStatusEnum.Success);
     } catch (e) {
+      console.error(e);
       await dataSetManager.updateTaskStatus(
         dataset.id,
         'taskIndexation',
@@ -362,6 +363,7 @@ export class DatasetManager {
           );
         }
       } catch (e) {
+        console.error(e);
         // Write status in DB
         await this.updateTaskStatus(
           id,
@@ -424,6 +426,7 @@ export class DatasetManager {
         throw new Error(`Can't insert: undefined original data filename into ${dataset.slug}`);
       }
     } catch (error) {
+      console.error(error);
       await this.updateTaskStatus(
         id,
         'taskDataImport',
@@ -662,6 +665,7 @@ export class DatasetManager {
 
       return zipFilePath;
     } catch (e) {
+      console.error(e);
       await this.updateTaskStatus(
         id,
         'taskExport',

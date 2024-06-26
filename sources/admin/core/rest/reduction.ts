@@ -30,6 +30,7 @@ export async function reduceEmbeddings(req: Request, res: Response) {
       res.status(404).send("DataSet can't be found");
     }
   } catch (error) {
+    console.error(error);
     await dataSetManager.updateTaskStatus(
       dataSetId,
       'taskReductionClustering',

@@ -56,8 +56,7 @@ abstract class AbstractDataManager<
     const tableExist = await this.postgres.isTableExist(this.getPgName(slug));
     if (tableExist) {
       const result = await this.getElasticPayload(slug);
-      console.log(`bulk insert ${result.length}`);
-      await this.elastic.bulkImport<ES>(indexName, result);
+      if (result.length > 0) await this.elastic.bulkImport<ES>(indexName, result);
     }
 
     // Update the alias and delete previous indices
