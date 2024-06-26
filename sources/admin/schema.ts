@@ -22,6 +22,7 @@ import { generateDataSetsSchemas } from './core/schema.dataset';
 import dataSetManager from './core/services/data/Dataset';
 import { DataSet, DataSetInSession } from './core/types';
 import { saveJson } from './core/utils/filesystem';
+import { scheduleRestart } from './core/utils/restart';
 import { slugify } from './core/utils/slugs';
 import { readOnlyFieldUI } from './core/utils/ui';
 import type { Lists } from '.keystone/types';
@@ -218,14 +219,11 @@ export const lists: Lists = {
       users: relationship({ ref: 'User.datasets', many: true }),
     },
     hooks: {
-      afterOperation: (params) => {
+      afterOperation: async (params) => {
         switch (params.operation) {
           case 'delete':
-            // enum on status is nullable on prisma mode not in our type => forcing cast
-            dataSetManager.delete(params.originalItem as unknown as DataSet).then(() => {
-              // we must restart for dataset sub-tables to disappear from admin
-              process.exit();
-            });
+            await dataSetManager.delete(params.originalItem as unknown as DataSet);
+            scheduleRestart(1000);
             break;
           default:
             if (params.originalItem) dataSetManager.index(params.originalItem.slug, false);
