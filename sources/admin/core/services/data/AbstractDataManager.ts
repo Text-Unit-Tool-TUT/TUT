@@ -195,8 +195,10 @@ abstract class AbstractDataManager<
       const A = 'Media' < this.modelName ? mediaId : modelId;
       const B = 'Media' < this.modelName ? modelId : mediaId;
 
-      const r = await this.postgres
-        .sql`INSERT INTO ${this.postgres.sql(many2manyDef.getTableName(slug))} ${this.postgres.sql({ A, B })}`;
+      const r = await this.postgres.sql`
+          INSERT INTO ${this.postgres.sql(many2manyDef.getTableName(slug))} ${this.postgres.sql({ A, B })}
+          ON CONFLICT ("A", "B") 
+            DO NOTHING`;
       return r;
     }
     throw new Error('Cant add Media to itself');
@@ -229,8 +231,10 @@ abstract class AbstractDataManager<
    * Insert one row
    */
   public async insertOne(slug: string, data: Record<string, ProcessedDataTypes>) {
-    const r = await this.postgres
-      .sql`INSERT INTO ${this.getPgName(slug)} ${this.postgres.sql(omit(data, ['medias']))}`;
+    const r = await this.postgres.sql`
+        INSERT INTO ${this.getPgName(slug)} ${this.postgres.sql(omit(data, ['medias']))}
+        ON CONFLICT ("id")
+          DO UPDATE SET ${this.postgres.sql(data, Object.keys(omit(data, ['id', 'medias'])))}`;
 
     // handle many to many with Media table
     if (this.modelName !== 'Media' && data.medias && Array.isArray(data.medias)) {
