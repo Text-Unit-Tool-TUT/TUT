@@ -75,6 +75,18 @@ export interface TextUnit {
 
 export type WithExtraFields<T> = T & Record<Exclude<string, keyof T>, ProcessedDataTypes>;
 
+export interface Source {
+  id: string;
+  label: string;
+}
+
+export interface Media {
+  id: string;
+  label: string;
+  alt?: string;
+  filepath: string;
+}
+
 export type TextUnitEs = Omit<
   TextUnit,
   'document' | 'collection' | 'source' | 'medias' | 'parent'
@@ -91,17 +103,13 @@ export type DocumentEs = Omit<Document, 'collection' | 'medias'> & {
   medias: WithExtraFields<Media>[];
 };
 
-export interface Source {
-  id: string;
-  label: string;
-}
+export type SourceEs = Source & {
+  medias: WithExtraFields<Media>[];
+};
 
-export interface Media {
-  id: string;
-  label: string;
-  alt?: string;
-  filepath: string;
-}
+export type CollectionEs = Collection & {
+  medias: WithExtraFields<Media>[];
+};
 
 export interface ImportReport {
   extraFields: Record<ModelNameType, Record<string, FieldType>>;

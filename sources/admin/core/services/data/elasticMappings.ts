@@ -9,10 +9,13 @@ const _getEsProperties = (
 ): Record<string, MappingProperty> => {
   return mapValues(extraFields, (field): MappingProperty => {
     switch (field.type) {
+      case 'datetime':
       case 'date':
         return { type: 'date' };
-      case 'number':
+      case 'float':
         return { type: 'float' };
+      case 'integer':
+        return { type: 'integer' };
       case 'content':
         return { type: 'text' };
       case 'text':
