@@ -1,6 +1,5 @@
 import { Dictionary, fromPairs, isNil, toPairs } from 'lodash';
 import postgres, { PostgresError } from 'postgres';
-import XLSX from 'xlsx';
 
 import {
   ExtraFieldSchema,
@@ -23,17 +22,26 @@ export async function insertOriginalDataFile(
     modelName: ModelNameType,
     dataRow: Dictionary<ProcessedDataTypes>,
   ) => Promise<postgres.RowList<postgres.Row[]>>,
+  updateOne: (
+    modelName: ModelNameType,
+    id: string,
+    dataToUpdate: Record<string, ProcessedDataTypes>,
+  ) => Promise<postgres.RowList<postgres.Row[]>>,
 ) {
   const { data, directory } = await readOriginalFile(originalDataFileName);
   const importErrors: ImportErrors[] = [];
   const importedRows = fromPairs(MODEL_NAMES.map((m) => [m, 0])) as Record<ModelNameType, number>;
   if (data) {
-    //TODO: tabular data management in dedicated service
-    // loop on model
-    // insertion strategy: leaf first to respect foreign key constraints
     await taskInSeries(
+      // For each model
+      // --------------
       MODEL_NAMES.map((modelName) => async (): Promise<void> => {
         const sheet = data[modelName];
+
+        // For each entity in the model
+        // --------------
+        // for model that has a parent_id field we track the link to import them at the end
+        const parentIdsRel: Array<{ source: string; target: string }> = [];
         await taskInSeries(
           sheet.map((row, rowIndex) => async () => {
             const dataToInsert = fromPairs(
@@ -72,8 +80,8 @@ export async function insertOriginalDataFile(
                   }
                   const extraField = castFieldKey(key);
 
-                  // Generated field (in case of importing an import)
-                  // we omit them
+                  // Generated field (in case of importing an export)
+                  // we omit them and warn the user
                   const generatedField = TEXTUNIT_FIELD_GENERATED.find(
                     (e) => e.dbName === extraField.fieldName,
                   );
@@ -85,7 +93,8 @@ export async function insertOriginalDataFile(
                       fields: [key],
                       message: `Field "${generatedField.dbName}" has been ignored (technical field)`,
                     });
-                    return null; //[extraField.fieldName, castFieldValue(value, generatedField.field)];
+                    //replace by `[extraField.fieldName, castFieldValue(value, generatedField.field)]` if you want to import them
+                    return null;
                   }
 
                   // extra fields
@@ -114,7 +123,22 @@ export async function insertOriginalDataFile(
                 })
                 .filter((pair): pair is [string, ProcessedDataTypes] => pair !== null),
             );
+
             try {
+              // handle parent_id
+              if (
+                MANDATORY_MODEL_FIELDS[modelName].includes('parent_id') &&
+                !isNil(dataToInsert['parent_id'])
+              ) {
+                parentIdsRel.push({
+                  source: `${dataToInsert['id']}`,
+                  target: `${dataToInsert['parent_id']}`,
+                });
+                delete dataToInsert['parent_id'];
+                console.log('####', dataToInsert);
+              }
+
+              // insert media
               if (modelName === 'Media' && typeof dataToInsert['filepath'] === 'string') {
                 const copyResult = await extractMediaFile(
                   directory,
@@ -133,6 +157,8 @@ export async function insertOriginalDataFile(
                   return;
                 }
               }
+
+              // insert data
               const result = await insertOne(modelName, dataToInsert);
               if (result.count === 0) throw new Error('Not found');
 
@@ -150,6 +176,16 @@ export async function insertOriginalDataFile(
                 });
               } else console.error(JSON.stringify(error, null, 2));
             }
+          }),
+        );
+
+        // import parent_id rels
+        await taskInSeries(
+          parentIdsRel.map((link) => {
+            return async () => {
+              console.log('@@@@', modelName, link);
+              await updateOne(modelName, link.source, { parent_id: link.target });
+            };
           }),
         );
       }),

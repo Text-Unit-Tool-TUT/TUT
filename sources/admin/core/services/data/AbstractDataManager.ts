@@ -243,6 +243,17 @@ abstract class AbstractDataManager<
 
     return r;
   }
+
+  /**
+   * Update one row
+   */
+  public async updateOne(slug: string, id: string, data: Record<string, ProcessedDataTypes>) {
+    const r = await this.postgres.sql`
+        UPDATE ${this.getPgName(slug)} 
+        SET ${this.postgres.sql(data, Object.keys(omit(data, ['id'])))}
+        WHERE id = ${id}`;
+    return r;
+  }
 }
 
 export default AbstractDataManager;

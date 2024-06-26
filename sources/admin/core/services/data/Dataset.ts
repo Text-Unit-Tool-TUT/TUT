@@ -391,6 +391,14 @@ export class DatasetManager {
           (modelName: ModelNameType, dataToInsert: Record<string, ProcessedDataTypes>) => {
             return this.dataManagers[modelName].insertOne(dataset.slug, dataToInsert);
           },
+          // delegate data insertion to dataManagers
+          (
+            modelName: ModelNameType,
+            id: string,
+            dataToUpdate: Record<string, ProcessedDataTypes>,
+          ) => {
+            return this.dataManagers[modelName].updateOne(dataset.slug, id, dataToUpdate);
+          },
         );
 
         const nbInserted = Object.keys(dataInserts).reduce((acc, curr) => {
