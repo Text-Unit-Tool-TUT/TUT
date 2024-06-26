@@ -1,5 +1,4 @@
 import { mapValues } from 'lodash';
-import XLSX from 'xlsx';
 
 import {
   ImportReport,
@@ -31,45 +30,46 @@ export const computeExtraFieldsFromOriginalFile = async (dataFileName: string) =
         return;
       } else {
         const sheet = data[model_name];
-
-        // check headers
-        const headers = Object.keys(sheet[0]);
-        const missingMandatoryFields = MANDATORY_MODEL_FIELDS[model_name].filter(
-          (f) => !headers.includes(f),
-        );
-        const extraFields = headers.filter(
-          (f) =>
-            !MANDATORY_MODEL_FIELDS[model_name].includes(f) &&
-            !(
-              model_name === 'TextUnit' &&
-              (TEXTUNIT_FIELD_GENERATED.map((e) => e.exportName).includes(f) ||
-                TEXTUNIT_FIELD_GENERATED.map((e) => e.dbName).includes(f))
-            ),
-        );
-        if (missingMandatoryFields.length > 0) {
-          report.headersErrors.push({
-            dataFileName,
-            model: model_name,
-            fields: missingMandatoryFields,
-            message: `${missingMandatoryFields.join(', ')} mandatory fields are missing`,
-          });
-          return;
-        }
-        extraFields.forEach((ef) => {
-          // parse extraField
-          try {
-            const extraField = castFieldKey(ef);
-            report.extraFields[model_name][extraField.fieldName] = extraField.fieldType;
-          } catch (error) {
-            if (error instanceof Error)
-              report.headersErrors.push({
-                dataFileName,
-                model: model_name,
-                fields: [ef],
-                message: error.message,
-              });
+        if (sheet.length > 0) {
+          // check headers
+          const headers = Object.keys(sheet[0]);
+          const missingMandatoryFields = MANDATORY_MODEL_FIELDS[model_name].filter(
+            (f) => !headers.includes(f),
+          );
+          const extraFields = headers.filter(
+            (f) =>
+              !MANDATORY_MODEL_FIELDS[model_name].includes(f) &&
+              !(
+                model_name === 'TextUnit' &&
+                (TEXTUNIT_FIELD_GENERATED.map((e) => e.exportName).includes(f) ||
+                  TEXTUNIT_FIELD_GENERATED.map((e) => e.dbName).includes(f))
+              ),
+          );
+          if (missingMandatoryFields.length > 0) {
+            report.headersErrors.push({
+              dataFileName,
+              model: model_name,
+              fields: missingMandatoryFields,
+              message: `${missingMandatoryFields.join(', ')} mandatory fields are missing`,
+            });
+            return;
           }
-        });
+          extraFields.forEach((ef) => {
+            // parse extraField
+            try {
+              const extraField = castFieldKey(ef);
+              report.extraFields[model_name][extraField.fieldName] = extraField.fieldType;
+            } catch (error) {
+              if (error instanceof Error)
+                report.headersErrors.push({
+                  dataFileName,
+                  model: model_name,
+                  fields: [ef],
+                  message: error.message,
+                });
+            }
+          });
+        }
       }
     });
     return report;

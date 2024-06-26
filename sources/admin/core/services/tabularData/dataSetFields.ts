@@ -17,13 +17,13 @@ export const keystoneFields = (
       case 'text':
         return text({ db: { isNullable: true } });
       case 'integer':
-        return integer();
+        return integer({ db: { isNullable: true } });
       case 'float':
-        return float();
+        return float({ db: { isNullable: true } });
       case 'date':
-        return isoDate();
+        return isoDate({ db: { isNullable: true } });
       case 'datetime':
-        return timestamp();
+        return timestamp({ db: { isNullable: true } });
       case 'json':
         return json();
       default:

@@ -1,7 +1,7 @@
 import { BaseFields } from '@keystone-6/core';
 import { json, select } from '@keystone-6/core/fields';
 import { BaseListTypeInfo } from '@keystone-6/core/types';
-import { isObject } from 'lodash';
+import { isArray, isObject } from 'lodash';
 
 import { DataSetInDataTasks } from '../../../admin/pages/data-tasks';
 import { hiddenFieldUI } from '../../utils/ui';
@@ -52,7 +52,7 @@ export function getDatasetTasksField(): BaseFields<BaseListTypeInfo> {
 /**
  * Given the response of the check format API, return a formatted list of found extra fields.
  */
-export function castTaskCheckFormatAPIResponse(
+export function castTaskCheckFormatAPIResponseForFields(
   data: unknown,
 ): Array<{ table: string; column: string; type: string; multiple: boolean }> {
   if (isObject(data)) {
@@ -76,6 +76,20 @@ export function castTaskCheckFormatAPIResponse(
     }
   }
   return [];
+}
+export function castTaskCheckFormatAPIResponseForError(
+  data: unknown,
+): null | Array<{ table: string; fields: string; message: string }> {
+  if (isObject(data)) {
+    if ('headersErrors' in data && isArray(data.headersErrors) && data.headersErrors.length > 0) {
+      return data.headersErrors.map((row) => ({
+        table: row.model,
+        fields: row.fields.join(', '),
+        message: row.message,
+      }));
+    }
+  }
+  return null;
 }
 
 export function isJson(str: string): boolean {

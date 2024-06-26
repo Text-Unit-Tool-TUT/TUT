@@ -1,10 +1,14 @@
 import axios from 'axios';
+import { isString } from 'lodash';
 
 import { ImportErrors, ImportReport } from '../../types';
 import { IFrame } from '../IFrame';
 import { SimpleDataTable } from '../SimpleDataTable';
 import { DatasetTaskType, TaskStatusEnum } from './type';
-import { castTaskCheckFormatAPIResponse } from './utils';
+import {
+  castTaskCheckFormatAPIResponseForError,
+  castTaskCheckFormatAPIResponseForFields,
+} from './utils';
 
 /**
  * List all available task we can perform on a dataset.
@@ -32,12 +36,28 @@ export const datasetTasks = [
       return resp.data;
     },
     parseSuccessData: (_dataset, data) => {
-      const fields = castTaskCheckFormatAPIResponse(data);
+      const fields = castTaskCheckFormatAPIResponseForFields(data);
       return <SimpleDataTable data={fields} />;
     },
     parseErrorData: (_dataset, data) => {
-      const fields = castTaskCheckFormatAPIResponse(data);
-      return <SimpleDataTable data={fields} />;
+      if (isString(data)) return <p>{data}</p>;
+      else {
+        const fields = castTaskCheckFormatAPIResponseForFields(data);
+        const errors = castTaskCheckFormatAPIResponseForError(data);
+        console.log(errors);
+        return (
+          <>
+            {errors && (
+              <>
+                <h4>Errors</h4>
+                <SimpleDataTable data={errors} />
+              </>
+            )}
+            <h4>Schema found</h4>
+            <SimpleDataTable data={fields} />
+          </>
+        );
+      }
     },
   } as DatasetTaskType<'taskCheckFormat', ImportReport>,
   {

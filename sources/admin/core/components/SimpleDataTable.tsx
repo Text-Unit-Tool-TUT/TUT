@@ -3,7 +3,7 @@ import { FC, useMemo } from 'react';
 
 export const SimpleDataTable: FC<{ data: unknown }> = ({ data }) => {
   const headers = useMemo(() => {
-    if (isArray(data) && data.length > 1) {
+    if (isArray(data) && data.length > 0) {
       return Object.keys(data[0]);
     }
     return [];

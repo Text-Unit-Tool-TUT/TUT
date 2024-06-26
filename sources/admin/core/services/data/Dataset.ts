@@ -1,5 +1,5 @@
 import { cp, rm } from 'fs/promises';
-import { isArray, isNil, merge, omit } from 'lodash';
+import { isArray, isNil, isString, merge, omit } from 'lodash';
 import xlsx from 'node-xlsx';
 import os from 'os';
 import path from 'path';
@@ -321,7 +321,10 @@ export class DatasetManager {
         .sql<any>`SELECT "taskLogs" FROM "DataSet" WHERE id=${id} LIMIT 1`;
       if (taskLogs[task] === undefined || taskLogs[task].status === TaskStatusEnum.Unknown) return;
     }
-    const entry = JSON.stringify({ status, data: JSON.stringify(data || '') });
+    const entry = JSON.stringify({
+      status,
+      data: isString(data || '') ? data || '' : JSON.stringify(data || ''),
+    });
     const result = await this.postgres.sql`
         UPDATE "DataSet" 
         SET 

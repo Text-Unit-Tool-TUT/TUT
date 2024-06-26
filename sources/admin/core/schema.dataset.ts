@@ -36,7 +36,7 @@ export function generateDataSetsSchemas(): ListSchemaConfig {
           !isServerAdmin(props) && !getIsDatasetAdmin(dataSetExtraFieldsSchema.slug)(props),
       },
       fields: {
-        label: text(),
+        label: text({ db: { isNullable: true } }),
         content: text({ validation: { isRequired: true }, ui: { displayMode: 'textarea' } }),
         vector: json({
           ui: {
@@ -91,7 +91,7 @@ export function generateDataSetsSchemas(): ListSchemaConfig {
         isHidden: (props) => !getIsDatasetAdmin(dataSetExtraFieldsSchema.slug)(props),
       },
       fields: {
-        label: text(),
+        label: text({ db: { isNullable: true } }),
         textUnits: relationship({ ref: `${ListName('TextUnit')}.source`, many: true }),
         medias: relationship({ ref: `${ListName('Media')}.sources`, many: true }),
         ...keystoneFields(dataSetExtraFieldsSchema.extraFieldsSchema?.Source),
@@ -120,7 +120,7 @@ export function generateDataSetsSchemas(): ListSchemaConfig {
         isHidden: (props) => !getIsDatasetAdmin(dataSetExtraFieldsSchema.slug)(props),
       },
       fields: {
-        label: text(),
+        label: text({ db: { isNullable: true } }),
         textUnits: relationship({ ref: `${ListName('TextUnit')}.document`, many: true }),
         collection: relationship({ ref: `${ListName('Collection')}.documents` }),
         medias: relationship({ ref: `${ListName('Media')}.documents`, many: true }),
@@ -149,7 +149,7 @@ export function generateDataSetsSchemas(): ListSchemaConfig {
         isHidden: (props) => !getIsDatasetAdmin(dataSetExtraFieldsSchema.slug)(props),
       },
       fields: {
-        label: text(),
+        label: text({ db: { isNullable: true } }),
         documents: relationship({ ref: `${ListName('Document')}.collection`, many: true }),
         medias: relationship({ ref: `${ListName('Media')}.collections`, many: true }),
         ...keystoneFields(dataSetExtraFieldsSchema.extraFieldsSchema?.Collection),
@@ -177,12 +177,12 @@ export function generateDataSetsSchemas(): ListSchemaConfig {
         isHidden: (props) => !getIsDatasetAdmin(dataSetExtraFieldsSchema.slug)(props),
       },
       fields: {
-        label: text(),
-        alt: text(),
+        label: text({ db: { isNullable: true } }),
+        alt: text({ db: { isNullable: true } }),
         // TODO: make filepath a keystone image
         // This would require to move the uploaded image into /datasetID folder in storage to make sure the file is deleted in cascade
         // This would also require to change the way we insert media in insertOriginalData.ts to respect keystone file storage (2-columns name-size)
-        filepath: text(),
+        filepath: text({ validation: { isRequired: true } }),
         type: select({
           options: [
             { value: 'image', label: 'image' },
