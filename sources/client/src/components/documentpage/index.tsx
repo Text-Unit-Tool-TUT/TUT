@@ -7,19 +7,22 @@ import { useLoaderData } from 'react-router-typesafe';
 
 import { useDatasetContext } from '../../core/context';
 import { getDatasetURL } from '../../core/router';
+import { arrayToTree } from '../../utils/tree';
 import { TextUnitMeta } from '../data/TextUnit';
 import NavBar from '../layout/NavBar';
+import TreeComponent from '../utils/TreeComponent';
 import { documentPageLoader } from './documentPageLoader';
 
 const DocumentPage: FC = () => {
   const { dataset } = useDatasetContext();
   const { unitId } = useParams();
-  const unitRefs = useRef<Record<string, HTMLParagraphElement>>({});
+  const unitRefs = useRef<Record<string, HTMLDivElement>>({});
   const [focusedTextUnit, setFocusedTextUnit] = useState<string | undefined>(undefined);
   const {
     document: { document: doc, textUnits },
   } = useLoaderData<typeof documentPageLoader>();
   const textUnitsDict = useMemo(() => keyBy(textUnits, 'id'), [textUnits]);
+  const textUnitsTree = useMemo(() => arrayToTree(textUnits), [textUnits]);
 
   const onScroll = useCallback(() => {
     const id = findKey(unitRefs.current, (dom) => {
@@ -85,27 +88,39 @@ const DocumentPage: FC = () => {
         </div>
 
         <div className="content-col">
-          <header className="container my-4 px-0">
-            <h1>{doc.label}</h1>
-            <p className="fs-4">Collection: {doc.collection.label}</p>
+          <header className="container my-4 sticky-top top-0 bg-white py-2 title">
+            <div className="row">
+              <h1>{doc.label}</h1>
+              <p className="fs-4 mb-0">Collection: {doc.collection.label}</p>
+            </div>
           </header>
 
           <main className="container">
             <section className="row">
-              {textUnits.map((textUnit) => (
-                <p
-                  key={textUnit.id}
-                  className={cx(
-                    'position-relative my-4 p-0',
-                    textUnit.id !== focusedTextUnit && 'text-muted',
-                  )}
-                  ref={(dom) => {
-                    if (dom) unitRefs.current[textUnit.id] = dom;
-                  }}
-                >
-                  {textUnit.content}
-                  {textUnit.id === focusedTextUnit && <div className="cursor"></div>}
-                </p>
+              {textUnitsTree.children?.map((tree, i) => (
+                <div key={i}>
+                  <TreeComponent
+                    tree={tree}
+                    renderTextUnit={(textUnit) => (
+                      <div
+                        key={textUnit.id}
+                        className={cx(
+                          'position-relative p-0 m-0 my-4',
+                          textUnit.id !== focusedTextUnit && 'text-muted',
+                        )}
+                        ref={(dom) => {
+                          if (dom) unitRefs.current[textUnit.id] = dom;
+                        }}
+                      >
+                        {textUnit.content}
+                        {textUnit.id === focusedTextUnit && <div className="cursor"></div>}
+                      </div>
+                    )}
+                    renderList={({ children }) => (
+                      <div className="border-start border-4 ps-3">{children}</div>
+                    )}
+                  />
+                </div>
               ))}
             </section>
           </main>

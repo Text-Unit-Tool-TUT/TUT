@@ -11,7 +11,6 @@ import { datasetLoader } from './datasetLoader';
 
 const DatasetRoot: FC = () => {
   const { dataset } = useLoaderData<typeof datasetLoader>();
-  console.log(dataset.extraFieldsSchema);
   const facets: Facet[] = useMemo(
     () => [
       {
