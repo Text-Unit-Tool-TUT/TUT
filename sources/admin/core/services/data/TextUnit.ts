@@ -81,4 +81,12 @@ export class TextUnitManager extends AbstractDataManager<TextUnit, TextUnitEs> {
 
     return textUnitEs;
   }
+
+  async partOfSameDocument(slug: string, ids: string[]): Promise<boolean> {
+    const result = await this.postgres.sql<{ parent: string; count: number }[]>`
+      SELECT document, count(*) as count FROM ${this.getPgName(slug)} WHERE id in ${this.postgres.sql(ids)} GROUP BY document
+    `;
+    console.log(result);
+    return result.length === 1;
+  }
 }

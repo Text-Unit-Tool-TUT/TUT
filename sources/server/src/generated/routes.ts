@@ -217,7 +217,7 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "type": {"ref":"ExtraFieldTypes","required":true},
-            "multiple": {"dataType":"enum","enums":[true]},
+            "multiple": {"dataType":"boolean"},
         },
         "additionalProperties": false,
     },

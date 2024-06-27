@@ -398,11 +398,19 @@ export class DatasetManager {
             return this.dataManagers[modelName].insertOne(dataset.slug, dataToInsert);
           },
           // delegate data insertion to dataManagers
-          (
+          async (
             modelName: ModelNameType,
             id: string,
             dataToUpdate: Record<string, ProcessedDataTypes>,
           ) => {
+            // Do check for TU if parent is in the same document
+            if (modelName === 'TextUnit' && 'parent' in dataToUpdate) {
+              const isValid = await this.textunitManager.partOfSameDocument(dataset.slug, [
+                id,
+                `${dataToUpdate['parent']}`,
+              ]);
+              if (!isValid) throw new Error();
+            }
             return this.dataManagers[modelName].updateOne(dataset.slug, id, dataToUpdate);
           },
         );

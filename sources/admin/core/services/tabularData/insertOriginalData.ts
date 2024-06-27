@@ -41,7 +41,12 @@ export async function insertOriginalDataFile(
         // For each entity in the model
         // --------------
         // for model that has a parent_id field we track the link to import them at the end
-        const parentIdsRel: Array<{ source: string; target: string }> = [];
+        const parentIdsRel: Array<{
+          source: string;
+          target: string;
+          documentId: string;
+          line: number;
+        }> = [];
         await taskInSeries(
           sheet.map((row, rowIndex) => async () => {
             const dataToInsert = fromPairs(
@@ -144,6 +149,8 @@ export async function insertOriginalDataFile(
                 parentIdsRel.push({
                   source: `${dataToInsert['id']}`,
                   target: `${dataToInsert['parent']}`,
+                  documentId: `${dataToInsert['parent']}`,
+                  line: rowIndex,
                 });
                 delete dataToInsert['parent'];
               }
@@ -193,7 +200,17 @@ export async function insertOriginalDataFile(
         await taskInSeries(
           parentIdsRel.map((link) => {
             return async () => {
-              await updateOne(modelName, link.source, { parent: link.target });
+              try {
+                await updateOne(modelName, link.source, { parent: link.target });
+              } catch (e) {
+                importErrors.push({
+                  dataFileName: originalDataFileName as string,
+                  model: modelName,
+                  line: link.line,
+                  fields: ['parent_id'],
+                  message: 'parent is not in the same document',
+                });
+              }
             };
           }),
         );

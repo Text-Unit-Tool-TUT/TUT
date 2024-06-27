@@ -532,11 +532,7 @@
 						"$ref": "#/components/schemas/ExtraFieldTypes"
 					},
 					"multiple": {
-						"type": "boolean",
-						"enum": [
-							true
-						],
-						"nullable": false
+						"type": "boolean"
 					}
 				},
 				"required": [
