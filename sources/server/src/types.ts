@@ -1,7 +1,12 @@
-import { DataSetEs, DocumentEs, TextUnitEs } from '@tut/admin/core/types';
+import { DataSetEs, DocumentEs, SourceEs, TextUnitEs } from '@tut/admin/core/types';
 
 export interface FullDocument {
   document: DocumentEs;
+  textUnits: TextUnitEs[];
+}
+
+export interface FullSource {
+  source: SourceEs;
   textUnits: TextUnitEs[];
 }
 
@@ -25,4 +30,4 @@ export type ContentFilter = {
 };
 export type Filter = NumberFilter | DateFilter | TextFilter | ContentFilter;
 
-export { DataSetEs, DocumentEs, TextUnitEs };
+export { DataSetEs, DocumentEs, TextUnitEs, SourceEs };

@@ -5,6 +5,8 @@ import { TsoaRoute, fetchMiddlewares, ExpressTemplateService } from '@tsoa/runti
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { TextUnitsController } from './../textUnits/textUnitsController';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+import { SourcesController } from './../sources/sourcesController';
+// WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { DocumentsController } from './../documents/documentsController';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { DatasetsController } from './../datasets/datasetsController';
@@ -164,6 +166,20 @@ const models: TsoaRoute.Models = {
     "Record_string.Filter_": {
         "dataType": "refAlias",
         "type": {"dataType":"nestedObjectLiteral","nestedProperties":{},"additionalProperties":{"ref":"Filter"},"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "SourceEs": {
+        "dataType": "refAlias",
+        "type": {"dataType":"intersection","subSchemas":[{"ref":"Source"},{"dataType":"nestedObjectLiteral","nestedProperties":{"medias":{"dataType":"array","array":{"dataType":"refAlias","ref":"WithExtraFields_Media_"},"required":true}}}],"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "FullSource": {
+        "dataType": "refObject",
+        "properties": {
+            "source": {"ref":"SourceEs","required":true},
+            "textUnits": {"dataType":"array","array":{"dataType":"refAlias","ref":"TextUnitEs"},"required":true},
+        },
+        "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "Pick_Document.Exclude_keyofDocument.collection-or-medias__": {
@@ -357,6 +373,37 @@ export function RegisterRoutes(app: Router) {
 
               await templateService.apiHandler({
                 methodName: 'textUnitsPositions',
+                controller,
+                response,
+                next,
+                validatedArgs,
+                successStatus: undefined,
+              });
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.get('/api/sources/:datasetSlug/:sourceId',
+            ...(fetchMiddlewares<RequestHandler>(SourcesController)),
+            ...(fetchMiddlewares<RequestHandler>(SourcesController.prototype.getSource)),
+
+            async function SourcesController_getSource(request: ExRequest, response: ExResponse, next: any) {
+            const args: Record<string, TsoaRoute.ParameterSchema> = {
+                    datasetSlug: {"in":"path","name":"datasetSlug","required":true,"dataType":"string"},
+                    sourceId: {"in":"path","name":"sourceId","required":true,"dataType":"string"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = templateService.getValidatedArgs({ args, request, response });
+
+                const controller = new SourcesController();
+
+              await templateService.apiHandler({
+                methodName: 'getSource',
                 controller,
                 response,
                 next,
