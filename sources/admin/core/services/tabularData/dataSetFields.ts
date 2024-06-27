@@ -34,9 +34,7 @@ export const keystoneFields = (
   return extraModel;
 };
 
-export function castFieldValue(_value: unknown, spec: FieldType): ProcessedDataTypes {
-  // cast to string
-  const value = typeof _value === 'number' ? '' + _value : _value;
+export function castFieldValue(value: unknown, spec: FieldType): ProcessedDataTypes {
   //TODO: put separator configuration somewhere. In dataset?
   let values: string[] | number[] = [];
   if (spec.multiple) {
@@ -52,9 +50,7 @@ export function castFieldValue(_value: unknown, spec: FieldType): ProcessedDataT
     case 'float':
       values = values.map((v) => {
         const n = +v;
-        if (!isNumber(n) || isNaN(n))
-          //TODO: use custom error
-          throw new Error(`value ${value} is not a valid float number`);
+        if (!isNumber(n) || isNaN(n)) throw new Error(`value ${value} is not a valid float number`);
         return n;
       });
       break;
@@ -62,7 +58,6 @@ export function castFieldValue(_value: unknown, spec: FieldType): ProcessedDataT
       values = values.map((v) => {
         const n = +v;
         if (!isNumber(n) || isNaN(n) || !isInteger(n))
-          //TODO: use custom error
           throw new Error(`value ${value} is not a valid number`);
         return n;
       });
@@ -78,8 +73,8 @@ export function castFieldValue(_value: unknown, spec: FieldType): ProcessedDataT
         }
       });
   }
-  const result = spec.multiple ? values : values[0] || null;
-  return result;
+  const result = spec.multiple ? values : values[0];
+  return isNil(result) ? null : result;
 }
 
 export function castFieldKey(key: string): { fieldName: string; fieldType: FieldType } {

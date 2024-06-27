@@ -1,5 +1,5 @@
 import { ListSchemaConfig, list } from '@keystone-6/core';
-import { float, json, relationship, select, text } from '@keystone-6/core/fields';
+import { float, integer, json, relationship, select, text } from '@keystone-6/core/fields';
 import { keys, values } from 'lodash';
 
 import { getIsDatasetAdmin, isServerAdmin } from './auth';
@@ -38,6 +38,7 @@ export function generateDataSetsSchemas(): ListSchemaConfig {
       fields: {
         label: text({ db: { isNullable: true } }),
         content: text({ validation: { isRequired: true }, ui: { displayMode: 'textarea' } }),
+        indexInDocument: integer({ validation: { isRequired: true } }),
         vector: json({
           ui: {
             ...readOnlyFieldUI,

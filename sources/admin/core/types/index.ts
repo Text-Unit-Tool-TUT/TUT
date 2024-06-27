@@ -143,7 +143,7 @@ export const EXTRA_FIELD_TYPES_STR = EXTRA_FIELD_TYPES as unknown as string[];
 export type ExtraFieldTypes = (typeof EXTRA_FIELD_TYPES)[number];
 export interface FieldType {
   type: ExtraFieldTypes;
-  multiple?: true;
+  multiple?: boolean;
 }
 export type ProcessedDataTypes = string | number | string[] | number[] | null;
 
@@ -164,6 +164,7 @@ export const MANDATORY_MODEL_FIELDS: Record<ModelNameType, string[]> = {
     'label',
     'content',
     'tags',
+    'indexInDocument',
     // those Foreign Key fields will be renamed without the '_id' suffix to meet Keystone schema
     'document_id',
     'source_id',

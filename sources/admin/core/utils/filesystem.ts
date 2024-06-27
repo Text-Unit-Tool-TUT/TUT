@@ -49,3 +49,12 @@ export async function zipFolder(folderPath: string, filePath: string): Promise<v
     archive.finalize();
   });
 }
+
+export async function folderExists(foldertPath: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    fs.lstat(foldertPath, (error, stats) => {
+      if (error || !stats) resolve(false);
+      else resolve(stats.isDirectory());
+    });
+  });
+}

@@ -1,3 +1,4 @@
+import fs from 'fs';
 import { cp, rm } from 'fs/promises';
 import { isArray, isNil, isString, merge, omit } from 'lodash';
 import xlsx from 'node-xlsx';
@@ -19,7 +20,7 @@ import {
   TEXTUNIT_FIELD_GENERATED,
 } from '../../types';
 import { taskInSeries } from '../../utils/async';
-import { saveBuffer, zipFolder } from '../../utils/filesystem';
+import { folderExists, saveBuffer, zipFolder } from '../../utils/filesystem';
 import { ElasticSearch } from '../db/Elasticsearch';
 import { Postgres } from '../db/Postgres';
 import { computeExtraFieldsFromOriginalFile } from '../tabularData/computeExtraFieldsFromOriginalFile';
@@ -642,12 +643,17 @@ export class DatasetManager {
       await saveBuffer(xlsx.build(excelData), `${dirPath}/data.xlsx`);
 
       // Copy medias
-      await this.updateTaskStatus(id, 'taskExport', TaskStatusEnum.InProgress, `Copying medias...`);
-      await cp(
-        `${process.env.DATA_FOLDER || './data'}/media/${dataset.id}/medias`,
-        `${dirPath}/medias`,
-        { recursive: true },
-      );
+      const mediaPath = `${process.env.DATA_FOLDER || './data'}/media/${dataset.id}/medias`;
+      const fodlerExist = await folderExists(mediaPath);
+      if (fodlerExist) {
+        await this.updateTaskStatus(
+          id,
+          'taskExport',
+          TaskStatusEnum.InProgress,
+          `Copying medias...`,
+        );
+        await cp(mediaPath, `${dirPath}/medias`, { recursive: true });
+      }
 
       // Make a zip
       await this.updateTaskStatus(

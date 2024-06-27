@@ -74,6 +74,17 @@ export async function insertOriginalDataFile(
                             multiple: true,
                           }),
                         ];
+                      case 'indexInDocument':
+                        return [
+                          'indexInDocument',
+                          castFieldValue(
+                            isNil(value) || `${value}`.trim() === '' ? rowIndex : value,
+                            {
+                              type: 'integer',
+                              multiple: false,
+                            },
+                          ),
+                        ];
                       default:
                         return [key, isNil(value) ? null : `${value}`];
                     }
@@ -121,7 +132,7 @@ export async function insertOriginalDataFile(
                   //unexpected key => omit
                   return null;
                 })
-                .filter((pair): pair is [string, ProcessedDataTypes] => pair !== null),
+                .filter((pair): pair is [string, ProcessedDataTypes] => !isNil(pair)),
             );
 
             try {
@@ -182,7 +193,6 @@ export async function insertOriginalDataFile(
         await taskInSeries(
           parentIdsRel.map((link) => {
             return async () => {
-              console.log('@@@@', modelName, link);
               await updateOne(modelName, link.source, { parent: link.target });
             };
           }),

@@ -70,6 +70,9 @@ export async function getModelESMappings(
               analyzer: 'TopAnalyzer',
               search_analyzer: 'TopAnalyzer',
             },
+            indexInDocument: {
+              type: 'integer',
+            },
             vector: {
               type: 'dense_vector',
               dims: 96,
