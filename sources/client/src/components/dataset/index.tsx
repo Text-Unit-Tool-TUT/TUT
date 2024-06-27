@@ -8,7 +8,7 @@ import { getDatasetURL } from '../../core/router';
 import { TextUnitEs } from '../../types';
 import { searchToState, stateToSearch } from '../../utils/queries';
 import { getAsyncMemoData, useAsyncMemo } from '../../utils/useAsyncMemo';
-import TextUnitLight from '../data/TextUnitLight';
+import { TextUnitLight } from '../data/TextUnit';
 import NavBar from '../layout/NavBar';
 import InfiniteScroll from '../utils/InfiniteList';
 import Facets from './Facets';

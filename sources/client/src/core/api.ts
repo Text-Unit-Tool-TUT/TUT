@@ -181,3 +181,18 @@ export async function loadSource({
   if (res.data && !res.error) return res.data;
   else throw new ApiError(res.error);
 }
+
+export async function loadCollection({
+  datasetSlug,
+  collectionId,
+}: {
+  datasetSlug: string;
+  collectionId: string;
+}) {
+  const res = await api.GET('/api/collections/{datasetSlug}/{collectionId}', {
+    params: { path: { datasetSlug, collectionId } },
+  });
+
+  if (res.data && !res.error) return res.data;
+  else throw new ApiError(res.error);
+}

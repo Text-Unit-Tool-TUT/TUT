@@ -29,6 +29,9 @@ export interface paths {
   "/api/datasets/{datasetSlug}": {
     get: operations["GetDataset"];
   };
+  "/api/collections/{datasetSlug}/{collectionId}": {
+    get: operations["GetCollection"];
+  };
 }
 
 export type webhooks = Record<string, never>;
@@ -205,6 +208,13 @@ export interface components {
     /** @description Construct a type with the properties of T except for those in type K. */
     "Omit_DataSet.taskLogs-or-originalData_filename-or-originalData_filesize-or-taskReset-or-taskCheckFormat-or-taskDataImport-or-taskEmbeddings-or-taskReductionClustering-or-taskIndexation_": components["schemas"]["Pick_DataSet.Exclude_keyofDataSet.taskLogs-or-originalData_filename-or-originalData_filesize-or-taskReset-or-taskCheckFormat-or-taskDataImport-or-taskEmbeddings-or-taskReductionClustering-or-taskIndexation__"];
     DataSetEs: components["schemas"]["Omit_DataSet.taskLogs-or-originalData_filename-or-originalData_filesize-or-taskReset-or-taskCheckFormat-or-taskDataImport-or-taskEmbeddings-or-taskReductionClustering-or-taskIndexation_"];
+    CollectionEs: components["schemas"]["Collection"] & {
+      medias: components["schemas"]["WithExtraFields_Media_"][];
+    };
+    FullCollection: {
+      collection: components["schemas"]["CollectionEs"];
+      textUnits: components["schemas"]["TextUnitEs"][];
+    };
   };
   responses: {
   };
@@ -377,6 +387,22 @@ export interface operations {
       200: {
         content: {
           "application/json": components["schemas"]["DataSetEs"];
+        };
+      };
+    };
+  };
+  GetCollection: {
+    parameters: {
+      path: {
+        datasetSlug: string;
+        collectionId: string;
+      };
+    };
+    responses: {
+      /** @description Ok */
+      200: {
+        content: {
+          "application/json": components["schemas"]["FullCollection"];
         };
       };
     };

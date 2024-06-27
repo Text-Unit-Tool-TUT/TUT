@@ -7,7 +7,7 @@ import { useLoaderData } from 'react-router-typesafe';
 
 import { useDatasetContext } from '../../core/context';
 import { getDatasetURL } from '../../core/router';
-import TextUnitMeta from '../data/TextUnitMeta';
+import { TextUnitMeta } from '../data/TextUnit';
 import NavBar from '../layout/NavBar';
 import { documentPageLoader } from './documentPageLoader';
 

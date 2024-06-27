@@ -2,6 +2,8 @@ import { createBrowserRouter } from 'react-router-dom';
 
 import AboutPage from '../components/aboutpage';
 import { aboutPageLoader } from '../components/aboutpage/aboutPageLoader';
+import CollectionPage from '../components/collectionpage';
+import { collectionPageLoader } from '../components/collectionpage/collectionPageLoader';
 import Dataset from '../components/dataset';
 import DatasetRoot from '../components/dataset/DatasetRoot';
 import { datasetLoader } from '../components/dataset/datasetLoader';
@@ -27,6 +29,10 @@ export function getTextUnitURL(dataset: string, document: string, unitId?: strin
 
 export function getSourceURL(dataset: string, source: string) {
   return `/${dataset}/source/${source}`;
+}
+
+export function getCollectionURL(dataset: string, collection: string) {
+  return `/${dataset}/collection/${collection}`;
 }
 
 export function getRouter() {
@@ -67,6 +73,11 @@ export function getRouter() {
           path: getSourceURL(':datasetSlug', ':sourceId'),
           element: <SourcePage />,
           loader: sourcePageLoader,
+        },
+        {
+          path: getCollectionURL(':datasetSlug', ':collectionId'),
+          element: <CollectionPage />,
+          loader: collectionPageLoader,
         },
       ],
     },

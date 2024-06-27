@@ -15,5 +15,6 @@ export const MediaGallery: FC<{ medias: Media[] }> = ({ medias }) => {
       })),
     [medias],
   );
-  return <ImageGallery showBullets showPlayButton={false} items={items} />;
+
+  return items.length ? <ImageGallery showBullets showPlayButton={false} items={items} /> : null;
 };

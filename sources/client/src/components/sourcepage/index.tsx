@@ -4,7 +4,8 @@ import { useLoaderData } from 'react-router-typesafe';
 
 import { useDatasetContext } from '../../core/context';
 import { getDatasetURL } from '../../core/router';
-import TextUnitLight from '../data/TextUnitLight';
+import { MediaGallery } from '../MediaGallery';
+import { TextUnitLight } from '../data/TextUnit';
 import NavBar from '../layout/NavBar';
 import { sourcePageLoader } from './sourcePageLoader';
 
@@ -41,7 +42,7 @@ const SourcePage: FC = () => {
         </nav>
       </header>
 
-      <header className="container my-4 px-0">
+      <header className="container my-4">
         <h1>{label}</h1>
       </header>
 
@@ -64,16 +65,11 @@ const SourcePage: FC = () => {
           ))}
         </section>
 
-        <section className="row">
+        <section className="row mb-5">
           <h2 className="mb-4">
             {medias.length} {medias.length > 1 ? 'Medias' : 'Media'}
           </h2>
-          {medias.map((media) => (
-            <article className="mb-4" key={media.id}>
-              <p className="m-0">{media.label}</p>
-              <img src={media.filepath} alt={media.alt} />
-            </article>
-          ))}
+          <MediaGallery medias={medias} />
         </section>
       </main>
     </>
