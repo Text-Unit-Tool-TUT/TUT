@@ -18,6 +18,7 @@ export class SourcesService {
         },
         { index: `${datasetSlug}_textunit` },
         {
+          size: 1000,
           query: {
             term: {
               'source.id': {

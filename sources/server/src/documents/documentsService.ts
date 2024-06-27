@@ -18,6 +18,8 @@ export class DocumentsService {
         },
         { index: `${datasetSlug}_textunit` },
         {
+          size: 1000,
+          // sort: 'indexInDocument',
           query: {
             term: {
               'document.id': {

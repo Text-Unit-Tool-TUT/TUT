@@ -18,6 +18,7 @@ export class CollectionsService {
         },
         { index: `${datasetSlug}_textunit` },
         {
+          size: 1000,
           query: {
             term: {
               'collection.id': {
