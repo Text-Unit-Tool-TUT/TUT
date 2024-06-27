@@ -156,7 +156,7 @@ export const datasetTasks = [
   {
     id: 'taskExport',
     label: 'Export',
-    description: <p>This action the whole dataset, with all the computed field</p>,
+    description: <p>This action export the whole dataset, with all the computed field</p>,
     isDisabled: (dataset) => dataset.taskDataImport !== TaskStatusEnum.Success,
     action: async (dataset) => {
       const resp = await axios.get<{ link: string }>(`/admin/api/rest/export/${dataset.id}`);

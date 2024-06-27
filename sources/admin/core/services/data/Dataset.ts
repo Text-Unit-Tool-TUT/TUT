@@ -413,6 +413,9 @@ export class DatasetManager {
             }
             return this.dataManagers[modelName].updateOne(dataset.slug, id, dataToUpdate);
           },
+          async (log: string) => {
+            await this.updateTaskStatus(id, 'taskDataImport', TaskStatusEnum.InProgress, log);
+          },
         );
 
         const nbInserted = Object.keys(dataInserts).reduce((acc, curr) => {

@@ -27,6 +27,7 @@ export async function insertOriginalDataFile(
     id: string,
     dataToUpdate: Record<string, ProcessedDataTypes>,
   ) => Promise<postgres.RowList<postgres.Row[]>>,
+  logProgress: (log: string) => Promise<void>,
 ) {
   const { data, directory } = await readOriginalFile(originalDataFileName);
   const importErrors: ImportErrors[] = [];
@@ -37,6 +38,7 @@ export async function insertOriginalDataFile(
       // --------------
       MODEL_NAMES.map((modelName) => async (): Promise<void> => {
         const sheet = data[modelName];
+        logProgress(`Importing ${sheet.length} ${modelName}s ...`);
 
         // For each entity in the model
         // --------------
@@ -49,6 +51,8 @@ export async function insertOriginalDataFile(
         }> = [];
         await taskInSeries(
           sheet.map((row, rowIndex) => async () => {
+            if (rowIndex % 100 === 0)
+              logProgress(`Importing ${rowIndex} on ${sheet.length} ${modelName}s ...`);
             const dataToInsert = fromPairs(
               toPairs(row)
                 .map(([key, value]): [string, ProcessedDataTypes] | null => {
