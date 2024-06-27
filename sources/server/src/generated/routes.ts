@@ -10,6 +10,8 @@ import { SourcesController } from './../sources/sourcesController';
 import { DocumentsController } from './../documents/documentsController';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { DatasetsController } from './../datasets/datasetsController';
+// WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+import { CollectionsController } from './../collections/collectionsController';
 import type { Request as ExRequest, Response as ExResponse, RequestHandler, Router } from 'express';
 
 
@@ -248,6 +250,20 @@ const models: TsoaRoute.Models = {
     "DataSetEs": {
         "dataType": "refAlias",
         "type": {"ref":"Omit_DataSet.taskLogs-or-originalData_filename-or-originalData_filesize-or-taskReset-or-taskCheckFormat-or-taskDataImport-or-taskEmbeddings-or-taskReductionClustering-or-taskIndexation_","validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CollectionEs": {
+        "dataType": "refAlias",
+        "type": {"dataType":"intersection","subSchemas":[{"ref":"Collection"},{"dataType":"nestedObjectLiteral","nestedProperties":{"medias":{"dataType":"array","array":{"dataType":"refAlias","ref":"WithExtraFields_Media_"},"required":true}}}],"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "FullCollection": {
+        "dataType": "refObject",
+        "properties": {
+            "collection": {"ref":"CollectionEs","required":true},
+            "textUnits": {"dataType":"array","array":{"dataType":"refAlias","ref":"TextUnitEs"},"required":true},
+        },
+        "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 };
@@ -494,6 +510,37 @@ export function RegisterRoutes(app: Router) {
 
               await templateService.apiHandler({
                 methodName: 'getDataset',
+                controller,
+                response,
+                next,
+                validatedArgs,
+                successStatus: undefined,
+              });
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.get('/api/collections/:datasetSlug/:collectionId',
+            ...(fetchMiddlewares<RequestHandler>(CollectionsController)),
+            ...(fetchMiddlewares<RequestHandler>(CollectionsController.prototype.getCollection)),
+
+            async function CollectionsController_getCollection(request: ExRequest, response: ExResponse, next: any) {
+            const args: Record<string, TsoaRoute.ParameterSchema> = {
+                    datasetSlug: {"in":"path","name":"datasetSlug","required":true,"dataType":"string"},
+                    collectionId: {"in":"path","name":"collectionId","required":true,"dataType":"string"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = templateService.getValidatedArgs({ args, request, response });
+
+                const controller = new CollectionsController();
+
+              await templateService.apiHandler({
+                methodName: 'getCollection',
                 controller,
                 response,
                 next,

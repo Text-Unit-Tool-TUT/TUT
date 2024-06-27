@@ -687,6 +687,46 @@
 			},
 			"DataSetEs": {
 				"$ref": "#/components/schemas/Omit_DataSet.taskLogs-or-originalData_filename-or-originalData_filesize-or-taskReset-or-taskCheckFormat-or-taskDataImport-or-taskEmbeddings-or-taskReductionClustering-or-taskIndexation_"
+			},
+			"CollectionEs": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/Collection"
+					},
+					{
+						"properties": {
+							"medias": {
+								"items": {
+									"$ref": "#/components/schemas/WithExtraFields_Media_"
+								},
+								"type": "array"
+							}
+						},
+						"required": [
+							"medias"
+						],
+						"type": "object"
+					}
+				]
+			},
+			"FullCollection": {
+				"properties": {
+					"collection": {
+						"$ref": "#/components/schemas/CollectionEs"
+					},
+					"textUnits": {
+						"items": {
+							"$ref": "#/components/schemas/TextUnitEs"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"collection",
+					"textUnits"
+				],
+				"type": "object",
+				"additionalProperties": false
 			}
 		},
 		"securitySchemes": {}
@@ -1059,6 +1099,42 @@
 					{
 						"in": "path",
 						"name": "datasetSlug",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/api/collections/{datasetSlug}/{collectionId}": {
+			"get": {
+				"operationId": "GetCollection",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/FullCollection"
+								}
+							}
+						}
+					}
+				},
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "datasetSlug",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "path",
+						"name": "collectionId",
 						"required": true,
 						"schema": {
 							"type": "string"
