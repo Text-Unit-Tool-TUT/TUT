@@ -1,28 +1,53 @@
-import cx from 'classnames';
 import { truncate } from 'lodash';
 import { FC, useMemo } from 'react';
 import { FaLink } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
 
 import { useDatasetContext } from '../../core/context';
-import { getTextUnitURL } from '../../core/router';
-import { TextUnitEs } from '../../types';
+import { getDocumentURL, getSourceURL, getTextUnitURL } from '../../core/router';
+import { BadgeType, TextUnitEs } from '../../types';
+import Badge from '../utils/Badge';
 
-const TextUnitLight: FC<{ datasetSlug: string; textUnit: TextUnitEs }> = ({
-  datasetSlug,
-  textUnit,
-}) => {
+const TextUnitLight: FC<{
+  datasetSlug: string;
+  textUnit: TextUnitEs;
+  noSourceBadge?: boolean;
+  noDocumentBadge?: boolean;
+}> = ({ datasetSlug, textUnit, noSourceBadge, noDocumentBadge }) => {
   const { translate } = useDatasetContext();
-  const badges: { label?: string; value: string; className?: string }[] = useMemo(
+  const badges: BadgeType[] = useMemo(
     () => [
-      {
-        label: translate('Source'),
-        value: textUnit.source.label || textUnit.source.id,
-      },
-      { label: translate('Document'), value: textUnit.document.label },
+      ...(noSourceBadge
+        ? []
+        : [
+            {
+              label: translate('Source'),
+              value: textUnit.source.label || textUnit.source.id,
+              link: getSourceURL(datasetSlug, textUnit.source.id),
+            },
+          ]),
+      ...(noDocumentBadge
+        ? []
+        : [
+            {
+              label: translate('Document'),
+              value: textUnit.document.label,
+              link: getDocumentURL(datasetSlug, textUnit.document.id),
+            },
+          ]),
       ...(textUnit.tags || []).map((tag) => ({ value: tag })),
     ],
-    [translate, textUnit.document.label, textUnit.source.id, textUnit.source.label, textUnit.tags],
+    [
+      noSourceBadge,
+      translate,
+      textUnit.source.label,
+      textUnit.source.id,
+      textUnit.document.label,
+      textUnit.document.id,
+      textUnit.tags,
+      datasetSlug,
+      noDocumentBadge,
+    ],
   );
 
   return (
@@ -30,17 +55,8 @@ const TextUnitLight: FC<{ datasetSlug: string; textUnit: TextUnitEs }> = ({
       <p className="m-0">{truncate(textUnit.content, { length: 150, separator: ' ' })}</p>
 
       <ul className="list-unstyled m-0">
-        {badges.map(({ label, value, className }, i) => (
-          <span
-            key={i}
-            className={cx(
-              'badge rounded-pill me-2',
-              className || 'text-primary border border-primary',
-            )}
-          >
-            {label && <span className="opacity-50">{label}: </span>}
-            {value}
-          </span>
+        {badges.map((badgeData, i) => (
+          <Badge key={i} {...badgeData} />
         ))}
       </ul>
       <Link

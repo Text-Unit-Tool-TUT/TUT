@@ -23,6 +23,8 @@ export type Filter = components['schemas']['Filter'];
 export type FiltersCollections = Record<string, Filter>;
 export type FilterState = { query?: string; filters?: FiltersCollections };
 
+export type BadgeType = { label?: string; value: string; className?: string; link?: string };
+
 export type Facet = {
   type: string;
   multiple?: boolean;

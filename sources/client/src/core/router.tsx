@@ -10,6 +10,8 @@ import { documentPageLoader } from '../components/documentpage/documentPageLoade
 import { Error } from '../components/error';
 import HomePage from '../components/homepage';
 import { homePageLoader } from '../components/homepage/homePageLoader';
+import SourcePage from '../components/sourcepage';
+import { sourcePageLoader } from '../components/sourcepage/sourcePageLoader';
 
 export function getDatasetURL(datasetSlug: string, search?: string) {
   return `/${datasetSlug}${search ? `?${search}` : ''}`;
@@ -21,6 +23,10 @@ export function getDocumentURL(dataset: string, document: string) {
 
 export function getTextUnitURL(dataset: string, document: string, unitId?: string) {
   return `${getDocumentURL(dataset, document)}/textunit/${unitId}`;
+}
+
+export function getSourceURL(dataset: string, source: string) {
+  return `/${dataset}/source/${source}`;
 }
 
 export function getRouter() {
@@ -56,6 +62,11 @@ export function getRouter() {
           path: getTextUnitURL(':datasetSlug', ':documentId', ':unitId'),
           element: <DocumentPage />,
           loader: documentPageLoader,
+        },
+        {
+          path: getSourceURL(':datasetSlug', ':sourceId'),
+          element: <SourcePage />,
+          loader: sourcePageLoader,
         },
       ],
     },

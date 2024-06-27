@@ -17,6 +17,9 @@ export interface paths {
   "/api/textUnits/positions/{datasetId}": {
     get: operations["TextUnitsPositions"];
   };
+  "/api/sources/{datasetSlug}/{sourceId}": {
+    get: operations["GetSource"];
+  };
   "/api/documents/{datasetSlug}/{documentId}": {
     get: operations["GetDocument"];
   };
@@ -37,7 +40,6 @@ export interface components {
       id: string;
       label: string;
       content: string;
-      indexInDocument: string;
       vector: number[];
       tags: string[];
     };
@@ -69,6 +71,8 @@ export interface components {
     Media: {
       id: string;
       label: string;
+      alt?: string;
+      filepath: string;
     };
     /** @description Construct a type with a set of properties K of type T */
     "Record_Exclude_string.keyofMedia_.ProcessedDataTypes_": Record<string, never>;
@@ -77,7 +81,6 @@ export interface components {
       id: string;
       label: string;
       content: string;
-      indexInDocument: string;
       vector: number[];
       document: string;
       source: string;
@@ -126,6 +129,13 @@ export interface components {
     "Record_string.Filter_": {
       [key: string]: components["schemas"]["Filter"];
     };
+    SourceEs: components["schemas"]["Source"] & {
+      medias: components["schemas"]["WithExtraFields_Media_"][];
+    };
+    FullSource: {
+      source: components["schemas"]["SourceEs"];
+      textUnits: components["schemas"]["TextUnitEs"][];
+    };
     /** @description From T, pick a set of properties whose keys are in the union K */
     "Pick_Document.Exclude_keyofDocument.collection-or-medias__": {
       id: string;
@@ -143,10 +153,8 @@ export interface components {
       document: components["schemas"]["DocumentEs"];
       textUnits: components["schemas"]["TextUnitEs"][];
     };
-    /** @enum {number} */
-    DataSetStatusEnum: 0 | 10 | 20 | 30 | 40 | 50 | 60;
     /** @enum {string} */
-    ExtraFieldTypes: "number" | "content" | "text" | "date";
+    ExtraFieldTypes: "content" | "text" | "integer" | "float" | "url" | "date" | "datetime" | "json";
     FieldType: {
       type: components["schemas"]["ExtraFieldTypes"];
       /** @enum {boolean} */
@@ -166,11 +174,11 @@ export interface components {
     };
     ExtraFieldSchema: components["schemas"]["Record_ModelNameType.Record_string.FieldType__"];
     /** @description From T, pick a set of properties whose keys are in the union K */
-    "Pick_DataSet.Exclude_keyofDataSet.importLog-or-originalData_filename-or-originalData_filesize__": {
+    "Pick_DataSet.Exclude_keyofDataSet.taskLogs-or-originalData_filename-or-originalData_filesize-or-taskReset-or-taskCheckFormat-or-taskDataImport-or-taskEmbeddings-or-taskReductionClustering-or-taskIndexation__": {
       id: string;
       name: string;
       slug: string;
-      status: components["schemas"]["DataSetStatusEnum"];
+      taskExport: string;
       extraFieldsSchema: components["schemas"]["ExtraFieldSchema"];
       embeddingsModel: string;
       /** Format: double */
@@ -195,8 +203,8 @@ export interface components {
       collectionLabelPlural: string;
     };
     /** @description Construct a type with the properties of T except for those in type K. */
-    "Omit_DataSet.importLog-or-originalData_filename-or-originalData_filesize_": components["schemas"]["Pick_DataSet.Exclude_keyofDataSet.importLog-or-originalData_filename-or-originalData_filesize__"];
-    DataSetEs: components["schemas"]["Omit_DataSet.importLog-or-originalData_filename-or-originalData_filesize_"];
+    "Omit_DataSet.taskLogs-or-originalData_filename-or-originalData_filesize-or-taskReset-or-taskCheckFormat-or-taskDataImport-or-taskEmbeddings-or-taskReductionClustering-or-taskIndexation_": components["schemas"]["Pick_DataSet.Exclude_keyofDataSet.taskLogs-or-originalData_filename-or-originalData_filesize-or-taskReset-or-taskCheckFormat-or-taskDataImport-or-taskEmbeddings-or-taskReductionClustering-or-taskIndexation__"];
+    DataSetEs: components["schemas"]["Omit_DataSet.taskLogs-or-originalData_filename-or-originalData_filesize-or-taskReset-or-taskCheckFormat-or-taskDataImport-or-taskEmbeddings-or-taskReductionClustering-or-taskIndexation_"];
   };
   responses: {
   };
@@ -312,6 +320,22 @@ export interface operations {
       200: {
         content: {
           "text/csv": string;
+        };
+      };
+    };
+  };
+  GetSource: {
+    parameters: {
+      path: {
+        datasetSlug: string;
+        sourceId: string;
+      };
+    };
+    responses: {
+      /** @description Ok */
+      200: {
+        content: {
+          "application/json": components["schemas"]["FullSource"];
         };
       };
     };

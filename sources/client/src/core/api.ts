@@ -166,3 +166,18 @@ export async function loadContent(name: string): Promise<DocumentRendererProps['
     return [];
   }
 }
+
+export async function loadSource({
+  datasetSlug,
+  sourceId,
+}: {
+  datasetSlug: string;
+  sourceId: string;
+}) {
+  const res = await api.GET('/api/sources/{datasetSlug}/{sourceId}', {
+    params: { path: { datasetSlug, sourceId } },
+  });
+
+  if (res.data && !res.error) return res.data;
+  else throw new ApiError(res.error);
+}

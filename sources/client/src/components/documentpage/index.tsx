@@ -77,6 +77,7 @@ const DocumentPage: FC = () => {
                 <TextUnitMeta
                   datasetSlug={dataset.slug}
                   textUnit={textUnitsDict[focusedTextUnit]}
+                  noDocumentBadge
                 />
               )}
             </div>

@@ -1,35 +1,61 @@
-import cx from 'classnames';
 import { FC, useEffect, useMemo, useState } from 'react';
 
 import { getSimilarTextUnits } from '../../core/api';
 import { useDatasetContext } from '../../core/context';
-import { TextUnitEs } from '../../types';
+import { getDocumentURL, getSourceURL } from '../../core/router';
+import { BadgeType, TextUnitEs } from '../../types';
 import { MediaGallery } from '../MediaGallery';
 import UMap from '../dataset/UMap';
+import Badge from '../utils/Badge';
 import TextUnitLight from './TextUnitLight';
 
 //TODO: move datasetId in context ?
 
-const TextUnitMeta: FC<{ datasetSlug: string; textUnit: TextUnitEs }> = ({
-  datasetSlug,
-  textUnit,
-}) => {
+const TextUnitMeta: FC<{
+  datasetSlug: string;
+  textUnit: TextUnitEs;
+  noSourceBadge?: boolean;
+  noDocumentBadge?: boolean;
+}> = ({ datasetSlug, textUnit, noSourceBadge, noDocumentBadge }) => {
   const { positionsState, translate } = useDatasetContext();
   const [similarTextUnits, setSimilarTextUnit] = useState<TextUnitEs[]>([]);
   const highlights = useMemo(
     () => new Set([textUnit.id, ...similarTextUnits.map((u) => u.id)]),
     [similarTextUnits, textUnit.id],
   );
-  const badges: { label?: string; value: string; className?: string }[] = useMemo(
+  const badges: BadgeType[] = useMemo(
     () => [
-      {
-        label: translate('Source'),
-        value: textUnit.source.label || textUnit.source.id,
-      },
-      { label: translate('Document'), value: textUnit.document.label },
+      ...(noSourceBadge
+        ? []
+        : [
+            {
+              label: translate('Source'),
+              value: textUnit.source.label || textUnit.source.id,
+              link: getSourceURL(datasetSlug, textUnit.source.id),
+            },
+          ]),
+      ...(noDocumentBadge
+        ? []
+        : [
+            {
+              label: translate('Document'),
+              value: textUnit.document.label,
+              link: getDocumentURL(datasetSlug, textUnit.document.id),
+            },
+          ]),
       ...(textUnit.tags || []).map((tag) => ({ value: tag })),
     ],
-    [translate, textUnit.document.label, textUnit.source.id, textUnit.source.label, textUnit.tags],
+    [
+      noSourceBadge,
+      translate,
+      textUnit.source.label,
+      textUnit.source.id,
+      textUnit.document.label,
+      textUnit.document.id,
+      textUnit.tags,
+      datasetSlug,
+      noDocumentBadge,
+    ],
   );
 
   useEffect(() => {
@@ -45,17 +71,8 @@ const TextUnitMeta: FC<{ datasetSlug: string; textUnit: TextUnitEs }> = ({
       </h2>
 
       <ul className="list-unstyled">
-        {badges.map(({ label, value, className }, i) => (
-          <span
-            key={i}
-            className={cx(
-              'badge rounded-pill me-2',
-              className || 'text-primary border border-primary',
-            )}
-          >
-            {label && <span className="opacity-50">{label}: </span>}
-            {value}
-          </span>
+        {badges.map((badgeData, i) => (
+          <Badge key={i} {...badgeData} />
         ))}
       </ul>
 
