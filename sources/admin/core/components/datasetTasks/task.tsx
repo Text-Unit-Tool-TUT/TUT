@@ -126,7 +126,7 @@ export const DatasetTask: FC<{ dataset: DataSetInDataTasks; task: DatasetTaskTyp
           onClick={onButtonClick}
           style={{ flexGrow: 1 }}
         >
-          Execute
+          {task.label}
         </Button>
       </div>
 

@@ -16,7 +16,7 @@ export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSe
 
   const onNewUIVersion = useCallback(() => {
     addToast({
-      title: 'Keystone is back',
+      title: 'Server is back',
       tone: 'warning',
       message: 'You should reload the page',
     });
@@ -83,7 +83,7 @@ export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSe
       </div>
 
       {!isKeystoneReady && (
-        <Loader onUnMount={onNewUIVersion} message={'Please wait, keystone is restarting...'} />
+        <Loader onUnMount={onNewUIVersion} message={'Please wait, server is restarting...'} />
       )}
     </Stack>
   );
