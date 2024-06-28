@@ -33,7 +33,10 @@ export async function saveBuffer(buffer: ArrayBuffer, filePath: string): Promise
 }
 
 export async function zipFolder(folderPath: string, filePath: string): Promise<void> {
-  return new Promise<void>((resolve, reject) => {
+  return new Promise<void>(async (resolve, reject) => {
+    // create thye target folder if needed
+    await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
+
     const output = fs.createWriteStream(filePath);
     const archive = archiver('zip');
     output.on('close', () => {
