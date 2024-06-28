@@ -5,6 +5,9 @@
 
 
 export interface paths {
+  "/api/textUnits/get/{datasetSlug}/{textUnitId}": {
+    get: operations["Get"];
+  };
   "/api/textUnits/search/{datasetSlug}": {
     post: operations["SearchTextUnits"];
   };
@@ -127,7 +130,13 @@ export interface components {
       /** @enum {string} */
       type: "content";
     };
-    Filter: components["schemas"]["NumberFilter"] | components["schemas"]["DateFilter"] | components["schemas"]["TextFilter"] | components["schemas"]["ContentFilter"];
+    BoundingBoxFilter: {
+      bottomRight: number[];
+      topLeft: number[];
+      /** @enum {string} */
+      type: "boundingBox";
+    };
+    Filter: components["schemas"]["NumberFilter"] | components["schemas"]["DateFilter"] | components["schemas"]["TextFilter"] | components["schemas"]["ContentFilter"] | components["schemas"]["BoundingBoxFilter"];
     /** @description Construct a type with a set of properties K of type T */
     "Record_string.Filter_": {
       [key: string]: components["schemas"]["Filter"];
@@ -160,8 +169,7 @@ export interface components {
     ExtraFieldTypes: "content" | "text" | "integer" | "float" | "url" | "date" | "datetime" | "json";
     FieldType: {
       type: components["schemas"]["ExtraFieldTypes"];
-      /** @enum {boolean} */
-      multiple?: true;
+      multiple?: boolean;
     };
     /** @description Construct a type with a set of properties K of type T */
     "Record_string.FieldType_": {
@@ -233,6 +241,22 @@ export type external = Record<string, never>;
 
 export interface operations {
 
+  Get: {
+    parameters: {
+      path: {
+        datasetSlug: string;
+        textUnitId: string;
+      };
+    };
+    responses: {
+      /** @description Ok */
+      200: {
+        content: {
+          "text/csv": components["schemas"]["TextUnitEs"];
+        };
+      };
+    };
+  };
   SearchTextUnits: {
     parameters: {
       path: {

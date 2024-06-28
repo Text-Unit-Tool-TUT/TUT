@@ -1,3 +1,4 @@
+import { errors } from '@elastic/elasticsearch';
 import { AggregationsTermsAggregateBase } from '@elastic/elasticsearch/lib/api/types';
 import Boom from '@hapi/boom';
 import fs, { createReadStream } from 'fs';
@@ -11,6 +12,20 @@ import { filtersToESQuery, getESIncludeRegexp } from '../utils/filtering';
 
 export class TextUnitsService {
   elastic = client;
+
+  async get(datasetSlug: string, id: string): Promise<TextUnitEs> {
+    try {
+      const res = await client.get<TextUnitEs>({ index: `${datasetSlug}_textunit`, id });
+      if (!res || !res._source)
+        throw Boom.notFound(`TextUnit ${id} not found in dataset ${datasetSlug}`);
+      return res._source;
+    } catch (e) {
+      if (e instanceof errors.ResponseError && e.meta.statusCode === 404) {
+        throw Boom.notFound(`TextUnit ${id} not found in dataset ${datasetSlug}`);
+      }
+      throw e;
+    }
+  }
 
   async search<
     T extends { onlyIDs: true; returnType: string } | { onlyIDs: false; returnType: TextUnitEs },

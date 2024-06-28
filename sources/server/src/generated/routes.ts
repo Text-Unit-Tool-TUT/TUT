@@ -160,9 +160,14 @@ const models: TsoaRoute.Models = {
         "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"query":{"dataType":"string","required":true},"type":{"dataType":"enum","enums":["content"],"required":true}},"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "BoundingBoxFilter": {
+        "dataType": "refAlias",
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"bottomRight":{"dataType":"array","array":{"dataType":"double"},"required":true},"topLeft":{"dataType":"array","array":{"dataType":"double"},"required":true},"type":{"dataType":"enum","enums":["boundingBox"],"required":true}},"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "Filter": {
         "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"ref":"NumberFilter"},{"ref":"DateFilter"},{"ref":"TextFilter"},{"ref":"ContentFilter"}],"validators":{}},
+        "type": {"dataType":"union","subSchemas":[{"ref":"NumberFilter"},{"ref":"DateFilter"},{"ref":"TextFilter"},{"ref":"ContentFilter"},{"ref":"BoundingBoxFilter"}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "Record_string.Filter_": {
@@ -276,6 +281,37 @@ export function RegisterRoutes(app: Router) {
     //  NOTE: If you do not see routes for all of your controllers in this file, then you might not have informed tsoa of where to look
     //      Please look into the "controllerPathGlobs" config option described in the readme: https://github.com/lukeautry/tsoa
     // ###########################################################################################################
+        app.get('/api/textUnits/get/:datasetSlug/:textUnitId',
+            ...(fetchMiddlewares<RequestHandler>(TextUnitsController)),
+            ...(fetchMiddlewares<RequestHandler>(TextUnitsController.prototype.get)),
+
+            async function TextUnitsController_get(request: ExRequest, response: ExResponse, next: any) {
+            const args: Record<string, TsoaRoute.ParameterSchema> = {
+                    datasetSlug: {"in":"path","name":"datasetSlug","required":true,"dataType":"string"},
+                    textUnitId: {"in":"path","name":"textUnitId","required":true,"dataType":"string"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = templateService.getValidatedArgs({ args, request, response });
+
+                const controller = new TextUnitsController();
+
+              await templateService.apiHandler({
+                methodName: 'get',
+                controller,
+                response,
+                next,
+                validatedArgs,
+                successStatus: undefined,
+              });
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
         app.post('/api/textUnits/search/:datasetSlug',
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController)),
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController.prototype.searchTextUnits)),

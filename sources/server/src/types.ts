@@ -33,6 +33,11 @@ export type ContentFilter = {
   type: 'content';
   query: string;
 };
-export type Filter = NumberFilter | DateFilter | TextFilter | ContentFilter;
+export type BoundingBoxFilter = {
+  type: 'boundingBox';
+  topLeft: number[];
+  bottomRight: number[];
+};
+export type Filter = NumberFilter | DateFilter | TextFilter | ContentFilter | BoundingBoxFilter;
 
 export { DataSetEs, DocumentEs, TextUnitEs, SourceEs, CollectionEs };

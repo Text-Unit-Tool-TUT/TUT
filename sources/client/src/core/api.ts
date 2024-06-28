@@ -129,6 +129,21 @@ export async function loadDocument({
   else throw new ApiError(res.error);
 }
 
+export async function loadTextUnit({
+  datasetSlug,
+  textUnitId,
+}: {
+  datasetSlug: string;
+  textUnitId: string;
+}) {
+  const res = await api.GET('/api/textUnits/get/{datasetSlug}/{textUnitId}', {
+    params: { path: { datasetSlug, textUnitId } },
+  });
+
+  if (res.data && !res.error) return res.data;
+  else throw new ApiError(res.error);
+}
+
 export async function loadPositions({
   datasetId,
 }: {

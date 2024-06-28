@@ -1,4 +1,5 @@
-import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import { omit } from 'lodash';
+import { FC, ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { Link } from 'react-router-dom';
 
@@ -15,6 +16,8 @@ import Facets from './Facets';
 import Search from './Search';
 import UMap from './UMap';
 
+const EMBEDDINGS_FIELD = 'embedding';
+
 const Dataset: FC = () => {
   const { dataset, facets, positionsState } = useDatasetContext();
   const { search } = useLocation();
@@ -22,11 +25,12 @@ const Dataset: FC = () => {
   const queryParams = new URLSearchParams(search);
   const [state, setState] = useState(searchToState(queryParams, facets));
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
+  const embeddingsFilter = useMemo(() => (state.filters || {})[EMBEDDINGS_FIELD], [state]);
 
   // Infinite list related components:
   const List = useMemo(
     () =>
-      function List({ children }: { children: JSX.Element[] }) {
+      function List({ children }: { children: ReactNode[] }) {
         return <section className="row">{children}</section>;
       },
     [],
@@ -118,6 +122,32 @@ const Dataset: FC = () => {
                       positions={positionsState.positions}
                       highlights={idsData && idsData.idsSet}
                       hovered={hoveredItem}
+                      rectangle={
+                        embeddingsFilter?.type === 'boundingBox'
+                          ? [
+                              { x: embeddingsFilter.topLeft[0], y: embeddingsFilter.topLeft[1] },
+                              {
+                                x: embeddingsFilter.bottomRight[0],
+                                y: embeddingsFilter.bottomRight[1],
+                              },
+                            ]
+                          : null
+                      }
+                      onChangeRectangle={(rectangle) => {
+                        setState((state) => ({
+                          ...state,
+                          filters: rectangle
+                            ? {
+                                ...state.filters,
+                                [EMBEDDINGS_FIELD]: {
+                                  type: 'boundingBox',
+                                  topLeft: [rectangle[0].x, rectangle[0].y],
+                                  bottomRight: [rectangle[1].x, rectangle[1].y],
+                                },
+                              }
+                            : omit(state.filters, EMBEDDINGS_FIELD),
+                        }));
+                      }}
                     />
                     <br />
                   </>

@@ -50,6 +50,19 @@ export function filtersToESQuery(
           });
         }
         break;
+      case 'boundingBox': {
+        const [minX, minY] = filter.topLeft;
+        const [maxX, maxY] = filter.bottomRight;
+        queries.push({
+          geo_bounding_box: {
+            [field]: {
+              top_left: [Math.min(minX, maxX), Math.max(minY, maxY)],
+              bottom_right: [Math.max(minX, maxX), Math.min(minY, maxY)],
+            },
+          },
+        });
+        break;
+      }
     }
   });
 

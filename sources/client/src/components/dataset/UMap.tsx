@@ -1,4 +1,4 @@
-import { SigmaContainer, useSetSettings, useSigma } from '@react-sigma/core';
+import { SigmaContainer, useRegisterEvents, useSetSettings, useSigma } from '@react-sigma/core';
 import Graph from 'graphology';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
@@ -6,9 +6,16 @@ import RAW_PALETTES from 'iwanthue/precomputed/force-vector-pimp.js';
 import { forEach } from 'lodash';
 import { FC, useEffect, useMemo } from 'react';
 import { FaRegDotCircle } from 'react-icons/fa';
+import { MdOutlineClear } from 'react-icons/md';
+import { useNavigate } from 'react-router';
+import { Coordinates } from 'sigma/types';
 
+import { loadTextUnit } from '../../core/api';
+import { useDatasetContext } from '../../core/context';
+import { getTextUnitURL } from '../../core/router';
 import { TextUnitPosition } from '../../types';
 import { Loader } from '../utils/Loader';
+import { MarqueeController } from './MarqueeController';
 
 const PALETTES = RAW_PALETTES as Record<number, number[]>;
 const GREY = '#ccc';
@@ -33,13 +40,22 @@ const ReducersController: FC<{ hovered?: string | null; highlights?: Set<string>
   return null;
 };
 
-const Controls: FC = () => {
+const Controls: FC<{ clearSelection?: () => void }> = ({ clearSelection }) => {
   const sigma = useSigma();
 
   return (
     <div className="controls">
       <button
         className="btn btn-outline-primary bg-white btn-sm"
+        disabled={!clearSelection}
+        onClick={() => {
+          if (clearSelection) clearSelection();
+        }}
+      >
+        <MdOutlineClear />
+      </button>
+      <button
+        className="btn btn-outline-primary bg-white btn-sm ms-1"
         onClick={() => {
           sigma.getCamera().animatedReset();
         }}
@@ -50,11 +66,31 @@ const Controls: FC = () => {
   );
 };
 
+const EventsController: FC = () => {
+  const { dataset } = useDatasetContext();
+  const registerEvents = useRegisterEvents();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    registerEvents({
+      clickNode: async ({ node }) => {
+        const textUnit = await loadTextUnit({ datasetSlug: dataset.slug, textUnitId: node });
+
+        navigate(getTextUnitURL(dataset.slug, textUnit.document.id, textUnit.id));
+      },
+    });
+  }, [dataset.slug, navigate, registerEvents]);
+
+  return null;
+};
+
 const UMap: FC<{
   positions?: Record<string, TextUnitPosition>;
   highlights?: Set<string>;
   hovered?: string | null;
-}> = ({ positions, highlights, hovered }) => {
+  rectangle?: [Coordinates, Coordinates] | null;
+  onChangeRectangle?: (rectangle: [Coordinates, Coordinates] | null) => void;
+}> = ({ positions, highlights, hovered, rectangle, onChangeRectangle }) => {
   const graph = useMemo(() => {
     const g = new Graph();
     const clusters = new Set<string>();
@@ -69,11 +105,19 @@ const UMap: FC<{
   }, [positions]);
 
   return (
-    <div className="projection-chart">
+    <div className="projection-chart user-select-none">
       {positions ? (
         <SigmaContainer graph={graph} settings={{ allowInvalidContainer: true, zIndex: true }}>
           <ReducersController hovered={hovered} highlights={highlights} />
-          <Controls />
+          <EventsController />
+          {onChangeRectangle && (
+            <MarqueeController rectangle={rectangle} onChangeRectangle={onChangeRectangle} />
+          )}
+          <Controls
+            clearSelection={
+              rectangle && onChangeRectangle ? () => onChangeRectangle(null) : undefined
+            }
+          />
         </SigmaContainer>
       ) : (
         <Loader />

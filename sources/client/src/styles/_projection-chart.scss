@@ -10,11 +10,27 @@
   .sigma-container {
     position: absolute;
     inset: 0;
+
+    canvas {
+      z-index: 120;
+    }
+
+    canvas.sigma-mouse {
+      z-index: 130;
+    }
   }
 
   .controls {
     position: absolute;
     right: 5px;
     bottom: 5px;
+    z-index: 131;
+  }
+
+  .selection-rectangle {
+    z-index: 111;
+  }
+  .marquee {
+    z-index: 121;
   }
 }

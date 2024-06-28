@@ -1,6 +1,7 @@
 import { forEach, isEmpty, keyBy } from 'lodash';
 
 import {
+  BoundingBoxFilter,
   ContentFilter,
   Facet,
   FilterState,
@@ -45,6 +46,17 @@ export function searchToState(query: URLSearchParams, facets: Facet[]): FilterSt
           (filters[facetId] as TextFilter).values.push(value);
         }
         break;
+      case 'boundingBox':
+        filters[facetId] = filters[facetId] || {
+          type: 'boundingBox',
+          topLeft: [],
+          bottomRight: [],
+        };
+        if (attribute === 'tllat') (filters[facetId] as BoundingBoxFilter).topLeft[0] = +value;
+        if (attribute === 'tllon') (filters[facetId] as BoundingBoxFilter).topLeft[1] = +value;
+        if (attribute === 'brlat') (filters[facetId] as BoundingBoxFilter).bottomRight[0] = +value;
+        if (attribute === 'brlon') (filters[facetId] as BoundingBoxFilter).bottomRight[1] = +value;
+        break;
     }
   });
 
@@ -69,6 +81,12 @@ export function stateToSearch(state: FilterState): URLSearchParams {
       case 'text':
         if (filter.values.length)
           filter.values.forEach((value) => res.append(`${field}${SEPARATOR}values`, value));
+        break;
+      case 'boundingBox':
+        res.append(`${field}${SEPARATOR}tllat`, filter.topLeft[0] + '');
+        res.append(`${field}${SEPARATOR}tllon`, filter.topLeft[1] + '');
+        res.append(`${field}${SEPARATOR}brlat`, filter.bottomRight[0] + '');
+        res.append(`${field}${SEPARATOR}brlon`, filter.bottomRight[1] + '');
         break;
     }
   });
