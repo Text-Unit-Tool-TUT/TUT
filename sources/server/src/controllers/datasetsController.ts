@@ -1,7 +1,7 @@
 import Boom from '@hapi/boom';
 import { Controller, Get, Path, Route } from 'tsoa';
 
-import { DatasetsService } from './datasetsService';
+import { DatasetsService } from '../services/data/datasetsService';
 
 @Route('api/datasets')
 export class DatasetsController extends Controller {

@@ -1,10 +1,11 @@
 import Boom from '@hapi/boom';
+import { Request as ExpressRequest } from 'express';
 import { Readable } from 'stream';
-import { Body, Controller, Get, Path, Post, Produces, Query, Route } from 'tsoa';
+import { Body, Controller, Get, Path, Post, Produces, Query, Request, Route } from 'tsoa';
 
-import { DatasetsService } from '../datasets/datasetsService';
+import { DatasetsService } from '../services/data/datasetsService';
+import { TextUnitsService } from '../services/data/textUnitsService';
 import { Filter, TextUnitEs } from '../types';
-import { TextUnitsService } from './textUnitsService';
 
 @Route('api/datasets/{datasetSlug}/textUnits')
 export class TextUnitsController extends Controller {
@@ -64,6 +65,11 @@ export class TextUnitsController extends Controller {
     });
   }
 
+  @Get('/search_tags')
+  async searchTags(@Path() datasetSlug: string, @Query() search?: string) {
+    return this.tus.searchTags(datasetSlug, search);
+  }
+
   @Get('/similar')
   async similarTextUnits(
     @Path() datasetSlug: string,
@@ -82,5 +88,15 @@ export class TextUnitsController extends Controller {
     this.setHeader('Content-Type', 'text/csv');
     this.setHeader('Content-Disposition', `attachment; filename=${dataset.id}-positions.csv`);
     return this.tus.positions(dataset.id);
+  }
+
+  @Post('/{textUnitId}/tags')
+  async updateTags(
+    @Request() request: ExpressRequest,
+    @Path() datasetSlug: string,
+    @Path() textUnitId: string,
+    @Body() body: { tags: string[] },
+  ) {
+    return this.tus.updateTags(datasetSlug, textUnitId, body.tags, request.headers.authorization);
   }
 }

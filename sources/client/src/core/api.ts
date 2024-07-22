@@ -2,10 +2,10 @@ import { DocumentRendererProps } from '@keystone-6/document-renderer';
 import createClient from 'openapi-fetch';
 import { parse } from 'papaparse';
 
+import { config } from '../config';
 import type { paths } from '../generated/openapi';
 import { Filter, TextUnitPosition } from '../types';
 import { ApiError } from '../utils/error';
-import config from './config';
 
 const api = createClient<paths>({ baseUrl: `${config.server.host}` });
 
@@ -209,5 +209,23 @@ export async function loadCollection({
   });
 
   if (res.data && !res.error) return res.data;
+  else throw new ApiError(res.error);
+}
+
+export async function textUnitTagsSearch(datasetSlug: string, search?: string) {
+  const res = await api.GET('/api/datasets/{datasetSlug}/textUnits/search_tags', {
+    params: { path: { datasetSlug }, query: { search } },
+  });
+
+  if (res.data && !res.error) return res.data;
+  else throw new ApiError(res.error);
+}
+
+export async function textUnitTagsUpdate(datasetSlug: string, textUnitId: string, tags: string[]) {
+  const res = await api.POST('/api/datasets/{datasetSlug}/textUnits/{textUnitId}/tags', {
+    params: { path: { datasetSlug, textUnitId } },
+    body: { tags },
+  });
+  if (res.data && !res.error) return;
   else throw new ApiError(res.error);
 }

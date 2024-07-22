@@ -1,7 +1,7 @@
 import { errors } from '@elastic/elasticsearch';
 
-import { client } from '../lib/elastic';
-import { DataSetEs } from '../types';
+import { DataSetEs } from '../../types';
+import { client } from '../elastic';
 
 export class DatasetsService {
   elastic = client;

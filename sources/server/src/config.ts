@@ -1,0 +1,12 @@
+export default {
+  dataFolder: process.env.DATA_FOLDER || '/',
+  server: {
+    port: process.env.SERVER_PORT || 4000,
+  },
+  elastic: {
+    host: process.env.ELASTICSEARCH_URL || 'http://localhost:9200/',
+  },
+  keystone: {
+    graphql: process.env.KEYSTONE_GRAPHQL_ENDPOINT || 'http://localhost:3000/admin/api/graphql',
+  },
+};

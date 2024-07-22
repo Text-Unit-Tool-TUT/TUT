@@ -1,14 +1,14 @@
 import { MsearchResponseItem } from '@elastic/elasticsearch/lib/api/types';
 import Boom from '@hapi/boom';
 
-import { client } from '../lib/elastic';
-import { CollectionEs, FullCollection, TextUnitEs } from '../types';
+import { FullSource, SourceEs, TextUnitEs } from '../../types';
+import { client } from '../elastic';
 
-export class CollectionsService {
-  async get(datasetSlug: string, id: string): Promise<FullCollection> {
+export class SourcesService {
+  async get(datasetSlug: string, id: string): Promise<FullSource> {
     const { responses } = await client.msearch({
       searches: [
-        { index: `${datasetSlug}_collection` },
+        { index: `${datasetSlug}_source` },
         {
           query: {
             ids: {
@@ -21,7 +21,7 @@ export class CollectionsService {
           size: 1000,
           query: {
             term: {
-              'collection.id': {
+              'source.id': {
                 value: id,
               },
             },
@@ -30,18 +30,18 @@ export class CollectionsService {
       ],
     });
 
-    const [collectionResp, unitsResp] = responses as [
-      MsearchResponseItem<CollectionEs>,
+    const [sourceResp, unitsResp] = responses as [
+      MsearchResponseItem<SourceEs>,
       MsearchResponseItem<TextUnitEs>,
     ];
 
-    if ('error' in collectionResp) throw new Error(collectionResp.error.type);
+    if ('error' in sourceResp) throw new Error(sourceResp.error.type);
     if ('error' in unitsResp) throw new Error(unitsResp.error.type);
-    if (!collectionResp.hits.hits.length)
-      throw Boom.notFound(`Collection ${id} not found in dataset ${datasetSlug}.`);
+    if (!sourceResp.hits.hits.length)
+      throw Boom.notFound(`Source ${id} not found in dataset ${datasetSlug}.`);
 
     return {
-      collection: collectionResp.hits.hits[0]._source as CollectionEs,
+      source: sourceResp.hits.hits[0]._source as SourceEs,
       textUnits: unitsResp.hits.hits.map((hit) => hit._source as TextUnitEs),
     };
   }

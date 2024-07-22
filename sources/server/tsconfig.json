@@ -8,7 +8,7 @@
     "strictPropertyInitialization": false,
     "rootDir": "src",
     "outDir": "build",
-    "module": "CommonJS",
-    "moduleResolution": "node",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
   }
 }

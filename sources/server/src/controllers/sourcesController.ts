@@ -1,6 +1,6 @@
 import { Controller, Get, Path, Route } from 'tsoa';
 
-import { SourcesService } from './sourcesService';
+import { SourcesService } from '../services/data/sourcesService';
 
 @Route('api/datasets/{datasetSlug}/sources')
 export class SourcesController extends Controller {

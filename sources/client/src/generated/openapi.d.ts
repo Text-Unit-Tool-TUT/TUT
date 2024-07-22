@@ -18,11 +18,17 @@ export interface paths {
   "/api/datasets/{datasetSlug}/textUnits/autocomplete": {
     post: operations["Autocomplete"];
   };
+  "/api/datasets/{datasetSlug}/textUnits/search_tags": {
+    get: operations["SearchTags"];
+  };
   "/api/datasets/{datasetSlug}/textUnits/similar": {
     get: operations["SimilarTextUnits"];
   };
   "/api/datasets/{datasetSlug}/textUnits/positions": {
     get: operations["TextUnitsPositions"];
+  };
+  "/api/datasets/{datasetSlug}/textUnits/{textUnitId}/tags": {
+    post: operations["UpdateTags"];
   };
   "/api/datasets/{datasetSlug}/sources/{sourceId}": {
     get: operations["GetSource"];
@@ -324,6 +330,24 @@ export interface operations {
       };
     };
   };
+  SearchTags: {
+    parameters: {
+      query?: {
+        search?: string;
+      };
+      path: {
+        datasetSlug: string;
+      };
+    };
+    responses: {
+      /** @description Ok */
+      200: {
+        content: {
+          "application/json": string[];
+        };
+      };
+    };
+  };
   SimilarTextUnits: {
     parameters: {
       query: {
@@ -358,6 +382,29 @@ export interface operations {
       200: {
         content: {
           "text/csv": string;
+        };
+      };
+    };
+  };
+  UpdateTags: {
+    parameters: {
+      path: {
+        datasetSlug: string;
+        textUnitId: string;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          tags: string[];
+        };
+      };
+    };
+    responses: {
+      /** @description Ok */
+      200: {
+        content: {
+          "application/json": string[];
         };
       };
     };

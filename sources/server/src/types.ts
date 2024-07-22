@@ -41,3 +41,5 @@ export type BoundingBoxFilter = {
 export type Filter = NumberFilter | DateFilter | TextFilter | ContentFilter | BoundingBoxFilter;
 
 export { DataSetEs, DocumentEs, TextUnitEs, SourceEs, CollectionEs };
+
+export type EsAggreagationItem = { key: string; doc_count: number };

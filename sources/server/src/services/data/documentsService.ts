@@ -1,8 +1,8 @@
 import { MsearchResponseItem } from '@elastic/elasticsearch/lib/api/types';
 import Boom from '@hapi/boom';
 
-import { client } from '../lib/elastic';
-import { DocumentEs, FullDocument, TextUnitEs } from '../types';
+import { DocumentEs, FullDocument, TextUnitEs } from '../../types';
+import { client } from '../elastic';
 
 export class DocumentsService {
   async get(datasetSlug: string, id: string): Promise<FullDocument> {

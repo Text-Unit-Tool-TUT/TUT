@@ -1,5 +1,5 @@
 import { app } from './app';
-import config from './lib/config';
+import config from './config';
 
 const port = config.server.port;
 

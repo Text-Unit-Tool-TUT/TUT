@@ -2,16 +2,18 @@ import { errors } from '@elastic/elasticsearch';
 import { AggregationsTermsAggregateBase } from '@elastic/elasticsearch/lib/api/types';
 import Boom from '@hapi/boom';
 import fs, { createReadStream } from 'fs';
-import { isEmpty, map } from 'lodash';
+import { isEmpty, map, sortBy } from 'lodash';
 import { Readable } from 'stream';
 
-import config from '../lib/config';
-import { client } from '../lib/elastic';
-import { Filter, TextUnitEs } from '../types';
-import { filtersToESQuery, getESIncludeRegexp } from '../utils/filtering';
+import config from '../../config';
+import { EsAggreagationItem, Filter, TextUnitEs } from '../../types';
+import { filtersToESQuery, getESIncludeRegexp } from '../../utils/filtering';
+import { client } from '../elastic';
+import { gql, graphql } from '../graphql';
 
 export class TextUnitsService {
   elastic = client;
+  graphql = graphql;
 
   async get(datasetSlug: string, id: string): Promise<TextUnitEs> {
     try {
@@ -81,7 +83,7 @@ export class TextUnitsService {
 
     const { aggregations } = await this.elastic.search<
       TextUnitEs,
-      { autocomplete: AggregationsTermsAggregateBase<{ key: string; doc_count: number }> }
+      { autocomplete: AggregationsTermsAggregateBase<EsAggreagationItem> }
     >({
       index: `${datasetSlug}_textunit`,
       size: 0,
@@ -154,5 +156,70 @@ export class TextUnitsService {
 
     // /!\ file name defined by python script in admin/core/services/embeddings/reduction.py
     return createReadStream(`${config.dataFolder}/file/${datasetId}/textUnitsPositions.csv`);
+  }
+
+  /**
+   * Search for tags on textunits dataset
+   */
+  async searchTags(datasetSlug: string, search?: string): Promise<string[]> {
+    const response = await this.elastic.search<
+      TextUnitEs,
+      { tags: AggregationsTermsAggregateBase<EsAggreagationItem> }
+    >({
+      index: `${datasetSlug}_textunit`,
+      size: 0,
+      aggs: {
+        tags: {
+          terms: {
+            field: 'tags',
+            size: 10,
+            ...(search ? { include: `.*${getESIncludeRegexp(search)}.*` } : {}),
+          },
+        },
+      },
+    });
+    if (!response.aggregations?.tags) return [];
+    const tags = sortBy(
+      response.aggregations.tags.buckets as EsAggreagationItem[],
+      (item: EsAggreagationItem) => -1 * item.doc_count,
+    ).map((i: EsAggreagationItem) => i.key);
+    return tags;
+  }
+
+  /**
+   * Update the tags for the given textunits.
+   * You must provide the full list of tags, it's not a delta.
+   * So if you want to delete all tags, you can give `[]`
+   */
+  async updateTags(
+    datasetSlug: string,
+    textUnitId: string,
+    tags: string[],
+    authorizationHeader?: string,
+  ): Promise<string[]> {
+    const document = gql`
+      mutation Update${datasetSlug}_TextUnit(
+        $where: willi_TextUnitWhereUniqueInput!
+        $data: willi_TextUnitUpdateInput!
+      ) {
+        updatewilli_TextUnit(where: $where, data: $data) {
+          tags
+        }
+      }
+    `;
+    const resp = await this.graphql.mutation(
+      document,
+      {
+        where: { id: textUnitId },
+        data: { tags },
+      },
+      { fetchOptions: { headers: { Authorization: `${authorizationHeader}` } } },
+    );
+    if (resp.error) {
+      if (resp.error.graphQLErrors.find((e) => e.extensions.code === 'KS_ACCESS_DENIED'))
+        throw Boom.unauthorized(resp.error.message);
+      throw new Error(resp.error.message);
+    }
+    return tags;
   }
 }
