@@ -27,6 +27,10 @@ export class DocumentsService {
               },
             },
           },
+          from: 0,
+          // TODO: should change this value by using the scroll API
+          // or something similar
+          size: 10000,
         },
       ],
     });

@@ -281,7 +281,7 @@ export function RegisterRoutes(app: Router) {
     //  NOTE: If you do not see routes for all of your controllers in this file, then you might not have informed tsoa of where to look
     //      Please look into the "controllerPathGlobs" config option described in the readme: https://github.com/lukeautry/tsoa
     // ###########################################################################################################
-        app.get('/api/textUnits/get/:datasetSlug/:textUnitId',
+        app.get('/api/datasets/:datasetSlug/textUnits/:textUnitId',
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController)),
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController.prototype.get)),
 
@@ -312,7 +312,7 @@ export function RegisterRoutes(app: Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.post('/api/textUnits/search/:datasetSlug',
+        app.post('/api/datasets/:datasetSlug/textUnits/search',
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController)),
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController.prototype.searchTextUnits)),
 
@@ -343,7 +343,7 @@ export function RegisterRoutes(app: Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.post('/api/textUnits/autocomplete/:datasetSlug',
+        app.post('/api/datasets/:datasetSlug/textUnits/autocomplete',
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController)),
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController.prototype.autocomplete)),
 
@@ -374,7 +374,7 @@ export function RegisterRoutes(app: Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.get('/api/textUnits/similar/:datasetSlug',
+        app.get('/api/datasets/:datasetSlug/textUnits/similar',
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController)),
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController.prototype.similarTextUnits)),
 
@@ -406,13 +406,13 @@ export function RegisterRoutes(app: Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.get('/api/textUnits/positions/:datasetId',
+        app.get('/api/datasets/:datasetSlug/textUnits/positions',
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController)),
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController.prototype.textUnitsPositions)),
 
             async function TextUnitsController_textUnitsPositions(request: ExRequest, response: ExResponse, next: any) {
             const args: Record<string, TsoaRoute.ParameterSchema> = {
-                    datasetId: {"in":"path","name":"datasetId","required":true,"dataType":"string"},
+                    datasetSlug: {"in":"path","name":"datasetSlug","required":true,"dataType":"string"},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
@@ -436,7 +436,7 @@ export function RegisterRoutes(app: Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.get('/api/sources/:datasetSlug/:sourceId',
+        app.get('/api/datasets/:datasetSlug/sources/:sourceId',
             ...(fetchMiddlewares<RequestHandler>(SourcesController)),
             ...(fetchMiddlewares<RequestHandler>(SourcesController.prototype.getSource)),
 
@@ -467,7 +467,7 @@ export function RegisterRoutes(app: Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.get('/api/documents/:datasetSlug/:documentId',
+        app.get('/api/datasets/:datasetSlug/documents/:documentId',
             ...(fetchMiddlewares<RequestHandler>(DocumentsController)),
             ...(fetchMiddlewares<RequestHandler>(DocumentsController.prototype.getDocument)),
 
@@ -557,7 +557,7 @@ export function RegisterRoutes(app: Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.get('/api/collections/:datasetSlug/:collectionId',
+        app.get('/api/datasets/:datasetSlug/collections/:collectionId',
             ...(fetchMiddlewares<RequestHandler>(CollectionsController)),
             ...(fetchMiddlewares<RequestHandler>(CollectionsController.prototype.getCollection)),
 

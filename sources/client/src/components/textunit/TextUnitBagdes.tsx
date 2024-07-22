@@ -43,7 +43,6 @@ export const TextUnitBadges: FC<TextUnitProps> = ({
               link: getCollectionURL(datasetSlug, textUnit.collection.id),
             },
           ]),
-      ...(textUnit.tags || []).map((tag) => ({ value: tag })),
     ],
     [
       noSourceBadge,
@@ -54,7 +53,6 @@ export const TextUnitBadges: FC<TextUnitProps> = ({
       textUnit.document.id,
       textUnit.collection.label,
       textUnit.collection.id,
-      textUnit.tags,
       datasetSlug,
       noDocumentBadge,
       noCollectionBadge,

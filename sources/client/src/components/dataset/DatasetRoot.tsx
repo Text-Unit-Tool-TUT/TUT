@@ -41,12 +41,12 @@ const DatasetRoot: FC = () => {
   });
 
   useEffect(() => {
-    loadPositions({ datasetId: dataset.id })
+    loadPositions({ datasetSlug: dataset.slug })
       .then((positions) => {
         setPositionsState({ type: 'ready', positions });
       })
       .catch(() => setPositionsState({ type: 'ready', positions: {} }));
-  }, [dataset.id]);
+  }, [dataset.slug]);
 
   return (
     <DatasetContext.Provider value={{ dataset, positionsState, facets }}>

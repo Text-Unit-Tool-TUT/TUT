@@ -1,20 +1,23 @@
+import Boom from '@hapi/boom';
 import { Readable } from 'stream';
 import { Body, Controller, Get, Path, Post, Produces, Query, Route } from 'tsoa';
 
+import { DatasetsService } from '../datasets/datasetsService';
 import { Filter, TextUnitEs } from '../types';
 import { TextUnitsService } from './textUnitsService';
 
-@Route('api/textUnits')
+@Route('api/datasets/{datasetSlug}/textUnits')
 export class TextUnitsController extends Controller {
   tus = new TextUnitsService();
+  ds = new DatasetsService();
 
-  @Get('/get/{datasetSlug}/{textUnitId}')
+  @Get('/{textUnitId}')
   @Produces('text/csv')
   async get(@Path() datasetSlug: string, @Path() textUnitId: string): Promise<TextUnitEs> {
     return this.tus.get(datasetSlug, textUnitId);
   }
 
-  @Post('/search/{datasetSlug}')
+  @Post('/search')
   async searchTextUnits(
     @Path() datasetSlug: string,
     @Body()
@@ -38,7 +41,7 @@ export class TextUnitsController extends Controller {
     });
   }
 
-  @Post('/autocomplete/{datasetSlug}')
+  @Post('/autocomplete')
   async autocomplete(
     @Path() datasetSlug: string,
     @Body()
@@ -61,7 +64,7 @@ export class TextUnitsController extends Controller {
     });
   }
 
-  @Get('/similar/{datasetSlug}')
+  @Get('/similar')
   async similarTextUnits(
     @Path() datasetSlug: string,
     @Query() textUnitId: string,
@@ -70,11 +73,14 @@ export class TextUnitsController extends Controller {
     return this.tus.similar(datasetSlug, textUnitId, limit);
   }
 
-  @Get('/positions/{datasetId}')
+  @Get('/positions')
   @Produces('text/csv')
-  async textUnitsPositions(@Path() datasetId: string): Promise<Readable> {
+  async textUnitsPositions(@Path() datasetSlug: string): Promise<Readable> {
+    const dataset = await this.ds.getBySlug(datasetSlug);
+    if (!dataset) throw Boom.notFound(`Dataset ${datasetSlug} not found`);
+
     this.setHeader('Content-Type', 'text/csv');
-    this.setHeader('Content-Disposition', `attachment; filename=${datasetId}-positions.csv`);
-    return this.tus.positions(datasetId);
+    this.setHeader('Content-Disposition', `attachment; filename=${dataset.id}-positions.csv`);
+    return this.tus.positions(dataset.id);
   }
 }

@@ -41,7 +41,7 @@ export async function searchTextUnits({
   filters?: Record<string, Filter>;
   onlyIDs?: boolean;
 }) {
-  const res = await api.POST('/api/textUnits/search/{datasetSlug}', {
+  const res = await api.POST('/api/datasets/{datasetSlug}/textUnits/search', {
     params: { path: { datasetSlug } },
     body: { filters, query, from, size, onlyIDs },
   });
@@ -90,7 +90,7 @@ export async function autocomplete({
   includes?: string;
   filters?: Record<string, Filter>;
 }) {
-  const res = await api.POST('/api/textUnits/autocomplete/{datasetSlug}', {
+  const res = await api.POST('/api/datasets/{datasetSlug}/textUnits/autocomplete', {
     params: { path: { datasetSlug } },
     body: { field, filters, query, size, includes },
   });
@@ -107,7 +107,7 @@ export async function getSimilarTextUnits({
   textUnitId: string;
   limit?: number;
 }) {
-  const res = await api.GET('/api/textUnits/similar/{datasetSlug}', {
+  const res = await api.GET('/api/datasets/{datasetSlug}/textUnits/similar', {
     params: { path: { datasetSlug }, query: { textUnitId, limit } },
   });
   if (res.data && !res.error) return res.data;
@@ -121,7 +121,7 @@ export async function loadDocument({
   datasetSlug: string;
   documentId: string;
 }) {
-  const res = await api.GET('/api/documents/{datasetSlug}/{documentId}', {
+  const res = await api.GET('/api/datasets/{datasetSlug}/documents/{documentId}', {
     params: { path: { datasetSlug, documentId } },
   });
 
@@ -145,14 +145,14 @@ export async function loadTextUnit({
 }
 
 export async function loadPositions({
-  datasetId,
+  datasetSlug,
 }: {
-  datasetId: string;
+  datasetSlug: string;
 }): Promise<Record<string, TextUnitPosition>> {
   return new Promise((resolve, reject) => {
     const result: Record<string, TextUnitPosition> = {};
     parse<{ x: string; y: string; id: string; cluster: string }>(
-      `/api/textUnits/positions/${datasetId}`,
+      `/api/datasets/${datasetSlug}/textUnits/positions`,
       {
         download: true,
         header: true,
@@ -189,7 +189,7 @@ export async function loadSource({
   datasetSlug: string;
   sourceId: string;
 }) {
-  const res = await api.GET('/api/sources/{datasetSlug}/{sourceId}', {
+  const res = await api.GET('/api/datasets/{datasetSlug}/sources/{sourceId}', {
     params: { path: { datasetSlug, sourceId } },
   });
 
@@ -204,7 +204,7 @@ export async function loadCollection({
   datasetSlug: string;
   collectionId: string;
 }) {
-  const res = await api.GET('/api/collections/{datasetSlug}/{collectionId}', {
+  const res = await api.GET('/api/datasets/{datasetSlug}/collections/{collectionId}', {
     params: { path: { datasetSlug, collectionId } },
   });
 

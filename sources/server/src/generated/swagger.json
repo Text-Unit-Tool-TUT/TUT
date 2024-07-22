@@ -767,7 +767,7 @@
 		"contact": {}
 	},
 	"paths": {
-		"/api/textUnits/get/{datasetSlug}/{textUnitId}": {
+		"/api/datasets/{datasetSlug}/textUnits/{textUnitId}": {
 			"get": {
 				"operationId": "Get",
 				"responses": {
@@ -803,7 +803,7 @@
 				]
 			}
 		},
-		"/api/textUnits/search/{datasetSlug}": {
+		"/api/datasets/{datasetSlug}/textUnits/search": {
 			"post": {
 				"operationId": "SearchTextUnits",
 				"responses": {
@@ -886,7 +886,7 @@
 				}
 			}
 		},
-		"/api/textUnits/autocomplete/{datasetSlug}": {
+		"/api/datasets/{datasetSlug}/textUnits/autocomplete": {
 			"post": {
 				"operationId": "Autocomplete",
 				"responses": {
@@ -961,7 +961,7 @@
 				}
 			}
 		},
-		"/api/textUnits/similar/{datasetSlug}": {
+		"/api/datasets/{datasetSlug}/textUnits/similar": {
 			"get": {
 				"operationId": "SimilarTextUnits",
 				"responses": {
@@ -1022,7 +1022,7 @@
 				]
 			}
 		},
-		"/api/textUnits/positions/{datasetId}": {
+		"/api/datasets/{datasetSlug}/textUnits/positions": {
 			"get": {
 				"operationId": "TextUnitsPositions",
 				"responses": {
@@ -1042,7 +1042,7 @@
 				"parameters": [
 					{
 						"in": "path",
-						"name": "datasetId",
+						"name": "datasetSlug",
 						"required": true,
 						"schema": {
 							"type": "string"
@@ -1051,7 +1051,7 @@
 				]
 			}
 		},
-		"/api/sources/{datasetSlug}/{sourceId}": {
+		"/api/datasets/{datasetSlug}/sources/{sourceId}": {
 			"get": {
 				"operationId": "GetSource",
 				"responses": {
@@ -1087,7 +1087,7 @@
 				]
 			}
 		},
-		"/api/documents/{datasetSlug}/{documentId}": {
+		"/api/datasets/{datasetSlug}/documents/{documentId}": {
 			"get": {
 				"operationId": "GetDocument",
 				"responses": {
@@ -1173,7 +1173,7 @@
 				]
 			}
 		},
-		"/api/collections/{datasetSlug}/{collectionId}": {
+		"/api/datasets/{datasetSlug}/collections/{collectionId}": {
 			"get": {
 				"operationId": "GetCollection",
 				"responses": {

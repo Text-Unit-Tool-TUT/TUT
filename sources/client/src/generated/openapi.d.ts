@@ -5,25 +5,29 @@
 
 
 export interface paths {
+<<<<<<< HEAD
   "/api/textUnits/get/{datasetSlug}/{textUnitId}": {
     get: operations["Get"];
   };
   "/api/textUnits/search/{datasetSlug}": {
+=======
+  "/api/datasets/{datasetSlug}/textUnits/search": {
+>>>>>>> 1fa852a ([server] review API routes)
     post: operations["SearchTextUnits"];
   };
-  "/api/textUnits/autocomplete/{datasetSlug}": {
+  "/api/datasets/{datasetSlug}/textUnits/autocomplete": {
     post: operations["Autocomplete"];
   };
-  "/api/textUnits/similar/{datasetSlug}": {
+  "/api/datasets/{datasetSlug}/textUnits/similar": {
     get: operations["SimilarTextUnits"];
   };
-  "/api/textUnits/positions/{datasetId}": {
+  "/api/datasets/{datasetSlug}/textUnits/positions": {
     get: operations["TextUnitsPositions"];
   };
-  "/api/sources/{datasetSlug}/{sourceId}": {
+  "/api/datasets/{datasetSlug}/sources/{sourceId}": {
     get: operations["GetSource"];
   };
-  "/api/documents/{datasetSlug}/{documentId}": {
+  "/api/datasets/{datasetSlug}/documents/{documentId}": {
     get: operations["GetDocument"];
   };
   "/api/datasets": {
@@ -32,7 +36,7 @@ export interface paths {
   "/api/datasets/{datasetSlug}": {
     get: operations["GetDataset"];
   };
-  "/api/collections/{datasetSlug}/{collectionId}": {
+  "/api/datasets/{datasetSlug}/collections/{collectionId}": {
     get: operations["GetCollection"];
   };
 }
@@ -346,7 +350,7 @@ export interface operations {
   TextUnitsPositions: {
     parameters: {
       path: {
-        datasetId: string;
+        datasetSlug: string;
       };
     };
     responses: {
