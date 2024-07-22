@@ -8,8 +8,8 @@ import { useLoaderData } from 'react-router-typesafe';
 import { useDatasetContext } from '../../core/context';
 import { getDatasetURL } from '../../core/router';
 import { arrayToTree } from '../../utils/tree';
-import { TextUnitMeta } from '../data/TextUnit';
 import NavBar from '../layout/NavBar';
+import { TextUnitMeta } from '../textunit/TextUnitMeta';
 import TreeComponent from '../utils/TreeComponent';
 import { documentPageLoader } from './documentPageLoader';
 

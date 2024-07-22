@@ -5,8 +5,8 @@ import { useLoaderData } from 'react-router-typesafe';
 import { useDatasetContext } from '../../core/context';
 import { getDatasetURL } from '../../core/router';
 import { MediaGallery } from '../MediaGallery';
-import { TextUnitLight } from '../data/TextUnit';
 import NavBar from '../layout/NavBar';
+import { TextUnitLight } from '../textunit/TextUnitLight';
 import { collectionPageLoader } from './collectionPageLoader';
 
 const CollectionPage: FC = () => {
