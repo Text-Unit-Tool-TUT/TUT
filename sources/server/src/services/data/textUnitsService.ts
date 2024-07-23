@@ -147,16 +147,13 @@ export class TextUnitsService {
               bool: {
                 must_not: [
                   {
-                    ids: {
-                      values: [textUnitId],
-                    },
+                    term: { [`document.id`]: textUnit._source.document.id },
                   },
                 ],
               },
             },
           },
         });
-
         return {
           total: (typeof total === 'number' ? total : total?.value) ?? hits.length,
           results: hits.map((hit) => hit._source as TextUnitEs),
