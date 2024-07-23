@@ -1,13 +1,26 @@
 .projection-chart {
   overflow: hidden;
-  border-radius: 10px;
-  border: 1px solid $border-color;
+  display: flex;
+  flex-direction: column;
 
   .react-sigma {
     min-height: 400px;
     position: relative;
     background: #f3f3f3;
     box-shadow: 0 0.3rem 1rem rgba($black, 0.15) inset;
+  }
+
+  &:not(.fullscreen) {
+    border-radius: 10px;
+    border: 1px solid $border-color;
+  }
+
+  &.fullscreen {
+    height: 100%;
+
+    .react-sigma {
+      flex-grow: 1;
+    }
   }
 
   .sigma-container {
@@ -38,6 +51,7 @@
   }
 
   .context {
+    background: $white;
     position: relative;
     overflow: auto;
     height: 10em;

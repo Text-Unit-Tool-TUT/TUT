@@ -49,7 +49,7 @@ const RectangleDisplay: FC<{ firstCorner: Coordinates; lastCorner: Coordinates }
 
 export const MarqueeController: FC<{
   rectangle?: [Coordinates, Coordinates] | null;
-  onChangeRectangle: (rectangle: [Coordinates, Coordinates] | null) => void;
+  onChangeRectangle?: (rectangle: [Coordinates, Coordinates] | null) => void;
 }> = ({ rectangle, onChangeRectangle }) => {
   const sigma = useSigma();
   const registerEvents = useRegisterEvents();
@@ -104,6 +104,16 @@ export const MarqueeController: FC<{
   }, [rectangle, refreshViewportRectangle]);
 
   useEffect(() => {
+    const handleResize = () => {
+      refreshViewportRectangle();
+    };
+    sigma.addListener('resize', handleResize);
+    return () => {
+      sigma.removeListener('resize', handleResize);
+    };
+  }, [refreshViewportRectangle, sigma]);
+
+  useEffect(() => {
     registerEvents({
       beforeRender() {
         refreshViewportRectangle();
@@ -134,11 +144,14 @@ export const MarqueeController: FC<{
         }
       },
       doubleClickStage: (e) => {
+        if (!onChangeRectangle) return;
+
         e.preventSigmaDefault();
         setSelectionState({ type: 'idle' });
         onChangeRectangle(null);
       },
       clickStage: (e) => {
+        if (!onChangeRectangle) return;
         e.preventSigmaDefault();
 
         if (selectionState.type === 'idle') {
@@ -155,7 +168,7 @@ export const MarqueeController: FC<{
         }
       },
       click: () => {
-        if (selectionState.type !== 'idle') {
+        if (onChangeRectangle && selectionState.type !== 'idle') {
           onChangeRectangle([
             sigma.viewportToGraph(selectionState.startCorner),
             sigma.viewportToGraph(selectionState.mouseCorner),

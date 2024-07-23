@@ -1,4 +1,5 @@
 import { SigmaContainer, useRegisterEvents, useSetSettings, useSigma } from '@react-sigma/core';
+import cx from 'classnames';
 import { Property } from 'csstype';
 import Graph from 'graphology';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -6,6 +7,8 @@ import Graph from 'graphology';
 import RAW_PALETTES from 'iwanthue/precomputed/force-vector-pimp.js';
 import { forEach } from 'lodash';
 import { FC, useEffect, useMemo, useState } from 'react';
+import { FullScreen, useFullScreenHandle } from 'react-full-screen';
+import { AiOutlineExpandAlt, AiOutlineShrink } from 'react-icons/ai';
 import { FaRegDotCircle } from 'react-icons/fa';
 import { GrCursor } from 'react-icons/gr';
 import { TbMarquee2 } from 'react-icons/tb';
@@ -49,7 +52,9 @@ const ReducersController: FC<{
 const Controls: FC<{
   selectionMode?: 'click' | 'marquee';
   toggleSelectionMode?: () => void;
-}> = ({ selectionMode, toggleSelectionMode }) => {
+  isFullscreen: boolean;
+  setIsFullscreen: (isFullscreen: boolean) => void;
+}> = ({ selectionMode, toggleSelectionMode, isFullscreen, setIsFullscreen }) => {
   const sigma = useSigma();
 
   return (
@@ -71,6 +76,14 @@ const Controls: FC<{
         }}
       >
         <FaRegDotCircle />
+      </button>
+      <button
+        className="btn btn-primary btn-sm ms-1"
+        onClick={() => {
+          setIsFullscreen(!isFullscreen);
+        }}
+      >
+        {isFullscreen ? <AiOutlineShrink /> : <AiOutlineExpandAlt />}
       </button>
     </div>
   );
@@ -109,6 +122,7 @@ const UMap: FC<{
   const { dataset } = useDatasetContext();
   const [mode, setMode] = useState<'click' | 'marquee'>('click');
   const [hoveredNode, setHoveredNode] = useState<string | null>(null);
+  const fullscreenHandle = useFullScreenHandle();
   const asyncState = useAsyncMemo(
     async () =>
       hoveredNode
@@ -135,60 +149,73 @@ const UMap: FC<{
   );
 
   return (
-    <div className="projection-chart user-select-none">
-      {positions ? (
-        <SigmaContainer
-          graph={graph}
-          settings={{ allowInvalidContainer: true, zIndex: true }}
-          style={{ cursor }}
-        >
-          <ReducersController hovered={hovered} highlights={highlights} selected={hoveredNode} />
-          {mode === 'click' && <EventsController onChangeHoveredNode={setHoveredNode} />}
-          {onChangeRectangle && mode === 'marquee' && (
-            <MarqueeController rectangle={rectangle} onChangeRectangle={onChangeRectangle} />
-          )}
-          <Controls
-            selectionMode={mode}
-            toggleSelectionMode={
-              onChangeRectangle ? () => setMode(mode === 'click' ? 'marquee' : 'click') : undefined
-            }
-          />
-        </SigmaContainer>
-      ) : (
-        <Loader />
-      )}
-      <div className="context">
-        {mode === 'marquee' && (
-          <div className="text-muted p-2 center-all h-100 text-center">
-            Click the stage to start selecting a rectangle.
-            <br />
-            Click again to close the rectangle.
-            {!!rectangle && (
-              <>
-                <br />
-                Double-click the stage to cancel the current selection.
-              </>
+    <FullScreen handle={fullscreenHandle}>
+      <div
+        className={cx('projection-chart user-select-none', fullscreenHandle.active && 'fullscreen')}
+      >
+        {positions ? (
+          <SigmaContainer
+            graph={graph}
+            settings={{ allowInvalidContainer: true, zIndex: true }}
+            style={{ cursor }}
+          >
+            <ReducersController hovered={hovered} highlights={highlights} selected={hoveredNode} />
+            {mode === 'click' && <EventsController onChangeHoveredNode={setHoveredNode} />}
+            {onChangeRectangle && (
+              <MarqueeController
+                rectangle={rectangle}
+                onChangeRectangle={mode === 'marquee' ? onChangeRectangle : undefined}
+              />
             )}
-          </div>
+            <Controls
+              selectionMode={mode}
+              toggleSelectionMode={
+                onChangeRectangle
+                  ? () => setMode(mode === 'click' ? 'marquee' : 'click')
+                  : undefined
+              }
+              isFullscreen={fullscreenHandle.active}
+              setIsFullscreen={() =>
+                fullscreenHandle.active ? fullscreenHandle.exit() : fullscreenHandle.enter()
+              }
+            />
+          </SigmaContainer>
+        ) : (
+          <Loader />
         )}
-        {mode !== 'marquee' &&
-          (hoveredTextUnit ? (
-            <div className="position-absolute inset-0 p-2">
-              <TextUnitLight datasetSlug={dataset.slug} textUnit={hoveredTextUnit} noLinks />
-            </div>
-          ) : (
+        <div className="context">
+          {mode === 'marquee' && (
             <div className="text-muted p-2 center-all h-100 text-center">
-              <span>
-                Each node is a text unit.
-                <br />
-                Hover a text unit to preview its content.
-                <br />
-                Click a text unit to open it in its document.
-              </span>
+              Click the stage to start selecting a rectangle.
+              <br />
+              Click again to close the rectangle.
+              {!!rectangle && (
+                <>
+                  <br />
+                  Double-click the stage to cancel the current selection.
+                </>
+              )}
             </div>
-          ))}
+          )}
+          {mode !== 'marquee' &&
+            (hoveredTextUnit ? (
+              <div className="position-absolute inset-0 p-2">
+                <TextUnitLight datasetSlug={dataset.slug} textUnit={hoveredTextUnit} noLinks />
+              </div>
+            ) : (
+              <div className="text-muted p-2 center-all h-100 text-center">
+                <span>
+                  Each node is a text unit.
+                  <br />
+                  Hover a text unit to preview its content.
+                  <br />
+                  Click a text unit to open it in its document.
+                </span>
+              </div>
+            ))}
+        </div>
       </div>
-    </div>
+    </FullScreen>
   );
 };
 
