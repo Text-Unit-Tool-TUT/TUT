@@ -88,35 +88,44 @@ export class TextUnitsService {
       TextUnitEs,
       {
         autocomplete: AggregationsTermsAggregateBase<EsAggreagationItem>;
-        count: AggregationsCardinalityAggregate;
+        total: AggregationsCardinalityAggregate;
       }
     >({
       index: `${datasetSlug}_textunit`,
       size: 0,
       _source: false,
-      ...(!isEmpty(filtersQuery) ? { query: filtersQuery } : {}),
+      ...(!isEmpty(filtersQuery)
+        ? {
+            query: {
+              bool: {
+                must: [
+                  filtersQuery,
+                  { regexp: { [field]: `.*${getESIncludeRegexp(includes)}.*` } },
+                ],
+              },
+            },
+          }
+        : { query: { regexp: { [field]: `.*${getESIncludeRegexp(includes)}.*` } } }),
       aggs: {
         autocomplete: {
           terms: {
             field,
             size,
-            ...(includes ? { include: `.*${getESIncludeRegexp(includes)}.*` } : {}),
           },
         },
-        count: {
-          cardinality: {
-            field,
-          },
+        total: {
+          cardinality: { field },
         },
       },
     });
+    console.log(aggregations);
 
     const terms = aggregations?.autocomplete.buckets || [];
     return {
       values: Array.isArray(terms)
         ? terms.map(({ key, doc_count }) => ({ value: key, count: doc_count }))
         : map(terms, ({ key, doc_count }) => ({ value: key, count: doc_count })),
-      total: aggregations?.count.value || 0,
+      total: aggregations?.total.value || 0,
     };
   }
 

@@ -77,8 +77,10 @@ export function filtersToESQuery(
         };
 }
 
-export function getESIncludeRegexp(query: string): string {
+export function getESIncludeRegexp(query?: string): string {
   return (
-    '.*' + [...query.toLowerCase()].map((char) => `[${char}${char.toUpperCase()}]`).join('') + '.*'
+    '.*' +
+    [...(query || '').toLowerCase()].map((char) => `[${char}${char.toUpperCase()}]`).join('') +
+    '.*'
   );
 }

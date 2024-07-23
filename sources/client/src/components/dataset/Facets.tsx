@@ -76,15 +76,15 @@ const Facets: FC<{
                 field={facet.id}
                 values={textFilter?.values}
                 filterState={filterState}
-                onChange={(newFilter) =>
+                onChange={(newFilter) => {
                   onChange({
                     ...filterState.filters,
                     [facet.id]: {
                       type: 'text',
                       values: newFilter.values || [],
                     },
-                  })
-                }
+                  });
+                }}
               />
             );
             break;

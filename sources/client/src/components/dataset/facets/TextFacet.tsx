@@ -2,7 +2,7 @@ import cx from 'classnames';
 import { omit } from 'lodash';
 import { FC } from 'react';
 import { OptionProps, components } from 'react-select';
-import AsyncCreatableSelect from 'react-select/async-creatable';
+import AsyncSelect from 'react-select/async';
 
 import { autocomplete } from '../../../core/api';
 import { useDatasetContext } from '../../../core/context';
@@ -15,10 +15,11 @@ const OptionComponent = ({ data, ...innerProps }: OptionProps<Option, true>) => 
     <components.Option
       {...innerProps}
       data={data}
+      isDisabled={data.type === 'message'}
       className={cx(
-        'hoverable rounded',
+        'rounded',
         innerProps.isFocused && 'focus',
-        data.type === 'message' && 'text-muted fst-italic',
+        data.type === 'message' ? 'text-muted fst-italic' : 'hoverable',
       )}
     >
       <div className={cx('d-flex')}>{data.value}</div>
@@ -35,7 +36,7 @@ export const TextFacet: FC<{
   const { dataset } = useDatasetContext();
 
   return (
-    <AsyncCreatableSelect<Option, true>
+    <AsyncSelect<Option, true>
       isMulti
       isClearable
       defaultOptions
@@ -51,6 +52,7 @@ export const TextFacet: FC<{
       components={{
         Option: OptionComponent,
       }}
+      getOptionLabel={(o) => o.value}
       value={values?.map((v) => ({ type: 'value', value: v }))}
       onChange={(newValues) => {
         onChange({
@@ -67,11 +69,16 @@ export const TextFacet: FC<{
           size: 10,
         });
         const otherCount = data.total - data.values.length;
-        const values = data.values.map((o) => ({ type: 'value', value: o.value }) as Option);
+        const values = [
+          ...(data.values.find((o) => o.value === inputValue)
+            ? []
+            : [{ type: 'value', value: inputValue } as Option]),
+          ...data.values.map((o) => ({ type: 'value', value: o.value }) as Option),
+        ];
         if (otherCount > 1) {
-          return [...values, { type: 'message', value: `... ${otherCount} other values` }];
+          return [...values, { type: 'message', value: `${otherCount} other results` }];
         } else if (otherCount === 1) {
-          return [...values, { type: 'message', value: `... one other value` }];
+          return [...values, { type: 'message', value: `one other result` }];
         } else {
           return values;
         }

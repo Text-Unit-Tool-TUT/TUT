@@ -31,7 +31,7 @@ const Search: FC<{ initialQuery?: string; onChange: (query: string) => void }> =
         <input
           type="text"
           className="form-control"
-          placeholder="Lorem, ipsum, dolor sit amet..."
+          placeholder="Type to search..."
           value={query.text}
           onChange={(e) => setQuery((state) => ({ ...state, text: e.target.value }))}
         />
