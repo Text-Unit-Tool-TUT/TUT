@@ -75,7 +75,6 @@ export const MarqueeController: FC<{
   const cleanup = useCallback(() => {
     sigma.getCamera().enable();
     setSelectionState({ type: 'idle' });
-    window.document.body.classList.remove('cursor-crosshair');
   }, [sigma]);
 
   useEffect(() => {
@@ -136,6 +135,11 @@ export const MarqueeController: FC<{
       },
       doubleClickStage: (e) => {
         e.preventSigmaDefault();
+        setSelectionState({ type: 'idle' });
+        onChangeRectangle(null);
+      },
+      clickStage: (e) => {
+        e.preventSigmaDefault();
 
         if (selectionState.type === 'idle') {
           const mousePosition: Coordinates = pick(e.event, 'x', 'y');
@@ -148,7 +152,6 @@ export const MarqueeController: FC<{
             capturedNodes: [],
           });
           sigma.getCamera().disable();
-          window.document.body.classList.add('cursor-crosshair');
         }
       },
       click: () => {

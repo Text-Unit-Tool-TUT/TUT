@@ -5,7 +5,7 @@ import { useDatasetContext } from '../../core/context';
 import { TextUnitEs } from '../../types';
 import { MediaGallery } from '../MediaGallery';
 import UMap from '../dataset/UMap';
-import { TextUnitBadges } from './TextUnitBagdes';
+import { TextUnitBadges } from './TextUnitBadges';
 import { TextUnitLight } from './TextUnitLight';
 import { TextUnitTags } from './TextUnitTags';
 import { TextUnitProps } from './types';

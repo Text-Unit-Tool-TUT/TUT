@@ -6,4 +6,5 @@ export type TextUnitProps = {
   noSourceBadge?: boolean;
   noDocumentBadge?: boolean;
   noCollectionBadge?: boolean;
+  noLinks?: boolean;
 };

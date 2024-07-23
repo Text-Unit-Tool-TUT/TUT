@@ -12,6 +12,7 @@ export const TextUnitBadges: FC<TextUnitProps> = ({
   noSourceBadge,
   noCollectionBadge,
   noDocumentBadge,
+  noLinks,
 }) => {
   const { translate } = useDatasetContext();
   const badges: BadgeType[] = useMemo(
@@ -22,7 +23,7 @@ export const TextUnitBadges: FC<TextUnitProps> = ({
             {
               label: translate('Source'),
               value: textUnit.source.label || textUnit.source.id,
-              link: getSourceURL(datasetSlug, textUnit.source.id),
+              link: !noLinks ? getSourceURL(datasetSlug, textUnit.source.id) : undefined,
             },
           ]),
       ...(noDocumentBadge
@@ -31,7 +32,7 @@ export const TextUnitBadges: FC<TextUnitProps> = ({
             {
               label: translate('Document'),
               value: textUnit.document.label,
-              link: getDocumentURL(datasetSlug, textUnit.document.id),
+              link: !noLinks ? getDocumentURL(datasetSlug, textUnit.document.id) : undefined,
             },
           ]),
       ...(noCollectionBadge
@@ -40,7 +41,7 @@ export const TextUnitBadges: FC<TextUnitProps> = ({
             {
               label: translate('Collection'),
               value: textUnit.collection.label,
-              link: getCollectionURL(datasetSlug, textUnit.collection.id),
+              link: !noLinks ? getCollectionURL(datasetSlug, textUnit.collection.id) : undefined,
             },
           ]),
     ],
@@ -53,6 +54,7 @@ export const TextUnitBadges: FC<TextUnitProps> = ({
       textUnit.document.id,
       textUnit.collection.label,
       textUnit.collection.id,
+      noLinks,
       datasetSlug,
       noDocumentBadge,
       noCollectionBadge,

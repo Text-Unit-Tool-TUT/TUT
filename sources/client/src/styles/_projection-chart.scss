@@ -1,12 +1,15 @@
 .projection-chart {
-  min-height: 400px;
-  position: relative;
   overflow: hidden;
   border-radius: 10px;
-  background: #f3f3f3;
-  box-shadow: 0 0.3rem 1rem rgba($black, 0.15) inset;
+  border: 1px solid $border-color;
 
-  .react-sigma,
+  .react-sigma {
+    min-height: 400px;
+    position: relative;
+    background: #f3f3f3;
+    box-shadow: 0 0.3rem 1rem rgba($black, 0.15) inset;
+  }
+
   .sigma-container {
     position: absolute;
     inset: 0;
@@ -32,5 +35,11 @@
   }
   .marquee {
     z-index: 121;
+  }
+
+  .context {
+    position: relative;
+    overflow: auto;
+    height: 10em;
   }
 }

@@ -4,7 +4,7 @@ import { FaLink } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
 
 import { getTextUnitURL } from '../../core/router';
-import { TextUnitBadges } from './TextUnitBagdes';
+import { TextUnitBadges } from './TextUnitBadges';
 import { TextUnitProps } from './types';
 
 export const TextUnitLight: FC<TextUnitProps> = (props) => {
@@ -18,12 +18,14 @@ export const TextUnitLight: FC<TextUnitProps> = (props) => {
         <TextUnitBadges {...props} />
       </div>
 
-      <Link
-        to={getTextUnitURL(datasetSlug, textUnit.document.id, textUnit.id)}
-        className="btn btn-link px-0 btn-sm"
-      >
-        <FaLink /> Read full content
-      </Link>
+      {!props.noLinks && (
+        <Link
+          to={getTextUnitURL(datasetSlug, textUnit.document.id, textUnit.id)}
+          className="btn btn-link px-0 btn-sm"
+        >
+          <FaLink /> Read full content
+        </Link>
+      )}
     </article>
   );
 };

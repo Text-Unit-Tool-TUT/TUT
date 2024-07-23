@@ -1,12 +1,14 @@
 import { SigmaContainer, useRegisterEvents, useSetSettings, useSigma } from '@react-sigma/core';
+import { Property } from 'csstype';
 import Graph from 'graphology';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import RAW_PALETTES from 'iwanthue/precomputed/force-vector-pimp.js';
 import { forEach } from 'lodash';
-import { FC, useEffect, useMemo } from 'react';
+import { FC, useEffect, useMemo, useState } from 'react';
 import { FaRegDotCircle } from 'react-icons/fa';
-import { MdOutlineClear } from 'react-icons/md';
+import { GrCursor } from 'react-icons/gr';
+import { TbMarquee2 } from 'react-icons/tb';
 import { useNavigate } from 'react-router';
 import { Coordinates } from 'sigma/types';
 
@@ -14,48 +16,56 @@ import { loadTextUnit } from '../../core/api';
 import { useDatasetContext } from '../../core/context';
 import { getTextUnitURL } from '../../core/router';
 import { TextUnitPosition } from '../../types';
+import { getAsyncMemoData, useAsyncMemo } from '../../utils/useAsyncMemo';
+import { TextUnitLight } from '../textunit/TextUnitLight';
 import { Loader } from '../utils/Loader';
 import { MarqueeController } from './MarqueeController';
 
 const PALETTES = RAW_PALETTES as Record<number, number[]>;
 const GREY = '#ccc';
 
-const ReducersController: FC<{ hovered?: string | null; highlights?: Set<string> }> = ({
-  hovered,
-  highlights,
-}) => {
+const ReducersController: FC<{
+  hovered?: string | null;
+  selected?: string | null;
+  highlights?: Set<string>;
+}> = ({ selected, hovered, highlights }) => {
   const setSettings = useSetSettings();
 
   useEffect(() => {
     setSettings({
       nodeReducer: (node, data) => ({
         ...data,
+        highlighted: selected === node,
         color: !highlights || highlights.has(node) ? data.color : GREY,
         size: node === hovered ? data.size * 3 : data.size,
         zIndex: node === hovered ? 3 : highlights && highlights.has(node) ? 2 : 1,
       }),
     });
-  }, [hovered, highlights, setSettings]);
+  }, [hovered, highlights, setSettings, selected]);
 
   return null;
 };
 
-const Controls: FC<{ clearSelection?: () => void }> = ({ clearSelection }) => {
+const Controls: FC<{
+  selectionMode?: 'click' | 'marquee';
+  toggleSelectionMode?: () => void;
+}> = ({ selectionMode, toggleSelectionMode }) => {
   const sigma = useSigma();
 
   return (
     <div className="controls">
+      {selectionMode && toggleSelectionMode && (
+        <button
+          className="btn btn-primary btn-sm"
+          onClick={() => {
+            toggleSelectionMode();
+          }}
+        >
+          {selectionMode === 'click' ? <TbMarquee2 /> : <GrCursor />}
+        </button>
+      )}
       <button
-        className="btn btn-outline-primary bg-white btn-sm"
-        disabled={!clearSelection}
-        onClick={() => {
-          if (clearSelection) clearSelection();
-        }}
-      >
-        <MdOutlineClear />
-      </button>
-      <button
-        className="btn btn-outline-primary bg-white btn-sm ms-1"
+        className="btn btn-primary btn-sm ms-1"
         onClick={() => {
           sigma.getCamera().animatedReset();
         }}
@@ -66,7 +76,9 @@ const Controls: FC<{ clearSelection?: () => void }> = ({ clearSelection }) => {
   );
 };
 
-const EventsController: FC = () => {
+const EventsController: FC<{ onChangeHoveredNode: (hoveredNode: null | string) => void }> = ({
+  onChangeHoveredNode,
+}) => {
   const { dataset } = useDatasetContext();
   const registerEvents = useRegisterEvents();
   const navigate = useNavigate();
@@ -78,8 +90,11 @@ const EventsController: FC = () => {
 
         navigate(getTextUnitURL(dataset.slug, textUnit.document.id, textUnit.id));
       },
+      clickStage: () => onChangeHoveredNode(null),
+      enterNode: ({ node }) => onChangeHoveredNode(node),
+      leaveNode: () => onChangeHoveredNode(null),
     });
-  }, [dataset.slug, navigate, registerEvents]);
+  }, [dataset.slug, navigate, onChangeHoveredNode, registerEvents]);
 
   return null;
 };
@@ -91,6 +106,17 @@ const UMap: FC<{
   rectangle?: [Coordinates, Coordinates] | null;
   onChangeRectangle?: (rectangle: [Coordinates, Coordinates] | null) => void;
 }> = ({ positions, highlights, hovered, rectangle, onChangeRectangle }) => {
+  const { dataset } = useDatasetContext();
+  const [mode, setMode] = useState<'click' | 'marquee'>('click');
+  const [hoveredNode, setHoveredNode] = useState<string | null>(null);
+  const asyncState = useAsyncMemo(
+    async () =>
+      hoveredNode
+        ? loadTextUnit({ datasetSlug: dataset.slug, textUnitId: hoveredNode })
+        : undefined,
+    [hoveredNode],
+  );
+  const hoveredTextUnit = getAsyncMemoData(asyncState);
   const graph = useMemo(() => {
     const g = new Graph();
     const clusters = new Set<string>();
@@ -103,25 +129,65 @@ const UMap: FC<{
     );
     return g;
   }, [positions]);
+  const cursor: Property.Cursor = useMemo(
+    () => (mode === 'marquee' ? 'crosshair' : hoveredNode ? 'pointer' : 'default'),
+    [hoveredNode, mode],
+  );
 
   return (
     <div className="projection-chart user-select-none">
       {positions ? (
-        <SigmaContainer graph={graph} settings={{ allowInvalidContainer: true, zIndex: true }}>
-          <ReducersController hovered={hovered} highlights={highlights} />
-          <EventsController />
-          {onChangeRectangle && (
+        <SigmaContainer
+          graph={graph}
+          settings={{ allowInvalidContainer: true, zIndex: true }}
+          style={{ cursor }}
+        >
+          <ReducersController hovered={hovered} highlights={highlights} selected={hoveredNode} />
+          {mode === 'click' && <EventsController onChangeHoveredNode={setHoveredNode} />}
+          {onChangeRectangle && mode === 'marquee' && (
             <MarqueeController rectangle={rectangle} onChangeRectangle={onChangeRectangle} />
           )}
           <Controls
-            clearSelection={
-              rectangle && onChangeRectangle ? () => onChangeRectangle(null) : undefined
+            selectionMode={mode}
+            toggleSelectionMode={
+              onChangeRectangle ? () => setMode(mode === 'click' ? 'marquee' : 'click') : undefined
             }
           />
         </SigmaContainer>
       ) : (
         <Loader />
       )}
+      <div className="context">
+        {mode === 'marquee' && (
+          <div className="text-muted p-2 center-all h-100 text-center">
+            Click the stage to start selecting a rectangle.
+            <br />
+            Click again to close the rectangle.
+            {!!rectangle && (
+              <>
+                <br />
+                Double-click the stage to cancel the current selection.
+              </>
+            )}
+          </div>
+        )}
+        {mode !== 'marquee' &&
+          (hoveredTextUnit ? (
+            <div className="position-absolute inset-0 p-2">
+              <TextUnitLight datasetSlug={dataset.slug} textUnit={hoveredTextUnit} noLinks />
+            </div>
+          ) : (
+            <div className="text-muted p-2 center-all h-100 text-center">
+              <span>
+                Each node is a text unit.
+                <br />
+                Hover a text unit to preview its content.
+                <br />
+                Click a text unit to open it in its document.
+              </span>
+            </div>
+          ))}
+      </div>
     </div>
   );
 };
