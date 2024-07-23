@@ -344,10 +344,14 @@ export interface operations {
       200: {
         content: {
           "application/json": {
-              /** Format: double */
-              count: number;
-              value: string;
-            }[];
+            /** Format: double */
+            total: number;
+            values: {
+                /** Format: double */
+                count: number;
+                value: string;
+              }[];
+          };
         };
       };
     };

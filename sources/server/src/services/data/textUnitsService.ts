@@ -1,5 +1,8 @@
 import { errors } from '@elastic/elasticsearch';
-import { AggregationsTermsAggregateBase } from '@elastic/elasticsearch/lib/api/types';
+import {
+  AggregationsCardinalityAggregate,
+  AggregationsTermsAggregateBase,
+} from '@elastic/elasticsearch/lib/api/types';
 import Boom from '@hapi/boom';
 import fs, { createReadStream } from 'fs';
 import { isEmpty, map, sortBy } from 'lodash';
@@ -78,12 +81,15 @@ export class TextUnitsService {
     query?: string;
     filters: Record<string, Filter>;
     size?: number;
-  }): Promise<{ value: string; count: number }[]> {
+  }): Promise<{ values: { value: string; count: number }[]; total: number }> {
     const filtersQuery = filtersToESQuery(query, filters);
 
     const { aggregations } = await this.elastic.search<
       TextUnitEs,
-      { autocomplete: AggregationsTermsAggregateBase<EsAggreagationItem> }
+      {
+        autocomplete: AggregationsTermsAggregateBase<EsAggreagationItem>;
+        count: AggregationsCardinalityAggregate;
+      }
     >({
       index: `${datasetSlug}_textunit`,
       size: 0,
@@ -97,15 +103,21 @@ export class TextUnitsService {
             ...(includes ? { include: `.*${getESIncludeRegexp(includes)}.*` } : {}),
           },
         },
+        count: {
+          cardinality: {
+            field,
+          },
+        },
       },
     });
 
-    const agg = aggregations?.autocomplete;
-    if (!agg) throw new Error('autocomplete: no aggregation "autocomplete" was found in ES return');
-
-    return Array.isArray(agg.buckets)
-      ? agg.buckets.map(({ key, doc_count }) => ({ value: key, count: doc_count }))
-      : map(agg.buckets, ({ key, doc_count }) => ({ value: key, count: doc_count }));
+    const terms = aggregations?.autocomplete.buckets || [];
+    return {
+      values: Array.isArray(terms)
+        ? terms.map(({ key, doc_count }) => ({ value: key, count: doc_count }))
+        : map(terms, ({ key, doc_count }) => ({ value: key, count: doc_count })),
+      total: aggregations?.count.value || 0,
+    };
   }
 
   async similar(datasetSlug: string, textUnitId: string, limit: number = 5) {

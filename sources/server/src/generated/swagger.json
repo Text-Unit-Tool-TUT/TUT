@@ -955,23 +955,36 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"items": {
-										"properties": {
-											"count": {
-												"type": "number",
-												"format": "double"
-											},
-											"value": {
-												"type": "string"
-											}
+									"properties": {
+										"total": {
+											"type": "number",
+											"format": "double"
 										},
-										"required": [
-											"count",
-											"value"
-										],
-										"type": "object"
+										"values": {
+											"items": {
+												"properties": {
+													"count": {
+														"type": "number",
+														"format": "double"
+													},
+													"value": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"count",
+													"value"
+												],
+												"type": "object"
+											},
+											"type": "array"
+										}
 									},
-									"type": "array"
+									"required": [
+										"total",
+										"values"
+									],
+									"type": "object"
 								}
 							}
 						}

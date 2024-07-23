@@ -1,13 +1,29 @@
+import cx from 'classnames';
 import { omit } from 'lodash';
 import { FC } from 'react';
+import { OptionProps, components } from 'react-select';
 import AsyncCreatableSelect from 'react-select/async-creatable';
 
 import { autocomplete } from '../../../core/api';
 import { useDatasetContext } from '../../../core/context';
 import { FilterState } from '../../../types';
 
-type Option = {
-  value: string;
+type Option = { type: 'value' | 'message'; value: string };
+
+const OptionComponent = ({ data, ...innerProps }: OptionProps<Option, true>) => {
+  return (
+    <components.Option
+      {...innerProps}
+      data={data}
+      className={cx(
+        'hoverable rounded',
+        innerProps.isFocused && 'focus',
+        data.type === 'message' && 'text-muted fst-italic',
+      )}
+    >
+      <div className={cx('d-flex')}>{data.value}</div>
+    </components.Option>
+  );
 };
 
 export const TextFacet: FC<{
@@ -32,18 +48,34 @@ export const TextFacet: FC<{
       styles={{
         menu: (style) => ({ ...style, zIndex: 1080 }),
       }}
-      value={values?.map((v) => ({ value: v }))}
-      getOptionLabel={(o) => o.value}
-      onChange={(newValues) => onChange({ values: newValues?.map((o) => o.value) })}
-      loadOptions={async (inputValue) =>
-        await autocomplete({
+      components={{
+        Option: OptionComponent,
+      }}
+      value={values?.map((v) => ({ type: 'value', value: v }))}
+      onChange={(newValues) => {
+        onChange({
+          values: newValues?.filter((o) => o.type === 'value').map((o) => o.value),
+        });
+      }}
+      loadOptions={async (inputValue) => {
+        const data = await autocomplete({
           includes: inputValue,
           datasetSlug: dataset.slug,
           field,
           query: filterState.query,
           filters: omit(filterState.filters, field),
-        })
-      }
+          size: 10,
+        });
+        const otherCount = data.total - data.values.length;
+        const values = data.values.map((o) => ({ type: 'value', value: o.value }) as Option);
+        if (otherCount > 1) {
+          return [...values, { type: 'message', value: `... ${otherCount} other values` }];
+        } else if (otherCount === 1) {
+          return [...values, { type: 'message', value: `... one other value` }];
+        } else {
+          return values;
+        }
+      }}
     />
   );
 };
