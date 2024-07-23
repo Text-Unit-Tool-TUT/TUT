@@ -83,8 +83,12 @@ def reduce_dimensions(dataSet_id):
                         SQL(
                             """ 
                             UPDATE {} AS tu
-                            SET embedding=data.embedding, cluster=data.cluster, "clusterProbability"=data.cluster_probability
-                            FROM (VALUES %s) AS data (id, embedding, cluster, cluster_probability)
+                            SET 
+                                embedding=data.embedding, 
+                                cluster=data.cluster, 
+                                "clusterProbability"=data.cluster_probability,
+                                tags= tu.tags || data.tags
+                            FROM (VALUES %s) AS data (id, embedding, cluster, cluster_probability, tags)
                             WHERE tu.id=data.id;
                             """
                         ).format(textUnit_table),
@@ -94,10 +98,11 @@ def reduce_dimensions(dataSet_id):
                                 Json(tu["embedding"]),
                                 tu["cluster"],
                                 tu["cluster_probability"],
+                                Json(["cluster_{}".format(tu["cluster"])]),
                             ]
                             for tu in textUnits
                         ],
-                        template="(%s, %s::jsonb, %s, %s)",
+                        template="(%s, %s::jsonb, %s, %s, %s::jsonb)",
                     )
 
                     os.makedirs(f"{data_folder}/file/{dataSet_id}", exist_ok=True)
