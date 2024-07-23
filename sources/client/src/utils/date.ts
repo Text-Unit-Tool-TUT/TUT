@@ -1,10 +1,13 @@
-export function displayDateTime(value: string | Date, options?: { time: boolean }): string | undefined {
+export function displayDateTime(
+  value: string | Date,
+  options?: { time: boolean },
+): string | undefined {
   try {
     const date = new Date(value);
     if (date)
-      return new Intl.DateTimeFormat("en-GB", {
-        dateStyle: "short",
-        timeStyle: options?.time === false ? undefined : "short",
+      return new Intl.DateTimeFormat('en-GB', {
+        dateStyle: 'short',
+        timeStyle: options?.time === false ? undefined : 'short',
       }).format(date);
   } catch (_e) {
     return undefined;
@@ -17,8 +20,8 @@ export function displayDateTime(value: string | Date, options?: { time: boolean 
  */
 export function dateToFromAgo(date: Date): string {
   const seconds = Math.round((Date.now() - date.getTime()) / 1000);
-  const prefix = seconds < 0 ? "in " : "";
-  const suffix = seconds < 0 ? "" : " ago";
+  const prefix = seconds < 0 ? 'in ' : '';
+  const suffix = seconds < 0 ? '' : ' ago';
   const absSecond = Math.abs(seconds);
 
   const times = [
@@ -32,12 +35,12 @@ export function dateToFromAgo(date: Date): string {
   ];
 
   return (
-    ["year", "month", "week", "day", "hour", "minute", "second"]
+    ['year', 'month', 'week', 'day', 'hour', 'minute', 'second']
       .map((name, index) => {
         const time = Math.floor(times[index]);
-        if (time > 0) return `${prefix}${time} ${name}${time > 1 ? "s" : ""}${suffix}`;
+        if (time > 0) return `${prefix}${time} ${name}${time > 1 ? 's' : ''}${suffix}`;
         return null;
       })
-      .reduce((acc, curr) => (acc === null && curr !== null ? curr : null), null) || "now"
+      .reduce((acc, curr) => (acc === null && curr !== null ? curr : null), null) || 'now'
   );
 }

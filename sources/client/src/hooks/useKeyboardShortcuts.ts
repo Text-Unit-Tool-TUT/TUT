@@ -1,5 +1,5 @@
-import { omit } from "lodash";
-import { useRef, useEffect, useCallback } from "react";
+import { omit } from 'lodash';
+import { useCallback, useEffect, useRef } from 'react';
 
 type OptionalKeys = {
   shiftKey?: boolean;
@@ -14,9 +14,14 @@ export type Shortcut = {
 };
 
 function shortcutRegistryKey(code: string, optionalKeys?: OptionalKeys): string {
-  return [optionalKeys?.ctrlKey && "Ctrl", optionalKeys?.shiftKey && "Shift", optionalKeys?.metaKey && "Meta", code]
+  return [
+    optionalKeys?.ctrlKey && 'Ctrl',
+    optionalKeys?.shiftKey && 'Shift',
+    optionalKeys?.metaKey && 'Meta',
+    code,
+  ]
     .filter(Boolean)
-    .join("-");
+    .join('-');
 }
 
 export function useKeyboardShortcuts(shortcuts?: Shortcut[]) {
@@ -48,13 +53,13 @@ export function useKeyboardShortcuts(shortcuts?: Shortcut[]) {
     const handleKeyboardEvents = (event: KeyboardEvent) => {
       if (event.target instanceof Element) {
         // prevent keyboard shortcut execution in text inputs.
-        if (event.target.matches("input, textarea")) return;
+        if (event.target.matches('input, textarea')) return;
 
         // disable the handler for chrome developer tools
-        if (event.code === "KeyI" && event.metaKey && event.altKey) return;
+        if (event.code === 'KeyI' && event.metaKey && event.altKey) return;
 
         // disable the handler for copy keyboard shortcut (ctrl+c, cmd+c)
-        if (event.code === "KeyC" && (event.metaKey || event.ctrlKey)) return;
+        if (event.code === 'KeyC' && (event.metaKey || event.ctrlKey)) return;
       }
 
       const shortcutKey = shortcutRegistryKey(event.code, {
@@ -68,10 +73,10 @@ export function useKeyboardShortcuts(shortcuts?: Shortcut[]) {
         event.preventDefault();
       }
     };
-    document.body.addEventListener("keydown", handleKeyboardEvents);
+    document.body.addEventListener('keydown', handleKeyboardEvents);
     return () => {
       registery.current = {};
-      document.body.removeEventListener("keydown", handleKeyboardEvents);
+      document.body.removeEventListener('keydown', handleKeyboardEvents);
     };
   }, [register, shortcuts]);
 

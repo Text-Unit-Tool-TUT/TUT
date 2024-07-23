@@ -12,6 +12,8 @@ import { DocumentsController } from './../controllers/documentsController';
 import { DatasetsController } from './../controllers/datasetsController';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { CollectionsController } from './../controllers/collectionsController';
+// WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+import { AuthController } from './../controllers/authController';
 import type { Request as ExRequest, Response as ExResponse, RequestHandler, Router } from 'express';
 
 
@@ -312,7 +314,40 @@ export function RegisterRoutes(app: Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.post('/api/datasets/:datasetSlug/textUnits/search',
+        app.post('/api/datasets/:datasetSlug/textUnits/:textUnitId/tags',
+            ...(fetchMiddlewares<RequestHandler>(TextUnitsController)),
+            ...(fetchMiddlewares<RequestHandler>(TextUnitsController.prototype.updateTags)),
+
+            async function TextUnitsController_updateTags(request: ExRequest, response: ExResponse, next: any) {
+            const args: Record<string, TsoaRoute.ParameterSchema> = {
+                    request: {"in":"request","name":"request","required":true,"dataType":"object"},
+                    datasetSlug: {"in":"path","name":"datasetSlug","required":true,"dataType":"string"},
+                    textUnitId: {"in":"path","name":"textUnitId","required":true,"dataType":"string"},
+                    body: {"in":"body","name":"body","required":true,"dataType":"nestedObjectLiteral","nestedProperties":{"tags":{"dataType":"array","array":{"dataType":"string"},"required":true}}},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = templateService.getValidatedArgs({ args, request, response });
+
+                const controller = new TextUnitsController();
+
+              await templateService.apiHandler({
+                methodName: 'updateTags',
+                controller,
+                response,
+                next,
+                validatedArgs,
+                successStatus: undefined,
+              });
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/api/datasets/:datasetSlug/textUnits_search',
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController)),
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController.prototype.searchTextUnits)),
 
@@ -343,7 +378,7 @@ export function RegisterRoutes(app: Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.post('/api/datasets/:datasetSlug/textUnits/autocomplete',
+        app.post('/api/datasets/:datasetSlug/textUnits_autocomplete',
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController)),
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController.prototype.autocomplete)),
 
@@ -374,7 +409,7 @@ export function RegisterRoutes(app: Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.get('/api/datasets/:datasetSlug/textUnits/search_tags',
+        app.get('/api/datasets/:datasetSlug/textUnits_search_tags',
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController)),
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController.prototype.searchTags)),
 
@@ -405,7 +440,7 @@ export function RegisterRoutes(app: Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.get('/api/datasets/:datasetSlug/textUnits/similar',
+        app.get('/api/datasets/:datasetSlug/textUnits_similar',
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController)),
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController.prototype.similarTextUnits)),
 
@@ -437,7 +472,7 @@ export function RegisterRoutes(app: Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.get('/api/datasets/:datasetSlug/textUnits/positions',
+        app.get('/api/datasets/:datasetSlug/textUnits_positions',
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController)),
             ...(fetchMiddlewares<RequestHandler>(TextUnitsController.prototype.textUnitsPositions)),
 
@@ -456,39 +491,6 @@ export function RegisterRoutes(app: Router) {
 
               await templateService.apiHandler({
                 methodName: 'textUnitsPositions',
-                controller,
-                response,
-                next,
-                validatedArgs,
-                successStatus: undefined,
-              });
-            } catch (err) {
-                return next(err);
-            }
-        });
-        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.post('/api/datasets/:datasetSlug/textUnits/:textUnitId/tags',
-            ...(fetchMiddlewares<RequestHandler>(TextUnitsController)),
-            ...(fetchMiddlewares<RequestHandler>(TextUnitsController.prototype.updateTags)),
-
-            async function TextUnitsController_updateTags(request: ExRequest, response: ExResponse, next: any) {
-            const args: Record<string, TsoaRoute.ParameterSchema> = {
-                    request: {"in":"request","name":"request","required":true,"dataType":"object"},
-                    datasetSlug: {"in":"path","name":"datasetSlug","required":true,"dataType":"string"},
-                    textUnitId: {"in":"path","name":"textUnitId","required":true,"dataType":"string"},
-                    body: {"in":"body","name":"body","required":true,"dataType":"nestedObjectLiteral","nestedProperties":{"tags":{"dataType":"array","array":{"dataType":"string"},"required":true}}},
-            };
-
-            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-
-            let validatedArgs: any[] = [];
-            try {
-                validatedArgs = templateService.getValidatedArgs({ args, request, response });
-
-                const controller = new TextUnitsController();
-
-              await templateService.apiHandler({
-                methodName: 'updateTags',
                 controller,
                 response,
                 next,
@@ -641,6 +643,36 @@ export function RegisterRoutes(app: Router) {
 
               await templateService.apiHandler({
                 methodName: 'getCollection',
+                controller,
+                response,
+                next,
+                validatedArgs,
+                successStatus: undefined,
+              });
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/api/auth',
+            ...(fetchMiddlewares<RequestHandler>(AuthController)),
+            ...(fetchMiddlewares<RequestHandler>(AuthController.prototype.login)),
+
+            async function AuthController_login(request: ExRequest, response: ExResponse, next: any) {
+            const args: Record<string, TsoaRoute.ParameterSchema> = {
+                    body: {"in":"body","name":"body","required":true,"dataType":"nestedObjectLiteral","nestedProperties":{"password":{"dataType":"string","required":true},"login":{"dataType":"string","required":true}}},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = templateService.getValidatedArgs({ args, request, response });
+
+                const controller = new AuthController();
+
+              await templateService.apiHandler({
+                methodName: 'login',
                 controller,
                 response,
                 next,

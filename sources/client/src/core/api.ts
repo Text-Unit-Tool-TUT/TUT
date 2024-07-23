@@ -6,6 +6,7 @@ import { config } from '../config';
 import type { paths } from '../generated/openapi';
 import { Filter, TextUnitPosition } from '../types';
 import { ApiError } from '../utils/error';
+import { User } from './auth';
 
 const api = createClient<paths>({ baseUrl: `${config.server.host}` });
 
@@ -41,7 +42,7 @@ export async function searchTextUnits({
   filters?: Record<string, Filter>;
   onlyIDs?: boolean;
 }) {
-  const res = await api.POST('/api/datasets/{datasetSlug}/textUnits/search', {
+  const res = await api.POST('/api/datasets/{datasetSlug}/textUnits_search', {
     params: { path: { datasetSlug } },
     body: { filters, query, from, size, onlyIDs },
   });
@@ -90,7 +91,7 @@ export async function autocomplete({
   includes?: string;
   filters?: Record<string, Filter>;
 }) {
-  const res = await api.POST('/api/datasets/{datasetSlug}/textUnits/autocomplete', {
+  const res = await api.POST('/api/datasets/{datasetSlug}/textUnits_autocomplete', {
     params: { path: { datasetSlug } },
     body: { field, filters, query, size, includes },
   });
@@ -107,7 +108,7 @@ export async function getSimilarTextUnits({
   textUnitId: string;
   limit?: number;
 }) {
-  const res = await api.GET('/api/datasets/{datasetSlug}/textUnits/similar', {
+  const res = await api.GET('/api/datasets/{datasetSlug}/textUnits_similar', {
     params: { path: { datasetSlug }, query: { textUnitId, limit } },
   });
   if (res.data && !res.error) return res.data;
@@ -136,7 +137,7 @@ export async function loadTextUnit({
   datasetSlug: string;
   textUnitId: string;
 }) {
-  const res = await api.GET('/api/textUnits/get/{datasetSlug}/{textUnitId}', {
+  const res = await api.GET('/api/datasets/{datasetSlug}/textUnits/{textUnitId}', {
     params: { path: { datasetSlug, textUnitId } },
   });
 
@@ -152,7 +153,7 @@ export async function loadPositions({
   return new Promise((resolve, reject) => {
     const result: Record<string, TextUnitPosition> = {};
     parse<{ x: string; y: string; id: string; cluster: string }>(
-      `/api/datasets/${datasetSlug}/textUnits/positions`,
+      `/api/datasets/${datasetSlug}/textUnits_positions`,
       {
         download: true,
         header: true,
@@ -213,7 +214,7 @@ export async function loadCollection({
 }
 
 export async function textUnitTagsSearch(datasetSlug: string, search?: string) {
-  const res = await api.GET('/api/datasets/{datasetSlug}/textUnits/search_tags', {
+  const res = await api.GET('/api/datasets/{datasetSlug}/textUnits_search_tags', {
     params: { path: { datasetSlug }, query: { search } },
   });
 
@@ -221,11 +222,24 @@ export async function textUnitTagsSearch(datasetSlug: string, search?: string) {
   else throw new ApiError(res.error);
 }
 
-export async function textUnitTagsUpdate(datasetSlug: string, textUnitId: string, tags: string[]) {
+export async function textUnitTagsUpdate(
+  user: User,
+  datasetSlug: string,
+  textUnitId: string,
+  tags: string[],
+) {
   const res = await api.POST('/api/datasets/{datasetSlug}/textUnits/{textUnitId}/tags', {
+    headers: { authorization: `Bearer ${user.token}` },
     params: { path: { datasetSlug, textUnitId } },
     body: { tags },
   });
   if (res.data && !res.error) return;
   else throw new ApiError(res.error);
+}
+
+export async function authSignIn(login: string, password: string) {
+  const res = await api.POST('/api/auth', {
+    body: { login, password },
+  });
+  return res.data || null;
 }

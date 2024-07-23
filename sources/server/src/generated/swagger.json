@@ -803,7 +803,67 @@
 				]
 			}
 		},
-		"/api/datasets/{datasetSlug}/textUnits/search": {
+		"/api/datasets/{datasetSlug}/textUnits/{textUnitId}/tags": {
+			"post": {
+				"operationId": "UpdateTags",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"type": "string"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "datasetSlug",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "path",
+						"name": "textUnitId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"properties": {
+									"tags": {
+										"items": {
+											"type": "string"
+										},
+										"type": "array"
+									}
+								},
+								"required": [
+									"tags"
+								],
+								"type": "object"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/datasets/{datasetSlug}/textUnits_search": {
 			"post": {
 				"operationId": "SearchTextUnits",
 				"responses": {
@@ -886,7 +946,7 @@
 				}
 			}
 		},
-		"/api/datasets/{datasetSlug}/textUnits/autocomplete": {
+		"/api/datasets/{datasetSlug}/textUnits_autocomplete": {
 			"post": {
 				"operationId": "Autocomplete",
 				"responses": {
@@ -961,7 +1021,7 @@
 				}
 			}
 		},
-		"/api/datasets/{datasetSlug}/textUnits/search_tags": {
+		"/api/datasets/{datasetSlug}/textUnits_search_tags": {
 			"get": {
 				"operationId": "SearchTags",
 				"responses": {
@@ -1000,7 +1060,7 @@
 				]
 			}
 		},
-		"/api/datasets/{datasetSlug}/textUnits/similar": {
+		"/api/datasets/{datasetSlug}/textUnits_similar": {
 			"get": {
 				"operationId": "SimilarTextUnits",
 				"responses": {
@@ -1061,7 +1121,7 @@
 				]
 			}
 		},
-		"/api/datasets/{datasetSlug}/textUnits/positions": {
+		"/api/datasets/{datasetSlug}/textUnits_positions": {
 			"get": {
 				"operationId": "TextUnitsPositions",
 				"responses": {
@@ -1088,66 +1148,6 @@
 						}
 					}
 				]
-			}
-		},
-		"/api/datasets/{datasetSlug}/textUnits/{textUnitId}/tags": {
-			"post": {
-				"operationId": "UpdateTags",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"items": {
-										"type": "string"
-									},
-									"type": "array"
-								}
-							}
-						}
-					}
-				},
-				"security": [],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "datasetSlug",
-						"required": true,
-						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"in": "path",
-						"name": "textUnitId",
-						"required": true,
-						"schema": {
-							"type": "string"
-						}
-					}
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"properties": {
-									"tags": {
-										"items": {
-											"type": "string"
-										},
-										"type": "array"
-									}
-								},
-								"required": [
-									"tags"
-								],
-								"type": "object"
-							}
-						}
-					}
-				}
 			}
 		},
 		"/api/datasets/{datasetSlug}/sources/{sourceId}": {
@@ -1306,6 +1306,59 @@
 						}
 					}
 				]
+			}
+		},
+		"/api/auth": {
+			"post": {
+				"operationId": "Login",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"name": {
+											"type": "string"
+										},
+										"token": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"name",
+										"token"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"security": [],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"properties": {
+									"password": {
+										"type": "string"
+									},
+									"login": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"password",
+									"login"
+								],
+								"type": "object"
+							}
+						}
+					}
+				}
 			}
 		}
 	},

@@ -7,18 +7,28 @@ import { DatasetsService } from '../services/data/datasetsService';
 import { TextUnitsService } from '../services/data/textUnitsService';
 import { Filter, TextUnitEs } from '../types';
 
-@Route('api/datasets/{datasetSlug}/textUnits')
+@Route('api/datasets/{datasetSlug}')
 export class TextUnitsController extends Controller {
   tus = new TextUnitsService();
   ds = new DatasetsService();
 
-  @Get('/{textUnitId}')
+  @Get('/textUnits/{textUnitId}')
   @Produces('text/csv')
   async get(@Path() datasetSlug: string, @Path() textUnitId: string): Promise<TextUnitEs> {
     return this.tus.get(datasetSlug, textUnitId);
   }
 
-  @Post('/search')
+  @Post('/textUnits/{textUnitId}/tags')
+  async updateTags(
+    @Request() request: ExpressRequest,
+    @Path() datasetSlug: string,
+    @Path() textUnitId: string,
+    @Body() body: { tags: string[] },
+  ) {
+    return this.tus.updateTags(datasetSlug, textUnitId, body.tags, request.headers.authorization);
+  }
+
+  @Post('/textUnits_search')
   async searchTextUnits(
     @Path() datasetSlug: string,
     @Body()
@@ -42,7 +52,7 @@ export class TextUnitsController extends Controller {
     });
   }
 
-  @Post('/autocomplete')
+  @Post('/textUnits_autocomplete')
   async autocomplete(
     @Path() datasetSlug: string,
     @Body()
@@ -65,12 +75,12 @@ export class TextUnitsController extends Controller {
     });
   }
 
-  @Get('/search_tags')
+  @Get('/textUnits_search_tags')
   async searchTags(@Path() datasetSlug: string, @Query() search?: string) {
     return this.tus.searchTags(datasetSlug, search);
   }
 
-  @Get('/similar')
+  @Get('/textUnits_similar')
   async similarTextUnits(
     @Path() datasetSlug: string,
     @Query() textUnitId: string,
@@ -79,7 +89,7 @@ export class TextUnitsController extends Controller {
     return this.tus.similar(datasetSlug, textUnitId, limit);
   }
 
-  @Get('/positions')
+  @Get('/textUnits_positions')
   @Produces('text/csv')
   async textUnitsPositions(@Path() datasetSlug: string): Promise<Readable> {
     const dataset = await this.ds.getBySlug(datasetSlug);
@@ -88,15 +98,5 @@ export class TextUnitsController extends Controller {
     this.setHeader('Content-Type', 'text/csv');
     this.setHeader('Content-Disposition', `attachment; filename=${dataset.id}-positions.csv`);
     return this.tus.positions(dataset.id);
-  }
-
-  @Post('/{textUnitId}/tags')
-  async updateTags(
-    @Request() request: ExpressRequest,
-    @Path() datasetSlug: string,
-    @Path() textUnitId: string,
-    @Body() body: { tags: string[] },
-  ) {
-    return this.tus.updateTags(datasetSlug, textUnitId, body.tags, request.headers.authorization);
   }
 }

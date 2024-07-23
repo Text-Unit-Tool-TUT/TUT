@@ -5,30 +5,26 @@
 
 
 export interface paths {
-<<<<<<< HEAD
-  "/api/textUnits/get/{datasetSlug}/{textUnitId}": {
+  "/api/datasets/{datasetSlug}/textUnits/{textUnitId}": {
     get: operations["Get"];
-  };
-  "/api/textUnits/search/{datasetSlug}": {
-=======
-  "/api/datasets/{datasetSlug}/textUnits/search": {
->>>>>>> 1fa852a ([server] review API routes)
-    post: operations["SearchTextUnits"];
-  };
-  "/api/datasets/{datasetSlug}/textUnits/autocomplete": {
-    post: operations["Autocomplete"];
-  };
-  "/api/datasets/{datasetSlug}/textUnits/search_tags": {
-    get: operations["SearchTags"];
-  };
-  "/api/datasets/{datasetSlug}/textUnits/similar": {
-    get: operations["SimilarTextUnits"];
-  };
-  "/api/datasets/{datasetSlug}/textUnits/positions": {
-    get: operations["TextUnitsPositions"];
   };
   "/api/datasets/{datasetSlug}/textUnits/{textUnitId}/tags": {
     post: operations["UpdateTags"];
+  };
+  "/api/datasets/{datasetSlug}/textUnits_search": {
+    post: operations["SearchTextUnits"];
+  };
+  "/api/datasets/{datasetSlug}/textUnits_autocomplete": {
+    post: operations["Autocomplete"];
+  };
+  "/api/datasets/{datasetSlug}/textUnits_search_tags": {
+    get: operations["SearchTags"];
+  };
+  "/api/datasets/{datasetSlug}/textUnits_similar": {
+    get: operations["SimilarTextUnits"];
+  };
+  "/api/datasets/{datasetSlug}/textUnits_positions": {
+    get: operations["TextUnitsPositions"];
   };
   "/api/datasets/{datasetSlug}/sources/{sourceId}": {
     get: operations["GetSource"];
@@ -44,6 +40,9 @@ export interface paths {
   };
   "/api/datasets/{datasetSlug}/collections/{collectionId}": {
     get: operations["GetCollection"];
+  };
+  "/api/auth": {
+    post: operations["Login"];
   };
 }
 
@@ -267,6 +266,29 @@ export interface operations {
       };
     };
   };
+  UpdateTags: {
+    parameters: {
+      path: {
+        datasetSlug: string;
+        textUnitId: string;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          tags: string[];
+        };
+      };
+    };
+    responses: {
+      /** @description Ok */
+      200: {
+        content: {
+          "application/json": string[];
+        };
+      };
+    };
+  };
   SearchTextUnits: {
     parameters: {
       path: {
@@ -386,29 +408,6 @@ export interface operations {
       };
     };
   };
-  UpdateTags: {
-    parameters: {
-      path: {
-        datasetSlug: string;
-        textUnitId: string;
-      };
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          tags: string[];
-        };
-      };
-    };
-    responses: {
-      /** @description Ok */
-      200: {
-        content: {
-          "application/json": string[];
-        };
-      };
-    };
-  };
   GetSource: {
     parameters: {
       path: {
@@ -478,6 +477,27 @@ export interface operations {
       200: {
         content: {
           "application/json": components["schemas"]["FullCollection"];
+        };
+      };
+    };
+  };
+  Login: {
+    requestBody: {
+      content: {
+        "application/json": {
+          password: string;
+          login: string;
+        };
+      };
+    };
+    responses: {
+      /** @description Ok */
+      200: {
+        content: {
+          "application/json": {
+            name: string;
+            token: string;
+          };
         };
       };
     };

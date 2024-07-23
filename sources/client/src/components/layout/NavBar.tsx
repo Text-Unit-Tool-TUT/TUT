@@ -2,6 +2,8 @@ import cx from 'classnames';
 import { FC, useState } from 'react';
 import { Link } from 'react-router-dom';
 
+import { SignInOrUser } from '../../core/auth/SignInOrUser';
+
 const PAGES = [
   { id: 'datasets', label: 'All datasets', href: '/' },
   { id: 'about', label: 'About', href: '/about' },
@@ -46,6 +48,7 @@ const NavBar: FC<{ currentPage?: string; fluid?: boolean }> = ({ currentPage, fl
               ))}
             </ul>
           </div>
+          <SignInOrUser />
         </div>
       </nav>
     </div>

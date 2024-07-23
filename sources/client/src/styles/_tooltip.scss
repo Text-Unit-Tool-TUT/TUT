@@ -1,0 +1,8 @@
+.tooltip-container {
+  position: relative;
+  & > .tooltip {
+    position: absolute;
+    width: max-content;
+  }
+}
+  

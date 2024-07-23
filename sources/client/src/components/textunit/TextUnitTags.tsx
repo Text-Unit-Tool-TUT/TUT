@@ -1,6 +1,7 @@
 import { FC, useEffect, useState } from 'react';
 import { BsPencilSquare } from 'react-icons/bs';
 
+import { useAuth } from '../../core/auth';
 import { TextUnitEs } from '../../types';
 import Badge from '../utils/Badge';
 import { TextUnitTagsForm } from './TextUnitTagsForm';
@@ -11,6 +12,7 @@ export interface TextUnitTagsProps {
 }
 
 export const TextUnitTags: FC<TextUnitTagsProps> = ({ datasetSlug, textUnit }) => {
+  const { user } = useAuth();
   const [editMode, setEditMode] = useState(false);
   const [tags, setTags] = useState<string[]>([]);
 
@@ -19,6 +21,7 @@ export const TextUnitTags: FC<TextUnitTagsProps> = ({ datasetSlug, textUnit }) =
     setTags(textUnit.tags);
   }, [datasetSlug, textUnit]);
 
+  if (tags.length === 0 && !user) return null;
   return (
     <div className="d-flex ">
       <div className="me-2 flex-grow-0">Tags :</div>
@@ -37,13 +40,15 @@ export const TextUnitTags: FC<TextUnitTagsProps> = ({ datasetSlug, textUnit }) =
             {tags.map((t) => (
               <Badge key={t} value={t} />
             ))}
-            <button
-              className="btn btn-primary btn-sm badge rounded-pill d-inline"
-              onClick={() => setEditMode((prev) => !prev)}
-              title="Edit tags"
-            >
-              <BsPencilSquare className="me-1" /> Edit
-            </button>
+            {user !== null && (
+              <button
+                className="btn btn-primary btn-sm badge rounded-pill d-inline"
+                onClick={() => setEditMode((prev) => !prev)}
+                title="Edit tags"
+              >
+                <BsPencilSquare className="me-1" /> Edit
+              </button>
+            )}
           </>
         )}
       </div>

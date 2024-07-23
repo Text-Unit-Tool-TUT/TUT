@@ -9,7 +9,6 @@ import {
   useEffect,
   useState,
 } from 'react';
-import { useLocation } from 'react-router-dom';
 
 import { ModalContainer } from './ModalContainer';
 
@@ -48,7 +47,6 @@ export const ModalContext = createContext(initialModalContext);
  * Provider of the modal context
  */
 export const ModalProvider: FC<PropsWithChildren<unknown>> = ({ children }) => {
-  const location = useLocation();
   const [modalContext, setModalContext] = useState<ModalContextType>(initialModalContext);
 
   const openModal: ModalContextType['openModal'] = useCallback((content, size, className) => {
@@ -101,7 +99,7 @@ export const ModalProvider: FC<PropsWithChildren<unknown>> = ({ children }) => {
    */
   useEffect(() => {
     closeModal();
-  }, [closeModal, location]);
+  }, [closeModal]);
 
   return (
     <ModalContext.Provider value={modalContext}>

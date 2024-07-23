@@ -38,8 +38,6 @@ const RectangleDisplay: FC<{ firstCorner: Coordinates; lastCorner: Coordinates }
   const width = Math.abs(firstCorner.x - lastCorner.x);
   const height = Math.abs(firstCorner.y - lastCorner.y);
 
-  console.log('rectangle', firstCorner, lastCorner);
-
   return (
     <div className="selection-rectangle position-absolute inset-0">
       <svg width="100%" height="100%">
@@ -77,6 +75,7 @@ export const MarqueeController: FC<{
   const cleanup = useCallback(() => {
     sigma.getCamera().enable();
     setSelectionState({ type: 'idle' });
+    window.document.body.classList.remove('cursor-crosshair');
   }, [sigma]);
 
   useEffect(() => {
@@ -149,6 +148,7 @@ export const MarqueeController: FC<{
             capturedNodes: [],
           });
           sigma.getCamera().disable();
+          window.document.body.classList.add('cursor-crosshair');
         }
       },
       click: () => {
