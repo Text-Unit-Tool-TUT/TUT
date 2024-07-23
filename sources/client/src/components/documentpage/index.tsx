@@ -1,7 +1,7 @@
 import cx from 'classnames';
 import { findKey, keyBy } from 'lodash';
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { Link } from 'react-router-dom';
 import { useLoaderData } from 'react-router-typesafe';
 
@@ -14,6 +14,7 @@ import TreeComponent from '../utils/TreeComponent';
 import { documentPageLoader } from './documentPageLoader';
 
 const DocumentPage: FC = () => {
+  const navigate = useNavigate();
   const { dataset } = useDatasetContext();
   const { unitId } = useParams();
   const unitRefs = useRef<Record<string, HTMLDivElement>>({});
@@ -51,6 +52,13 @@ const DocumentPage: FC = () => {
       document.removeEventListener('scroll', onScroll, true);
     };
   }, [onScroll]);
+
+  useEffect(() => {
+    if (focusedTextUnit)
+      navigate(`/${dataset.slug}/document/${doc.id}/textunit/${focusedTextUnit}`, {
+        replace: true,
+      });
+  }, [focusedTextUnit, navigate, dataset.slug, doc.id]);
 
   return (
     <>
