@@ -1,25 +1,31 @@
-import { FC, useMemo } from 'react';
+import { FC, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useLoaderData } from 'react-router-typesafe';
 
+import { loadSource } from '../../core/api';
 import { useDatasetContext } from '../../core/context';
 import { getDatasetURL } from '../../core/router';
 import { MediaGallery } from '../MediaGallery';
 import NavBar from '../layout/NavBar';
 import { TextUnitLight } from '../textunit/TextUnitLight';
+import InfiniteScroll from '../utils/InfiniteList';
 import { sourcePageLoader } from './sourcePageLoader';
 
 const SourcePage: FC = () => {
   const { dataset } = useDatasetContext();
   const {
     source: {
-      source: { label, medias },
+      source: { id, label, medias },
       textUnits,
     },
   } = useLoaderData<typeof sourcePageLoader>();
-  const docsCounts = useMemo(
-    () => new Set(textUnits.map((tu) => tu.document.id)).size,
-    [textUnits],
+
+  const fetchTextUnits = useCallback(
+    async (from: number) => {
+      const resp = await loadSource({ datasetSlug: dataset.slug, sourceId: id, from, size: 100 });
+      return { data: resp.textUnits.values, total: resp.textUnits.counts.textunits };
+    },
+    [dataset.slug, id],
   );
 
   return (
@@ -49,28 +55,31 @@ const SourcePage: FC = () => {
       <main className="container">
         <section className="row">
           <h2 className="mb-0">
-            {textUnits.length}{' '}
-            {textUnits.length > 1 ? dataset.textUnitLabelPlural : dataset.textUnitLabel}
+            {textUnits.counts.textunits}{' '}
+            {textUnits.counts.textunits > 1 ? dataset.textUnitLabelPlural : dataset.textUnitLabel}
           </h2>
           <span className="fs-5 text-muted mb-4">
-            from {docsCounts} {docsCounts > 1 ? dataset.documentLabelPlural : dataset.documentLabel}
+            from {textUnits.counts.documents}{' '}
+            {textUnits.counts.documents > 1 ? dataset.documentLabelPlural : dataset.documentLabel}
           </span>
-          {textUnits.map((textUnit) => (
-            <TextUnitLight
-              datasetSlug={dataset.slug}
-              textUnit={textUnit}
-              key={textUnit.id}
-              noSourceBadge
-            />
-          ))}
+          <InfiniteScroll
+            list={({ children }) => <>{children}</>}
+            bottom={() => <p>Loading ....</p>}
+            loadData={fetchTextUnits}
+            element={({ data }) => (
+              <TextUnitLight datasetSlug={dataset.slug} textUnit={data} noSourceBadge />
+            )}
+          />
         </section>
 
-        <section className="row mb-5">
-          <h2 className="mb-4">
-            {medias.length} {medias.length > 1 ? 'Medias' : 'Media'}
-          </h2>
-          <MediaGallery medias={medias} />
-        </section>
+        {medias.length > 0 && (
+          <section className="row mb-5">
+            <h2 className="mb-4">
+              {medias.length} {medias.length > 1 ? 'Medias' : 'Media'}
+            </h2>
+            <MediaGallery medias={medias} />
+          </section>
+        )}
       </main>
     </>
   );

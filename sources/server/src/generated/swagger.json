@@ -456,25 +456,6 @@
 					}
 				]
 			},
-			"FullSource": {
-				"properties": {
-					"source": {
-						"$ref": "#/components/schemas/SourceEs"
-					},
-					"textUnits": {
-						"items": {
-							"$ref": "#/components/schemas/TextUnitEs"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"source",
-					"textUnits"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
 			"Pick_Document.Exclude_keyofDocument.collection-or-medias__": {
 				"properties": {
 					"id": {
@@ -738,25 +719,6 @@
 						"type": "object"
 					}
 				]
-			},
-			"FullCollection": {
-				"properties": {
-					"collection": {
-						"$ref": "#/components/schemas/CollectionEs"
-					},
-					"textUnits": {
-						"items": {
-							"$ref": "#/components/schemas/TextUnitEs"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"collection",
-					"textUnits"
-				],
-				"type": "object",
-				"additionalProperties": false
 			}
 		},
 		"securitySchemes": {}
@@ -1172,7 +1134,48 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/FullSource"
+									"properties": {
+										"textUnits": {
+											"properties": {
+												"counts": {
+													"properties": {
+														"documents": {
+															"type": "number",
+															"format": "double"
+														},
+														"textunits": {
+															"type": "number",
+															"format": "double"
+														}
+													},
+													"required": [
+														"documents",
+														"textunits"
+													],
+													"type": "object"
+												},
+												"values": {
+													"items": {
+														"$ref": "#/components/schemas/TextUnitEs"
+													},
+													"type": "array"
+												}
+											},
+											"required": [
+												"counts",
+												"values"
+											],
+											"type": "object"
+										},
+										"source": {
+											"$ref": "#/components/schemas/SourceEs"
+										}
+									},
+									"required": [
+										"textUnits",
+										"source"
+									],
+									"type": "object"
 								}
 							}
 						}
@@ -1194,6 +1197,24 @@
 						"required": true,
 						"schema": {
 							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "from",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"in": "query",
+						"name": "size",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
 						}
 					}
 				]
@@ -1294,7 +1315,48 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/FullCollection"
+									"properties": {
+										"textUnits": {
+											"properties": {
+												"counts": {
+													"properties": {
+														"documents": {
+															"type": "number",
+															"format": "double"
+														},
+														"textunits": {
+															"type": "number",
+															"format": "double"
+														}
+													},
+													"required": [
+														"documents",
+														"textunits"
+													],
+													"type": "object"
+												},
+												"values": {
+													"items": {
+														"$ref": "#/components/schemas/TextUnitEs"
+													},
+													"type": "array"
+												}
+											},
+											"required": [
+												"counts",
+												"values"
+											],
+											"type": "object"
+										},
+										"collection": {
+											"$ref": "#/components/schemas/CollectionEs"
+										}
+									},
+									"required": [
+										"textUnits",
+										"collection"
+									],
+									"type": "object"
 								}
 							}
 						}
@@ -1316,6 +1378,24 @@
 						"required": true,
 						"schema": {
 							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "from",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"in": "query",
+						"name": "size",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
 						}
 					}
 				]

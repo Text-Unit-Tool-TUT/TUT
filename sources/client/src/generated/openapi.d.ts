@@ -153,10 +153,6 @@ export interface components {
     SourceEs: components["schemas"]["Source"] & {
       medias: components["schemas"]["WithExtraFields_Media_"][];
     };
-    FullSource: {
-      source: components["schemas"]["SourceEs"];
-      textUnits: components["schemas"]["TextUnitEs"][];
-    };
     /** @description From T, pick a set of properties whose keys are in the union K */
     "Pick_Document.Exclude_keyofDocument.collection-or-medias__": {
       id: string;
@@ -227,10 +223,6 @@ export interface components {
     DataSetEs: components["schemas"]["Omit_DataSet.taskLogs-or-originalData_filename-or-originalData_filesize-or-taskReset-or-taskCheckFormat-or-taskDataImport-or-taskEmbeddings-or-taskReductionClustering-or-taskIndexation_"];
     CollectionEs: components["schemas"]["Collection"] & {
       medias: components["schemas"]["WithExtraFields_Media_"][];
-    };
-    FullCollection: {
-      collection: components["schemas"]["CollectionEs"];
-      textUnits: components["schemas"]["TextUnitEs"][];
     };
   };
   responses: {
@@ -414,6 +406,10 @@ export interface operations {
   };
   GetSource: {
     parameters: {
+      query?: {
+        from?: number;
+        size?: number;
+      };
       path: {
         datasetSlug: string;
         sourceId: string;
@@ -423,7 +419,18 @@ export interface operations {
       /** @description Ok */
       200: {
         content: {
-          "application/json": components["schemas"]["FullSource"];
+          "application/json": {
+            textUnits: {
+              counts: {
+                /** Format: double */
+                documents: number;
+                /** Format: double */
+                textunits: number;
+              };
+              values: components["schemas"]["TextUnitEs"][];
+            };
+            source: components["schemas"]["SourceEs"];
+          };
         };
       };
     };
@@ -471,6 +478,10 @@ export interface operations {
   };
   GetCollection: {
     parameters: {
+      query?: {
+        from?: number;
+        size?: number;
+      };
       path: {
         datasetSlug: string;
         collectionId: string;
@@ -480,7 +491,18 @@ export interface operations {
       /** @description Ok */
       200: {
         content: {
-          "application/json": components["schemas"]["FullCollection"];
+          "application/json": {
+            textUnits: {
+              counts: {
+                /** Format: double */
+                documents: number;
+                /** Format: double */
+                textunits: number;
+              };
+              values: components["schemas"]["TextUnitEs"][];
+            };
+            collection: components["schemas"]["CollectionEs"];
+          };
         };
       };
     };

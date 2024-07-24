@@ -1,11 +1,15 @@
-import { MsearchResponseItem } from '@elastic/elasticsearch/lib/api/types';
+import {
+  AggregationsValueCountAggregate,
+  MsearchResponseItem,
+} from '@elastic/elasticsearch/lib/api/types';
 import Boom from '@hapi/boom';
+import { isNumber } from 'lodash';
 
-import { FullSource, SourceEs, TextUnitEs } from '../../types';
+import { SourceEs, TextUnitEs } from '../../types';
 import { client } from '../elastic';
 
 export class SourcesService {
-  async get(datasetSlug: string, id: string): Promise<FullSource> {
+  async get(datasetSlug: string, id: string, from = 0, size = 100) {
     const { responses } = await client.msearch({
       searches: [
         { index: `${datasetSlug}_source` },
@@ -18,11 +22,19 @@ export class SourcesService {
         },
         { index: `${datasetSlug}_textunit` },
         {
-          size: 1000,
+          from,
+          size,
           query: {
             term: {
               'source.id': {
                 value: id,
+              },
+            },
+          },
+          aggs: {
+            document: {
+              value_count: {
+                field: 'document.id',
               },
             },
           },
@@ -40,9 +52,22 @@ export class SourcesService {
     if (!sourceResp.hits.hits.length)
       throw Boom.notFound(`Source ${id} not found in dataset ${datasetSlug}.`);
 
+    let nbTextUnit = 0;
+    if (unitsResp.hits.total) {
+      nbTextUnit = isNumber(unitsResp.hits.total)
+        ? unitsResp.hits.total
+        : unitsResp.hits.total.value;
+    }
+
     return {
       source: sourceResp.hits.hits[0]._source as SourceEs,
-      textUnits: unitsResp.hits.hits.map((hit) => hit._source as TextUnitEs),
+      textUnits: {
+        values: unitsResp.hits.hits.map((hit) => hit._source as TextUnitEs),
+        counts: {
+          textunits: nbTextUnit,
+          documents: (unitsResp.aggregations?.document as AggregationsValueCountAggregate).value,
+        },
+      },
     };
   }
 }

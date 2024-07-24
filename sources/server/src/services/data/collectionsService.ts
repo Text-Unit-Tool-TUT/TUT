@@ -1,11 +1,15 @@
-import { MsearchResponseItem } from '@elastic/elasticsearch/lib/api/types';
+import {
+  AggregationsValueCountAggregate,
+  MsearchResponseItem,
+} from '@elastic/elasticsearch/lib/api/types';
 import Boom from '@hapi/boom';
+import { isNumber } from 'lodash';
 
-import { CollectionEs, FullCollection, TextUnitEs } from '../../types';
+import { CollectionEs, TextUnitEs } from '../../types';
 import { client } from '../elastic';
 
 export class CollectionsService {
-  async get(datasetSlug: string, id: string): Promise<FullCollection> {
+  async get(datasetSlug: string, id: string, from = 0, size = 100) {
     const { responses } = await client.msearch({
       searches: [
         { index: `${datasetSlug}_collection` },
@@ -18,11 +22,19 @@ export class CollectionsService {
         },
         { index: `${datasetSlug}_textunit` },
         {
-          size: 1000,
+          from,
+          size,
           query: {
             term: {
               'collection.id': {
                 value: id,
+              },
+            },
+          },
+          aggs: {
+            document: {
+              value_count: {
+                field: 'document.id',
               },
             },
           },
@@ -40,9 +52,22 @@ export class CollectionsService {
     if (!collectionResp.hits.hits.length)
       throw Boom.notFound(`Collection ${id} not found in dataset ${datasetSlug}.`);
 
+    let nbTextUnit = 0;
+    if (unitsResp.hits.total) {
+      nbTextUnit = isNumber(unitsResp.hits.total)
+        ? unitsResp.hits.total
+        : unitsResp.hits.total.value;
+    }
+
     return {
       collection: collectionResp.hits.hits[0]._source as CollectionEs,
-      textUnits: unitsResp.hits.hits.map((hit) => hit._source as TextUnitEs),
+      textUnits: {
+        values: unitsResp.hits.hits.map((hit) => hit._source as TextUnitEs),
+        counts: {
+          textunits: nbTextUnit,
+          documents: (unitsResp.aggregations?.document as AggregationsValueCountAggregate).value,
+        },
+      },
     };
   }
 }

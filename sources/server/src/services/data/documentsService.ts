@@ -1,7 +1,9 @@
 import { MsearchResponseItem } from '@elastic/elasticsearch/lib/api/types';
 import Boom from '@hapi/boom';
+import { isNumber } from 'lodash';
 
 import { DocumentEs, FullDocument, TextUnitEs } from '../../types';
+import { taskInSeries } from '../../utils/async';
 import { client } from '../elastic';
 
 export class DocumentsService {
@@ -18,8 +20,6 @@ export class DocumentsService {
         },
         { index: `${datasetSlug}_textunit` },
         {
-          size: 1000,
-          // sort: 'indexInDocument',
           query: {
             term: {
               'document.id': {
@@ -28,9 +28,7 @@ export class DocumentsService {
             },
           },
           from: 0,
-          // TODO: should change this value by using the scroll API
-          // or something similar
-          size: 10000,
+          size: 0,
         },
       ],
     });
@@ -39,15 +37,41 @@ export class DocumentsService {
       MsearchResponseItem<DocumentEs>,
       MsearchResponseItem<TextUnitEs>,
     ];
-
     if ('error' in docResp) throw new Error(docResp.error.type);
     if ('error' in unitsResp) throw new Error(unitsResp.error.type);
+
     if (!docResp.hits.hits.length)
       throw Boom.notFound(`Document ${id} not found in dataset ${datasetSlug}.`);
 
+    // Retrieve all the text unit by batching queries
+    let nbTotalTextUnits = 0;
+    if (isNumber(unitsResp.hits.total)) nbTotalTextUnits = unitsResp.hits.total;
+    else if (unitsResp.hits.total?.relation == 'eq') nbTotalTextUnits = unitsResp.hits.total.value;
+    else throw Boom.entityTooLarge();
+    const BATCH_SIZE = 100;
+    const nbTextUnitBatch = Math.ceil(nbTotalTextUnits / BATCH_SIZE);
+    const data = await taskInSeries(
+      Array.from(Array(nbTextUnitBatch)).map((_, index) => {
+        return async () => {
+          const resp = await client.search({
+            index: `${datasetSlug}_textunit`,
+            query: {
+              term: {
+                'document.id': {
+                  value: id,
+                },
+              },
+            },
+            from: index * BATCH_SIZE,
+            size: BATCH_SIZE,
+          });
+          return resp.hits.hits.map((hit) => hit._source as TextUnitEs);
+        };
+      }),
+    );
     return {
       document: docResp.hits.hits[0]._source as DocumentEs,
-      textUnits: unitsResp.hits.hits.map((hit) => hit._source as TextUnitEs),
+      textUnits: data.flat(),
     };
   }
 }

@@ -6,5 +6,5 @@ export const sourcePageLoader = makeLoader(async ({ params: { datasetSlug, sourc
   if (!datasetSlug) throw new Error('Required dataset slug is missing');
   if (!sourceId) throw new Error('Required source ID is missing');
 
-  return { source: await loadSource({ datasetSlug, sourceId }) };
+  return { source: await loadSource({ datasetSlug, sourceId, size: 0 }) };
 });

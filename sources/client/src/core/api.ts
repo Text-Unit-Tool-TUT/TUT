@@ -186,12 +186,16 @@ export async function loadContent(name: string): Promise<DocumentRendererProps['
 export async function loadSource({
   datasetSlug,
   sourceId,
+  from,
+  size,
 }: {
   datasetSlug: string;
   sourceId: string;
+  from?: number;
+  size?: number;
 }) {
   const res = await api.GET('/api/datasets/{datasetSlug}/sources/{sourceId}', {
-    params: { path: { datasetSlug, sourceId } },
+    params: { path: { datasetSlug, sourceId }, query: { from, size } },
   });
 
   if (res.data && !res.error) return res.data;
@@ -201,12 +205,16 @@ export async function loadSource({
 export async function loadCollection({
   datasetSlug,
   collectionId,
+  from,
+  size,
 }: {
   datasetSlug: string;
   collectionId: string;
+  from?: number;
+  size?: number;
 }) {
   const res = await api.GET('/api/datasets/{datasetSlug}/collections/{collectionId}', {
-    params: { path: { datasetSlug, collectionId } },
+    params: { path: { datasetSlug, collectionId }, query: { from, size } },
   });
 
   if (res.data && !res.error) return res.data;

@@ -7,6 +7,6 @@ export const collectionPageLoader = makeLoader(
     if (!datasetSlug) throw new Error('Required dataset slug is missing');
     if (!collectionId) throw new Error('Required collection ID is missing');
 
-    return { collection: await loadCollection({ datasetSlug, collectionId }) };
+    return { collection: await loadCollection({ datasetSlug, collectionId, size: 0 }) };
   },
 );

@@ -182,15 +182,6 @@ const models: TsoaRoute.Models = {
         "type": {"dataType":"intersection","subSchemas":[{"ref":"Source"},{"dataType":"nestedObjectLiteral","nestedProperties":{"medias":{"dataType":"array","array":{"dataType":"refAlias","ref":"WithExtraFields_Media_"},"required":true}}}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "FullSource": {
-        "dataType": "refObject",
-        "properties": {
-            "source": {"ref":"SourceEs","required":true},
-            "textUnits": {"dataType":"array","array":{"dataType":"refAlias","ref":"TextUnitEs"},"required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "Pick_Document.Exclude_keyofDocument.collection-or-medias__": {
         "dataType": "refAlias",
         "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"id":{"dataType":"string","required":true},"label":{"dataType":"string","required":true},"collection_id":{"dataType":"string","required":true},"media_ids":{"dataType":"string","required":true}},"validators":{}},
@@ -262,15 +253,6 @@ const models: TsoaRoute.Models = {
     "CollectionEs": {
         "dataType": "refAlias",
         "type": {"dataType":"intersection","subSchemas":[{"ref":"Collection"},{"dataType":"nestedObjectLiteral","nestedProperties":{"medias":{"dataType":"array","array":{"dataType":"refAlias","ref":"WithExtraFields_Media_"},"required":true}}}],"validators":{}},
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "FullCollection": {
-        "dataType": "refObject",
-        "properties": {
-            "collection": {"ref":"CollectionEs","required":true},
-            "textUnits": {"dataType":"array","array":{"dataType":"refAlias","ref":"TextUnitEs"},"required":true},
-        },
-        "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 };
@@ -510,6 +492,8 @@ export function RegisterRoutes(app: Router) {
             const args: Record<string, TsoaRoute.ParameterSchema> = {
                     datasetSlug: {"in":"path","name":"datasetSlug","required":true,"dataType":"string"},
                     sourceId: {"in":"path","name":"sourceId","required":true,"dataType":"string"},
+                    from: {"in":"query","name":"from","dataType":"double"},
+                    size: {"in":"query","name":"size","dataType":"double"},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
@@ -631,6 +615,8 @@ export function RegisterRoutes(app: Router) {
             const args: Record<string, TsoaRoute.ParameterSchema> = {
                     datasetSlug: {"in":"path","name":"datasetSlug","required":true,"dataType":"string"},
                     collectionId: {"in":"path","name":"collectionId","required":true,"dataType":"string"},
+                    from: {"in":"query","name":"from","dataType":"double"},
+                    size: {"in":"query","name":"size","dataType":"double"},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
