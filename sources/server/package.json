@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "concurrently \"nodemon\" \"nodemon -x tsoa spec-and-routes\"",
     "clean": "rimraf build src/generated",
-    "build": "npm run clean && npm run tsoa &&  npm run codegen && tsc",
+    "build": "npm run clean && npm run tsoa && tsc",
     "tsoa": "tsoa spec-and-routes",
     "codegen": "graphql-codegen --config codegen.ts",
     "start": "npm run build && pm2 start 'node build/server.js' --name server && pm2 log server",
