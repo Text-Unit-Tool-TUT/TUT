@@ -3,7 +3,7 @@ import { BsPencilSquare } from 'react-icons/bs';
 
 import { useAuth } from '../../core/auth';
 import { TextUnitEs } from '../../types';
-import Badge from '../utils/Badge';
+import Badge from '../Badge';
 import { TextUnitTagsForm } from './TextUnitTagsForm';
 
 export interface TextUnitTagsProps {

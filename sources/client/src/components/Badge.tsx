@@ -1,7 +1,7 @@
 import cx from 'classnames';
 import { FC } from 'react';
 
-import { BadgeType } from '../../types';
+import { BadgeType } from '../types';
 
 const Badge: FC<BadgeType> = ({ className, label, value, link }) => {
   const content = (

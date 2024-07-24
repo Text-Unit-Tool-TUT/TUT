@@ -4,7 +4,7 @@ import AsyncSelect from 'react-select/async';
 import { textUnitTagsSearch, textUnitTagsUpdate } from '../../core/api';
 import { useAuth } from '../../core/auth';
 import { useNotifications } from '../../core/notifications';
-import { Loader } from '../Loader';
+import { Spinner } from '../Loader';
 import { TextUnitTagsProps } from './TextUnitTags';
 
 export const TextUnitTagsForm: FC<TextUnitTagsProps & { onClose: (tags?: string[]) => void }> = ({
@@ -76,7 +76,7 @@ export const TextUnitTagsForm: FC<TextUnitTagsProps & { onClose: (tags?: string[
           Cancel
         </button>
         <button type="submit" disabled={loading} className={'btn btn-sm btn-success'} title="Save">
-          {loading && <Loader className="spinner-border-sm" />} Save
+          {loading && <Spinner className="spinner-border-sm" />} Save
         </button>
       </div>
     </form>

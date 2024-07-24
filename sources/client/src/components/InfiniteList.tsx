@@ -1,6 +1,6 @@
 import { ComponentType, JSX, useCallback, useEffect, useMemo, useState } from 'react';
 
-import { wait } from '../../utils/promises';
+import { wait } from '../utils/promises';
 
 function InfiniteScroll<T, ElementProps extends Record<string, unknown>>({
   list,

@@ -2,32 +2,27 @@ import { FC, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useLoaderData } from 'react-router-typesafe';
 
-import { loadCollection } from '../../core/api';
+import InfiniteScroll from '../../components/InfiniteList';
+import { MediaGallery } from '../../components/MediaGallery';
+import NavBar from '../../components/layout/NavBar';
+import { TextUnitLight } from '../../components/textunit/TextUnitLight';
+import { loadSource } from '../../core/api';
 import { useDatasetContext } from '../../core/context';
 import { getDatasetURL } from '../../core/router';
-import { MediaGallery } from '../MediaGallery';
-import NavBar from '../layout/NavBar';
-import { TextUnitLight } from '../textunit/TextUnitLight';
-import InfiniteScroll from '../utils/InfiniteList';
-import { collectionPageLoader } from './collectionPageLoader';
+import { sourcePageLoader } from './sourcePageLoader';
 
-const CollectionPage: FC = () => {
+const SourcePage: FC = () => {
   const { dataset } = useDatasetContext();
   const {
-    collection: {
-      collection: { id, label, medias },
+    source: {
+      source: { id, label, medias },
       textUnits,
     },
-  } = useLoaderData<typeof collectionPageLoader>();
+  } = useLoaderData<typeof sourcePageLoader>();
 
   const fetchTextUnits = useCallback(
     async (from: number) => {
-      const resp = await loadCollection({
-        datasetSlug: dataset.slug,
-        collectionId: id,
-        from,
-        size: 3,
-      });
+      const resp = await loadSource({ datasetSlug: dataset.slug, sourceId: id, from, size: 100 });
       return { data: resp.textUnits.values, total: resp.textUnits.counts.textunits };
     },
     [dataset.slug, id],
@@ -67,7 +62,6 @@ const CollectionPage: FC = () => {
             from {textUnits.counts.documents}{' '}
             {textUnits.counts.documents > 1 ? dataset.documentLabelPlural : dataset.documentLabel}
           </span>
-
           <InfiniteScroll
             list={({ children }) => <>{children}</>}
             bottom={() => <p>Loading ....</p>}
@@ -91,4 +85,4 @@ const CollectionPage: FC = () => {
   );
 };
 
-export default CollectionPage;
+export default SourcePage;

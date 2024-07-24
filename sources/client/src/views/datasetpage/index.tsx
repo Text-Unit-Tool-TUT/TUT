@@ -3,22 +3,22 @@ import { FC, ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router';
 import { Link } from 'react-router-dom';
 
+import InfiniteScroll from '../../components/InfiniteList';
+import Facets from '../../components/dataset/Facets';
+import Search from '../../components/dataset/Search';
+import UMap from '../../components/dataset/UMap';
+import NavBar from '../../components/layout/NavBar';
+import { TextUnitLight } from '../../components/textunit/TextUnitLight';
 import { getAllTextUnitsIDs, searchTextUnits } from '../../core/api';
 import { useDatasetContext } from '../../core/context';
 import { getDatasetURL } from '../../core/router';
 import { getAsyncMemoData, useAsyncMemo } from '../../hooks/useAsyncMemo';
 import { TextUnitEs } from '../../types';
 import { searchToState, stateToSearch } from '../../utils/queries';
-import NavBar from '../layout/NavBar';
-import { TextUnitLight } from '../textunit/TextUnitLight';
-import InfiniteScroll from '../utils/InfiniteList';
-import Facets from './Facets';
-import Search from './Search';
-import UMap from './UMap';
 
 const EMBEDDINGS_FIELD = 'embedding';
 
-const Dataset: FC = () => {
+const DatasetPage: FC = () => {
   const { dataset, facets, positionsState } = useDatasetContext();
   const { search } = useLocation();
   const navigate = useNavigate();
@@ -190,4 +190,4 @@ const Dataset: FC = () => {
   );
 };
 
-export default Dataset;
+export default DatasetPage;

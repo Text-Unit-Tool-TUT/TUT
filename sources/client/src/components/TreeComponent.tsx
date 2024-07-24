@@ -1,7 +1,7 @@
 import { FC, PropsWithChildren, ReactNode } from 'react';
 
-import { TextUnitEs } from '../../types';
-import { Tree } from '../../utils/tree';
+import { TextUnitEs } from '../types';
+import { Tree } from '../utils/tree';
 
 const TreeComponent: FC<{
   tree: Tree<TextUnitEs>;

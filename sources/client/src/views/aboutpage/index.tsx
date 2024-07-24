@@ -2,7 +2,7 @@ import { DocumentRenderer } from '@keystone-6/document-renderer';
 import { FC } from 'react';
 import { useLoaderData } from 'react-router-typesafe';
 
-import NavBar from '../layout/NavBar';
+import NavBar from '../../components/layout/NavBar';
 import { aboutPageLoader } from './aboutPageLoader';
 
 const AboutPage: FC = () => {

@@ -9,7 +9,7 @@ import { Facet, MODEL_TO_DATA_KEYS } from '../../types';
 import { getDatasetLabel } from '../../utils/translate';
 import { datasetLoader } from './datasetLoader';
 
-const DatasetRoot: FC = () => {
+const DatasetLayout: FC = () => {
   const { dataset } = useLoaderData<typeof datasetLoader>();
   const facets: Facet[] = useMemo(
     () =>
@@ -65,4 +65,4 @@ const DatasetRoot: FC = () => {
   );
 };
 
-export default DatasetRoot;
+export default DatasetLayout;

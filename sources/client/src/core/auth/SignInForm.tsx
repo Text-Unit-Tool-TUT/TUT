@@ -1,7 +1,7 @@
 import { FC, useCallback, useState } from 'react';
 import { GoSignIn } from 'react-icons/go';
 
-import { Loader } from '../../components/Loader';
+import { Spinner } from '../../components/Loader';
 import { useModal } from '../modals';
 import { useAuth } from './useAuth';
 
@@ -73,7 +73,7 @@ export const SignInForm: FC<unknown> = () => {
 
       <div className="my-3 pt-2 d-flex justify-content-end">
         <button disabled={loading} type="submit" className="btn btn-pill btn-primary">
-          {loading && <Loader className="spinner-border-sm" />}
+          {loading && <Spinner className="spinner-border-sm" />}
           Sign-in
           <GoSignIn className="ms-1" />
         </button>

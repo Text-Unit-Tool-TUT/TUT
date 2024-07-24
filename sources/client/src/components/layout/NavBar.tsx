@@ -20,18 +20,9 @@ const NavBar: FC<{ currentPage?: string; fluid?: boolean }> = ({ currentPage, fl
           <Link className="navbar-brand" to="/">
             TUT
           </Link>
-          <button
-            className="navbar-toggler"
-            type="button"
-            aria-controls="navbarSupportedContent"
-            aria-expanded={expanded}
-            aria-label="Toggle navigation"
-            onClick={() => setExpanded((e) => !e)}
-          >
-            <span className="navbar-toggler-icon"></span>
-          </button>
+
           <div
-            className={cx('navbar-collapse', expanded ? 'expanded' : 'collapse')}
+            className={cx('navbar-collapse ', expanded ? 'expanded order-3' : 'collapse')}
             id="navbarSupportedContent"
           >
             <ul className="navbar-nav me-auto mb-2 mb-lg-0">
@@ -48,7 +39,20 @@ const NavBar: FC<{ currentPage?: string; fluid?: boolean }> = ({ currentPage, fl
               ))}
             </ul>
           </div>
-          <SignInOrUser />
+          <div className="d-flex">
+            <SignInOrUser />
+
+            <button
+              className="ms-1 navbar-toggler"
+              type="button"
+              aria-controls="navbarSupportedContent"
+              aria-expanded={expanded}
+              aria-label="Toggle navigation"
+              onClick={() => setExpanded((e) => !e)}
+            >
+              <span className="navbar-toggler-icon"></span>
+            </button>
+          </div>
         </div>
       </nav>
     </div>

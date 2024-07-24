@@ -3,7 +3,7 @@ import { FC, useMemo } from 'react';
 import { useDatasetContext } from '../../core/context';
 import { getCollectionURL, getDocumentURL, getSourceURL } from '../../core/router';
 import { BadgeType } from '../../types';
-import Badge from '../utils/Badge';
+import Badge from '../Badge';
 import { TextUnitProps } from './types';
 
 export const TextUnitBadges: FC<TextUnitProps> = ({

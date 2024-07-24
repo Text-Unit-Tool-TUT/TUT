@@ -5,12 +5,12 @@ import { useNavigate, useParams } from 'react-router';
 import { Link } from 'react-router-dom';
 import { useLoaderData } from 'react-router-typesafe';
 
+import TreeComponent from '../../components/TreeComponent';
+import NavBar from '../../components/layout/NavBar';
+import { TextUnitMeta } from '../../components/textunit/TextUnitMeta';
 import { useDatasetContext } from '../../core/context';
 import { getDatasetURL } from '../../core/router';
 import { arrayToTree } from '../../utils/tree';
-import NavBar from '../layout/NavBar';
-import { TextUnitMeta } from '../textunit/TextUnitMeta';
-import TreeComponent from '../utils/TreeComponent';
 import { documentPageLoader } from './documentPageLoader';
 
 const DocumentPage: FC = () => {

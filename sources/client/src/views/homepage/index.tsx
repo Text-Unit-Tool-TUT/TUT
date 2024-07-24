@@ -3,8 +3,8 @@ import { FC } from 'react';
 import { Link } from 'react-router-dom';
 import { useLoaderData } from 'react-router-typesafe';
 
+import NavBar from '../../components/layout/NavBar';
 import { getDatasetURL } from '../../core/router';
-import NavBar from '../layout/NavBar';
 import { homePageLoader } from './homePageLoader';
 
 const HomePage: FC = () => {

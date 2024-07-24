@@ -20,8 +20,8 @@ import { useDatasetContext } from '../../core/context';
 import { getTextUnitURL } from '../../core/router';
 import { getAsyncMemoData, useAsyncMemo } from '../../hooks/useAsyncMemo';
 import { TextUnitPosition } from '../../types';
+import { Loader } from '../Loader';
 import { TextUnitLight } from '../textunit/TextUnitLight';
-import { Loader } from '../utils/Loader';
 import { MarqueeController } from './MarqueeController';
 
 const PALETTES = RAW_PALETTES as Record<number, number[]>;

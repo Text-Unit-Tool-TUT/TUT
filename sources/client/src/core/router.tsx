@@ -1,19 +1,19 @@
 import { createBrowserRouter } from 'react-router-dom';
 
-import AboutPage from '../components/aboutpage';
-import { aboutPageLoader } from '../components/aboutpage/aboutPageLoader';
-import CollectionPage from '../components/collectionpage';
-import { collectionPageLoader } from '../components/collectionpage/collectionPageLoader';
-import Dataset from '../components/dataset';
-import DatasetRoot from '../components/dataset/DatasetRoot';
-import { datasetLoader } from '../components/dataset/datasetLoader';
-import DocumentPage from '../components/documentpage';
-import { documentPageLoader } from '../components/documentpage/documentPageLoader';
 import { Error } from '../components/error';
-import HomePage from '../components/homepage';
-import { homePageLoader } from '../components/homepage/homePageLoader';
-import SourcePage from '../components/sourcepage';
-import { sourcePageLoader } from '../components/sourcepage/sourcePageLoader';
+import AboutPage from '../views/aboutpage';
+import { aboutPageLoader } from '../views/aboutpage/aboutPageLoader';
+import CollectionPage from '../views/collectionpage';
+import { collectionPageLoader } from '../views/collectionpage/collectionPageLoader';
+import { datasetLoader } from '../views/datasetpage/datasetLoader';
+import DatasetPage from '../views/datasetpage/index';
+import DatasetLayout from '../views/datasetpage/layout';
+import DocumentPage from '../views/documentpage';
+import { documentPageLoader } from '../views/documentpage/documentPageLoader';
+import HomePage from '../views/homepage';
+import { homePageLoader } from '../views/homepage/homePageLoader';
+import SourcePage from '../views/sourcepage';
+import { sourcePageLoader } from '../views/sourcepage/sourcePageLoader';
 
 export function getDatasetURL(datasetSlug: string, search?: string) {
   return `/${datasetSlug}${search ? `?${search}` : ''}`;
@@ -53,11 +53,11 @@ export function getRouter() {
       path: getDatasetURL(':datasetSlug'),
       loader: datasetLoader,
       errorElement: <Error />,
-      element: <DatasetRoot />,
+      element: <DatasetLayout />,
       children: [
         {
           path: getDatasetURL(':datasetSlug'),
-          element: <Dataset />,
+          element: <DatasetPage />,
         },
         {
           path: getDocumentURL(':datasetSlug', ':documentId'),
