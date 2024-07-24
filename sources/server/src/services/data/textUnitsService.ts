@@ -118,7 +118,6 @@ export class TextUnitsService {
         },
       },
     });
-    console.log(aggregations);
 
     const terms = aggregations?.autocomplete.buckets || [];
     return {

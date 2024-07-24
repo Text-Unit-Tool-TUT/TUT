@@ -10,6 +10,6 @@ services:
       - ${CLIENT_PORT}:5173
       - ${ADMIN_PORT}:3000
       - ${SERVER_PORT}:4000
-  web:
+  tut:
     ports:
       - ${NGINX_PORT}:80

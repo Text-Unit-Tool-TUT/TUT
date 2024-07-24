@@ -42,7 +42,7 @@ services:
       - SERVER_PORT=${SERVER_PORT}
       - SESSION_SECRET=${SESSION_SECRET}
       - MODE=${MODE}
-  web:
+  tut:
     image: nginx:${NGINX_VERSION}
     restart: ${RESTART_POLICY}
     depends_on:
