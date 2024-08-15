@@ -11,6 +11,7 @@ from utils import get_pg, set_task_status
 
 from sympy import true
 
+
 def generate_embeddings(dataSet_slug):
     connection = get_pg()
     try:
@@ -26,29 +27,52 @@ def generate_embeddings(dataSet_slug):
 
             dataSet = list(read_cursor)[0]
             dataset_id = dataSet["id"]
-
-            model = SentenceTransformer(
+            model_name = (
                 dataSet["embeddingsModel"]
                 if "embeddingsModel" in dataSet
                 else "all-mpnet-base-v2"
             )
+            set_task_status(
+                connection,
+                dataset_id,
+                "taskEmbeddings",
+                "running",
+                "Loading/downloading model {} from HuggingFace".format(model_name),
+            )
+            model = SentenceTransformer(model_name)
 
             read_cursor.execute(
-                SQL("SELECT count(*) FROM {} WHERE vector is null").format(textUnit_table)
+                SQL("SELECT count(*) FROM {} WHERE vector is null").format(
+                    textUnit_table
+                )
             )
             total = list(read_cursor)[0]["count"]
 
-            set_task_status(connection, dataset_id, "taskEmbeddings", "running", "Found {} text units without vector".format(total))
-            
-            read_cursor.execute(
-                SQL("SELECT id,content FROM {} WHERE vector is null").format(textUnit_table)
+            set_task_status(
+                connection,
+                dataset_id,
+                "taskEmbeddings",
+                "running",
+                "Found {} text units without vector".format(total),
             )
-            index = 0;
+
+            read_cursor.execute(
+                SQL("SELECT id,content FROM {} WHERE vector is null").format(
+                    textUnit_table
+                )
+            )
+            index = 0
             progressNote = "Compute vector {} on {}"
             for row in read_cursor:
                 index += 1
-                set_task_status(connection, dataset_id, "taskEmbeddings", "running", progressNote.format(index, total))
-                
+                set_task_status(
+                    connection,
+                    dataset_id,
+                    "taskEmbeddings",
+                    "running",
+                    progressNote.format(index, total),
+                )
+
                 embeddings = model.encode(
                     row["content"],
                     precision="binary",
@@ -63,14 +87,18 @@ def generate_embeddings(dataSet_slug):
                     SQL("UPDATE {} SET vector=%s WHERE id=%s").format(textUnit_table),
                     [Json(serialiazable_vector), row["id"]],
                 )
-            
+
             set_task_status(connection, dataset_id, "taskEmbeddings", "success", "")
-           
+
             if total > 0:
-                set_task_status(connection, dataset_id, "taskReductionClustering", "outdated", "")
-                set_task_status(connection, dataset_id, "taskIndexation", "outdated", "")
+                set_task_status(
+                    connection, dataset_id, "taskReductionClustering", "outdated", ""
+                )
+                set_task_status(
+                    connection, dataset_id, "taskIndexation", "outdated", ""
+                )
                 set_task_status(connection, dataset_id, "taskExport", "outdated", "")
-                
+
     except Exception as e:
         traceback.print_exc()
         set_task_status(connection, dataset_id, "taskEmbeddings", "error", str(e))
