@@ -75,7 +75,6 @@ export async function getModelESMappings(
             },
             vector: {
               type: 'dense_vector',
-              dims: 96,
             },
             cluster: {
               type: 'keyword',
