@@ -46,6 +46,13 @@ abstract class AbstractDataManager<
     // Create the new index
     const aliasName = this.getEsName(slug);
     const indexName = `${aliasName}_${Date.now()}`;
+    const switchToNewIndex = async () => {
+      // Update the alias and delete previous indices
+      const prevIndices = await this.elastic.createIndexAlias(aliasName, indexName);
+      if (prevIndices) {
+        await Promise.all(prevIndices.map((i) => this.elastic.deleteIndex(i)));
+      }
+    };
 
     const config = await getModelESMappings(datasetId, this.modelName);
 
@@ -56,13 +63,26 @@ abstract class AbstractDataManager<
     const tableExist = await this.postgres.isTableExist(this.getPgName(slug));
     if (tableExist) {
       const result = await this.getElasticPayload(slug);
-      if (result.length > 0) await this.elastic.bulkImport<ES>(indexName, result);
-    }
-
-    // Update the alias and delete previous indices
-    const prevIndices = await this.elastic.createIndexAlias(aliasName, indexName);
-    if (prevIndices) {
-      await Promise.all(prevIndices.map((i) => this.elastic.deleteIndex(i)));
+      if (result.length > 0) {
+        const report = await this.elastic.bulkImport<ES>(indexName, result);
+        if (report.length > 0) {
+          // there were errors
+          console.log(JSON.stringify(report, null, 2));
+          // if all document failed we abort
+          if (report.length === result.length) {
+            // abort
+            await this.elastic.deleteIndex(indexName);
+          } else {
+            // we keep what we could index
+            await switchToNewIndex();
+          }
+          throw new Error(JSON.stringify(report, null, 2));
+        } else {
+          await switchToNewIndex();
+        }
+      }
+    } else {
+      throw new Error(`Table ${this.getPgName(slug)} not found in database`);
     }
   }
 

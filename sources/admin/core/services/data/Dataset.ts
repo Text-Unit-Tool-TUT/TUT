@@ -1,4 +1,3 @@
-import fs from 'fs';
 import { cp, rm } from 'fs/promises';
 import { isArray, isNil, isString, merge, omit } from 'lodash';
 import xlsx from 'node-xlsx';
@@ -94,7 +93,7 @@ export class DatasetManager {
    * NB: at next startup,  dataset tables are auto-created by keystone, and
    * a custom script is run to import the data and index them in ES
    */
-  async index(slug: string, cascade = true): Promise<void> {
+  async index(slug: string, cascade = true): Promise<boolean> {
     const dataset = await this.findBySlug(slug);
     // handle task status
     try {
@@ -166,6 +165,7 @@ export class DatasetManager {
       }
 
       await dataSetManager.updateTaskStatus(dataset.id, 'taskIndexation', TaskStatusEnum.Success);
+      return true;
     } catch (e) {
       console.error(e);
       await dataSetManager.updateTaskStatus(
@@ -174,6 +174,7 @@ export class DatasetManager {
         TaskStatusEnum.Error,
         e instanceof Error ? e.message : e,
       );
+      return false;
     }
   }
 

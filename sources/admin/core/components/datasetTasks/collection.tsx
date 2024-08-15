@@ -149,6 +149,22 @@ export const datasetTasks = [
         Index all the data in elasticsearch. It makes them available for the frontend application.
       </p>
     ),
+    parseErrorData: (_dataset, data) => {
+      if (isString(data)) return <p>{data}</p>;
+      else {
+        const errors = data;
+        return (
+          <>
+            {errors && (
+              <>
+                <h4>Errors</h4>
+                <SimpleDataTable data={errors} />
+              </>
+            )}
+          </>
+        );
+      }
+    },
     action: async (dataset) => {
       await axios.get(`/admin/api/rest/index-dataset/${dataset.id}`);
     },
