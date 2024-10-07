@@ -1,5 +1,13 @@
 = Installation
 
+== Server sizing 
+
+The server must have at least : 
+
+- 6 Cores
+- 16GB of RAM
+- 100GB of disk space
+
 == System requirements
 
 [%header, cols="2,2,8"]
@@ -24,6 +32,7 @@ To install them, run this command as `root` user :
 ```bash
 $> apt install git nginx
 ```
+
 == Installation 
 
 === Variables
