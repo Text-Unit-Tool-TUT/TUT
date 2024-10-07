@@ -1,0 +1,399 @@
+= Installation
+
+== System requirements
+
+[%header, cols="2,2,8"]
+|===
+
+| Name
+| Version
+| Description
+
+| nginx
+| Latest stable version (1.26)
+| Nginx is used as a reverse proxy for the Node.js application, but also serves the static HTML/CSS/JS files of the React application
+
+| Git
+| Latest stable version (2.46.0)
+| Used to install the stack on the server (and update it)
+
+|===
+
+To install them, run this command as `root` user :
+
+```bash
+$> apt install git nginx
+```
+== Installation 
+
+=== Variables
+
+The document will use the following variables :
+
+[%header, cols="2,2,8"]
+|===
+
+| Name
+| Type
+| Description
+
+| POSTGRES_PASSWORD
+| String
+| The Postgres password for the user `tut`
+
+| ADMIN_EMAIL
+| String
+| Email of the keystone administrator
+
+| ADMIN_PASSWORD
+| String
+| The password of thekeystone administrator of the plateform
+
+| SESSION_SECRET
+| String
+| A random string that is used on keystone to encrypt session data. Exemple: mZRGn3cHCOQliQruFqssQgOivvoJ4iNI 
+
+| WEBSITE_DOMAIN
+| String
+| The domain name of the website. Exemple: tut.ouestware.com
+
+| GIT_USER 
+| String
+| Your github username
+
+| GIT_PASSWORD
+| String
+| Your github password (or access token)
+
+|===
+
+For example, if you see in this documentation `${POSTGRES_PASSWORD}`, you must replace it by the password you want to use for the Postgres user `tut`.
+
+=== Postgres installation
+
+* Install the package
+
+```bash
+$> apt install postgresql postgresql-contrib
+```
+
+* Enable systemd script
+
+```bash
+$> systemctl enable postgresql
+```
+
+* Create the user and database 
+
+```bash
+sudo -u postgres createuser tut
+sudo -u postgres createdb -O tut tut
+```
+
+NOTE: During the user creation, a password will be asked. This password must be the one defined in `${POSTGRES_PASSWORD}`
+
+=== ElaticSearch installation
+
+* Import the Elasticsearch PGP Key
+
+```bash
+$> wget -qO - https://artifacts.elastic.co/GPG-KEY-elasticsearch | sudo gpg --dearmor -o /usr/share/keyrings/elasticsearch-keyring.gpg
+```
+
+* Install required packages
+
+```bash
+$> apt-get install apt-transport-https
+```
+
+* Add the elactisearch repository in apt
+
+```bash
+$> echo "deb [signed-by=/usr/share/keyrings/elasticsearch-keyring.gpg] https://artifacts.elastic.co/packages/8.x/apt stable main" | sudo tee /etc/apt/sources.list.d/elastic-8.x.list
+```
+
+* Install the ElasticSearch Debian package
+
+```bash
+$> apt-get update && sudo apt-get install elasticsearch
+```
+
+* Configure ElasticSearch
+
+```bash
+$> vi /etc/elasticsearch/elasticsearch.yml
+```
+```yml
+...
+cluster.name: tut
+discovery.type: single-node
+xpack.security.enabled: false
+```
+
+* Enable systemd script
+
+```bash
+$> systemctl daemon-reload
+$> systemctl enable elasticsearch.service
+```
+
+* Start ElasticSearch
+
+```bash
+$> systemctl start elasticsearch.service
+```
+
+* Check that ElasticSearch is running and responding 
+
+```bash
+$> curl  -v http://localhost:9200/_cat/indices
+```
+=== Node installation 
+
+* Install nvm (Node Version Manager)
+
+```bash
+$> curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.0/install.sh | bash
+```
+
+* Download and install Node.js
+
+```bash
+$> nvm install 20
+```
+
+* Reload your shell 
+
+```bash
+$> source ~/.bashrc
+```
+
+* Check that node & npm are installed
+
+```bash
+$> node -v
+$> npm -v
+```
+
+=== Python installation 
+
+* Install python virtual env and pip
+
+```bash
+$> apt-get install python3-pip python3-venv
+```
+
+* Check that python and pip are installed
+
+```bash
+$> python --version
+$> pip --version
+```
+
+=== Project installation
+
+* Create a linux user named `tut`
+
+```
+$> useradd -m -d /opt/tut tut
+```
+
+* Connect as the user and checkout the project repository
+
+```
+$> su - tut
+$> git clone https://${GIT_USER}:${GIT_TOKEN}@github.com/ouestware/tut project
+```
+
+* Add those variables in the user environment :
+
+```
+$> vi ~/.bash_profile
+
+...
+POSTGRES_URL=postgres://tut:${POSTGRES_PASSWORD}@postgres:5432/tut
+ELASTICSEARCH_URL=http://localhost:9200/
+DATA_FOLDER=/opt/tut/data
+DATA_URL=/data
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=${ADMIN_PASSWORD}
+ADMIN_EMAIL=${ADMIN_EMAIL}
+SESSION_SECRET=${SESSION_SECRET}
+KEYSTONE_GRAPHQL_ENDPOINT=http://localhost:3000/admin/api/graphql
+```
+NOTE: don't forget to replace the variables
+
+* Create the data folder 
+
+```bash
+$> mkdir /opt/tut/data
+```
+
+* Install project's dependencies
+
+```bash
+$> cd /opt/tut/project/sources
+$> npm install
+```
+
+* Create a virtual environment for Python
+
+```bash
+$> cd /opt/tut/project/sources/admin/core/services/embeddings
+$> python3 -m venv .venv
+```
+
+* Install python dependencies
+
+```bash
+$> .venv/bin/pip install -r requirements.txt
+```
+
+* Build the project
+
+```bash
+$> cd /opt/tut/project/sources
+$> npm run build
+```
+
+* Install https://www.npmjs.com/package/pm2[pm2] globally
+
+```bash
+$> npm install pm2 -g
+```
+
+* Install logrotate plugin for pm2
+
+```bash
+$> pm2 install pm2-logrotate
+```
+
+* Start the API server with pm2
+
+```bash
+$> cd /op/tut/project/sources/server/build
+$> pm2 start server.js --name api
+```
+
+* Start Keystone
+
+```bash
+$> cd /op/tut/project/sources/admin
+$> npm start
+```
+
+* Create systemd script for **pm2**
+
+```bash
+$> pm2 startup
+$> pm2 save
+```
+
+* Install https://certbot.eff.org/[Certbot] for the SSL certificate
+
+```bash
+$> sudo snap install --classic certbot
+$> sudo ln -s /snap/bin/certbot /usr/bin/certbot
+```
+
+* Create the file `/etc/nginx/site-available/tut` with this content :
+
+```bash
+upstream elasticsearch {
+  server localhost:9200;
+}
+upstream admin {
+  server localhost:3000;
+}
+upstream api {
+  server localhost:4000;
+}
+upstream client {
+  server localhost:5173;
+}
+
+server {
+  listen       80;
+  server_name  ${WEBSITE_DOMAIN};
+  client_max_body_size 500M;
+  root /opt/tut/project/sources/client/dist;
+
+  location /admin {
+    proxy_set_header X-Real-IP  $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-NginX-Proxy true;
+    proxy_read_timeout 5m;
+    proxy_connect_timeout 5m;
+    proxy_pass http://admin;
+
+    add_header 'Referrer-Policy' 'origin' always;
+    proxy_hide_header Access-Control-Allow-Origin;
+    if ($request_method = 'OPTIONS') {
+      add_header 'Access-Control-Allow-Origin' $http_origin;
+      add_header 'Access-Control-Allow-Methods' 'GET, POST, OPTIONS';
+      #
+      # Custom headers and headers various browsers *should* be OK with but aren't
+      #
+      add_header 'Access-Control-Allow-Headers' 'DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Accept,Authorization';
+      #
+      # Tell client that this pre-flight info is valid for 20 days
+      #
+      add_header 'Access-Control-Max-Age' 1728000;
+      add_header 'Content-Type' 'text/plain; charset=utf-8';
+      add_header 'Content-Length' 0;
+      return 204;
+    }
+
+    add_header 'Access-Control-Allow-Origin' $http_origin always;
+    add_header 'Access-Control-Allow-Methods' 'GET, POST, OPTIONS' always;
+    add_header 'Access-Control-Allow-Headers' 'DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range' always;
+    add_header 'Access-Control-Expose-Headers' 'Content-Length,Content-Range' always;
+
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+  }
+
+  location /api {
+    proxy_set_header X-Real-IP  $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-NginX-Proxy true;
+    proxy_read_timeout 5m;
+    proxy_connect_timeout 5m;
+    proxy_pass http://api;
+  }
+
+  location /data/ {
+    alias /opt/tut/data/;
+  }
+
+  location / {
+   try_files $uri $uri/ /index.html;
+  }
+
+}
+```
+NOTE: don't forget to replace the variables
+
+* Create the symlink in `/etc/nginx/sites-enabled`
+
+```bash
+$> cd /etc/nginx/sites-enabled
+$> ln -s ../tut tut
+```
+
+* Generate the SSL certificate with Certbot
+
+```bash
+$> sudo certbot certonly --nginx
+```
+
+* Reload nginx
+
+```bash
+$> nginx -s reload
+```
