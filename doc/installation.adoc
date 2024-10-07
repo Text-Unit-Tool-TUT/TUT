@@ -86,8 +86,8 @@ $> systemctl enable postgresql
 * Create the user and database 
 
 ```bash
-sudo -u postgres createuser tut
-sudo -u postgres createdb -O tut tut
+$> sudo -u postgres createuser tut
+$> sudo -u postgres createdb -O tut tut
 ```
 
 NOTE: During the user creation, a password will be asked. This password must be the one defined in `${POSTGRES_PASSWORD}`
