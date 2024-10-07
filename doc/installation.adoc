@@ -86,8 +86,9 @@ $> systemctl enable postgresql
 * Create the user and database 
 
 ```bash
-$> sudo -u postgres createuser tut
-$> sudo -u postgres createdb -O tut tut
+$> su - postgres
+$> createuser -P tut
+$> createdb -O tut tut
 ```
 
 NOTE: During the user creation, a password will be asked. This password must be the one defined in `${POSTGRES_PASSWORD}`
@@ -126,8 +127,11 @@ $> vi /etc/elasticsearch/elasticsearch.yml
 ```yml
 ...
 cluster.name: tut
+...
 discovery.type: single-node
+...
 xpack.security.enabled: false
+...
 ```
 
 * Enable systemd script
@@ -146,8 +150,9 @@ $> systemctl start elasticsearch.service
 * Check that ElasticSearch is running and responding 
 
 ```bash
-$> curl  -v http://localhost:9200/_cat/indices
+$> curl -v http://localhost:9200/_cat/indices
 ```
+
 === Node installation 
 
 * Install nvm (Node Version Manager)
@@ -202,7 +207,7 @@ $> useradd -m -d /opt/tut tut
 
 ```
 $> su - tut
-$> git clone https://${GIT_USER}:${GIT_TOKEN}@github.com/ouestware/tut project
+$> git clone https://${GIT_USER}:${GIT_PASSWORD}@github.com/ouestware/tut project
 ```
 
 * Add those variables in the user environment :
@@ -229,13 +234,6 @@ NOTE: don't forget to replace the variables
 $> mkdir /opt/tut/data
 ```
 
-* Install project's dependencies
-
-```bash
-$> cd /opt/tut/project/sources
-$> npm install
-```
-
 * Create a virtual environment for Python
 
 ```bash
@@ -247,6 +245,13 @@ $> python3 -m venv .venv
 
 ```bash
 $> .venv/bin/pip install -r requirements.txt
+```
+
+* Install project's dependencies
+
+```bash
+$> cd /opt/tut/project/sources
+$> npm install
 ```
 
 * Build the project
@@ -307,9 +312,6 @@ upstream admin {
 }
 upstream api {
   server localhost:4000;
-}
-upstream client {
-  server localhost:5173;
 }
 
 server {
