@@ -1,61 +1,65 @@
 
 These specifications are provisional. It might change in near future.
 
-Version: 2014-03-22
+Version: 2014-10-09
 
 === Five concepts, five CSV files
 
 The dataset is structured with five main concepts:
 
-- collection: set of documents
-- document: set of text units, the context in which text contents were produced
-- text unit: textual content to analyse
-- source: text content producer
-- media: image, audio, video the text are transcribed from or were taken in the same context
+- Collection: set of documents
+- Document: set of text units, the context in which text contents were produced
+- TextUnit: textual content to analyze
+- Source: information about the text content producer
+- Media: image, audio, video the text are transcribed from or were taken in the same context
 
 For each concept, one CSV file describing corresponding data with mandatory columns and optional ones (metadata).
 
+The Media binary files are stored in separate files (see Media)
+
 === Mandatory metadata
 
+Those fields must be present as a column in the dataset.
+But only the fields marked as mandatory must have a value.
 
 TextUnit:
 
-- id: string
-- label: string
-- content: string
-- tags: string[]
-- media_ids: FK(Media)[]
-- document_id: FK(Document)
-- indexInDocument: number
-- source_id: FK(Source)
-- parent_id: FK(TextUnit)
-
-Media:
-
-- id: string
-- label: string
-- alt: string
-- filepath: string
-- type: video|audio|sound|image
-
-Document:
-
-- id: string
-- label: string
-- collection_id: FK(collection)
-- media_ids: FK(Media)[]
-
-Collection: 
-
-- id: string
-- label: string
-- media_ids: FK(Media)[]
+- id: `string` mandatory unique identifier 
+- label: `string` optional label to contextualize the text content
+- content: `string` mandatory text content
+- tags: `string[]` optional list of tags
+- media_ids: `FK(Media.id)[]` list of media ids which are linked to the Text unit. Those ids must be present in the Media table.
+- document_id: `FK(Document.id)` the Document.id this textunit belongs to. This id must be present in the Document table.
+- indexInDocument: `number` optional order of the textunit in the document
+- source_id: `FK(Source.id)` optional id of the source who produce this textunit. This id must be present in the Source table. 
+- parent_id: `FK(TextUnit.id)` optional id of an other textunit which this textunit responds too to form a thread of textunits
 
 Source:
 
-- id: string
-- label: string
-- media_ids: FK(Media)[]
+- id: `string` mandatory unique identifier
+- label: `string` optional label to name the source
+- media_ids: `FK(Media)[]` list of media ids which are linked to the Source. Those ids must be present in the Media table.
+
+Media:
+
+- id: `string`  mandatory unique identifier
+- filepath: `string` mandatory path (relative to the dataset root) to the binary media file
+- label: `string` optional label to name the media
+- alt: `string` optional text to display if the binary file can not be displayed
+- type: `video|audio|image` mandatory the type of media 
+
+Document:
+
+- id: `string` mandatory unique identifier
+- label: `string` optional label to name the collection
+- collection_id: `FK(collection)` id of the collection this document belongs to. This id must be present in the collection
+- media_ids: `FK(Media)[]` list of media ids which are linked to the collection. Those ids must be present in the Media table.
+
+Collection:
+
+- id: `string` mandatory unique identifier
+- label: `string` optional label to name the document
+- media_ids: `FK(Media)[]` list of media ids which are linked to the collection. Those ids must be present in the Media table.
 
 NOTE: FK: Foreign Key
 
@@ -84,4 +88,19 @@ Metadata possible types:
 If the column is date or datetime, the format in the CSV must follow the **ISO 8601** format.
 Exemple: 2024-03-08, 2024-03-08T13:26:44Z
 
+=== Physical format
 
+Concretely TUT dataset must be a zip archive.
+It must contain tabular data and media binary files.
+
+Tabular data can be represented either as : 
+
+- one XLSX file having five sheets : TextUnit, Source, Document, Collection, Media
+- one ODS file having five sheets : TextUnit, Source, Document, Collection, Media
+
+The media files can be added in the archive with any custom paths but this path must be used in the filepath field.
+
+For instance, you could create a `images` folder and add a `image1.png` in it.
+The zip file must contain this `images` folder and the media table must contain a line where `filepath` value is `images/image1.png`.
+
+Tut does not yet support CSV nor tar.gz archive formats.
