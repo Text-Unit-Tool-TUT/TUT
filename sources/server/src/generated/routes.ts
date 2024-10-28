@@ -139,7 +139,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TextUnitEs": {
         "dataType": "refAlias",
-        "type": {"dataType":"intersection","subSchemas":[{"ref":"Omit_TextUnit.document-or-collection-or-source-or-medias-or-parent_"},{"dataType":"nestedObjectLiteral","nestedProperties":{"parent":{"ref":"WithExtraFields_TextUnit_"},"medias":{"dataType":"array","array":{"dataType":"refAlias","ref":"WithExtraFields_Media_"},"required":true},"source":{"ref":"WithExtraFields_Source_","required":true},"collection":{"ref":"WithExtraFields_Collection_","required":true},"document":{"ref":"WithExtraFields_Document_","required":true}}}],"validators":{}},
+        "type": {"dataType":"intersection","subSchemas":[{"ref":"Omit_TextUnit.document-or-collection-or-source-or-medias-or-parent_"},{"dataType":"nestedObjectLiteral","nestedProperties":{"parent":{"ref":"WithExtraFields_TextUnit_"},"medias":{"dataType":"array","array":{"dataType":"refAlias","ref":"WithExtraFields_Media_"},"required":true},"source":{"ref":"WithExtraFields_Source_"},"collection":{"ref":"WithExtraFields_Collection_","required":true},"document":{"ref":"WithExtraFields_Document_","required":true}}}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "NumberFilter": {

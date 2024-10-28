@@ -17,7 +17,7 @@ export const TextUnitBadges: FC<TextUnitProps> = ({
   const { translate } = useDatasetContext();
   const badges: BadgeType[] = useMemo(
     () => [
-      ...(noSourceBadge
+      ...(noSourceBadge || !textUnit.source
         ? []
         : [
             {
@@ -48,8 +48,7 @@ export const TextUnitBadges: FC<TextUnitProps> = ({
     [
       noSourceBadge,
       translate,
-      textUnit.source.label,
-      textUnit.source.id,
+      textUnit.source,
       textUnit.document.label,
       textUnit.document.id,
       textUnit.collection.label,

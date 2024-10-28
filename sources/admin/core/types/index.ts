@@ -93,7 +93,7 @@ export type TextUnitEs = Omit<
 > & {
   document: WithExtraFields<Document>;
   collection: WithExtraFields<Collection>;
-  source: WithExtraFields<Source>;
+  source?: WithExtraFields<Source>;
   medias: WithExtraFields<Media>[];
   parent?: WithExtraFields<TextUnit>;
 };

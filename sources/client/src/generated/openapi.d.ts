@@ -109,7 +109,7 @@ export interface components {
     TextUnitEs: components["schemas"]["Omit_TextUnit.document-or-collection-or-source-or-medias-or-parent_"] & {
       parent?: components["schemas"]["WithExtraFields_TextUnit_"];
       medias: components["schemas"]["WithExtraFields_Media_"][];
-      source: components["schemas"]["WithExtraFields_Source_"];
+      source?: components["schemas"]["WithExtraFields_Source_"];
       collection: components["schemas"]["WithExtraFields_Collection_"];
       document: components["schemas"]["WithExtraFields_Document_"];
     };

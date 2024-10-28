@@ -282,7 +282,6 @@
 						},
 						"required": [
 							"medias",
-							"source",
 							"collection",
 							"document"
 						],
