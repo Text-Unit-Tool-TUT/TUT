@@ -83,9 +83,9 @@ export function castTaskCheckFormatAPIResponseForError(
   if (isObject(data)) {
     if ('headersErrors' in data && isArray(data.headersErrors) && data.headersErrors.length > 0) {
       return data.headersErrors.map((row) => ({
-        table: row.model,
-        fields: row.fields.join(', '),
-        message: row.message,
+        table: row.model || '',
+        fields: 'fields' in row ? row.fields.join(', ') : '',
+        message: row.message || '',
       }));
     }
   }
