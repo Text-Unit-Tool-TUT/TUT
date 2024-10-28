@@ -44,7 +44,6 @@ export const datasetTasks = [
       else {
         const fields = castTaskCheckFormatAPIResponseForFields(data);
         const errors = castTaskCheckFormatAPIResponseForError(data);
-        console.log(errors);
         return (
           <>
             {errors && (
