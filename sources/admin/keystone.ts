@@ -55,6 +55,7 @@ export default withAuth(
       },
     },
     server: {
+      maxFileSize: 500 * 1024 * 1024, // 500MB
       extendExpressApp: (app, commonContext) => {
         app.use('/admin/api/rest', async (req, res, next) => {
           (req as typeof req & { context: Context }).context = await commonContext.withRequest(
