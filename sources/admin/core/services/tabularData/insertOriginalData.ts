@@ -220,7 +220,6 @@ export async function insertOriginalDataFile(
         );
       }),
     );
-    console.log('Import done');
     return {
       dataErrors: importErrors,
       dataInserts: importedRows,
