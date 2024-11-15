@@ -13,6 +13,7 @@
   "dependencies": {
     "@faker-js/faker": "^8.4.1",
     "@keystone-6/document-renderer": "^1.1.2",
+    "@ouestware/loaders": "^0.0.1-alpha.2",
     "@react-sigma/core": "^4.0.2",
     "@types/papaparse": "^5.3.14",
     "@types/pg": "^8.11.5",
@@ -27,6 +28,7 @@
     "papaparse": "^5.4.1",
     "pg": "^8.11.5",
     "react": "^18.2.0",
+    "react-cookie": "^7.2.2",
     "react-datepicker": "^6.9.0",
     "react-dom": "^18.2.0",
     "react-full-screen": "^1.1.1",

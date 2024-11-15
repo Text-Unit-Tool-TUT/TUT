@@ -605,6 +605,9 @@
 					"slug": {
 						"type": "string"
 					},
+					"isPublic": {
+						"type": "boolean"
+					},
 					"taskExport": {
 						"type": "string"
 					},
@@ -669,6 +672,7 @@
 					"id",
 					"name",
 					"slug",
+					"isPublic",
 					"taskExport",
 					"extraFieldsSchema",
 					"embeddingsModel",
@@ -718,6 +722,49 @@
 						"type": "object"
 					}
 				]
+			},
+			"UserData": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"email": {
+						"type": "string"
+					},
+					"role": {
+						"type": "string"
+					},
+					"datasets": {
+						"items": {
+							"properties": {
+								"slug": {
+									"type": "string"
+								},
+								"id": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"slug",
+								"id"
+							],
+							"type": "object"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"email",
+					"role",
+					"datasets"
+				],
+				"type": "object",
+				"additionalProperties": false
 			}
 		},
 		"securitySchemes": {}
@@ -1410,15 +1457,15 @@
 							"application/json": {
 								"schema": {
 									"properties": {
-										"name": {
-											"type": "string"
+										"user": {
+											"$ref": "#/components/schemas/UserData"
 										},
 										"token": {
 											"type": "string"
 										}
 									},
 									"required": [
-										"name",
+										"user",
 										"token"
 									],
 									"type": "object"
@@ -1451,6 +1498,25 @@
 						}
 					}
 				}
+			}
+		},
+		"/api/auth/whoami": {
+			"get": {
+				"operationId": "Whoami",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/UserData"
+								}
+							}
+						}
+					}
+				},
+				"security": [],
+				"parameters": []
 			}
 		}
 	},

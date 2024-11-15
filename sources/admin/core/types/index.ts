@@ -7,6 +7,7 @@ export interface DataSet {
   id: string;
   name: string;
   slug: string;
+  isPublic: boolean;
   taskReset: string;
   taskCheckFormat: string;
   taskDataImport: string;
@@ -14,6 +15,7 @@ export interface DataSet {
   taskReductionClustering: string;
   taskIndexation: string;
   taskExport: string;
+  // eslint-disable-next-line
   taskLogs: Record<string, { type: string; data: any }>;
   originalData_filename: string;
   originalData_filesize: number;

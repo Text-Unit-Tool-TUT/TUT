@@ -1,10 +1,10 @@
+import { Spinner } from '@ouestware/loaders';
 import { FC, useCallback, useEffect, useState } from 'react';
 import AsyncSelect from 'react-select/async';
 
 import { textUnitTagsSearch, textUnitTagsUpdate } from '../../core/api';
 import { useAuth } from '../../core/auth';
 import { useNotifications } from '../../core/notifications';
-import { Spinner } from '../Loader';
 import { TextUnitTagsProps } from './TextUnitTags';
 
 export const TextUnitTagsForm: FC<TextUnitTagsProps & { onClose: (tags?: string[]) => void }> = ({
@@ -43,7 +43,7 @@ export const TextUnitTagsForm: FC<TextUnitTagsProps & { onClose: (tags?: string[
           setError(null);
           if (!user) throw new Error('You must be logged to update tags');
           const newTags = values.map((t) => t.value);
-          await textUnitTagsUpdate(user, datasetSlug, textUnit.id, newTags);
+          await textUnitTagsUpdate(datasetSlug, textUnit.id, newTags);
           notify({ type: 'success', text: `Tags has been updated` });
           onClose(newTags);
         } catch (e) {

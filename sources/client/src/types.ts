@@ -20,7 +20,7 @@ export type TextFilter = components['schemas']['TextFilter'];
 export type ContentFilter = components['schemas']['ContentFilter'];
 export type BoundingBoxFilter = components['schemas']['BoundingBoxFilter'];
 export type Filter = components['schemas']['Filter'];
-
+export type User = components['schemas']['UserData'];
 export type FiltersCollections = Record<string, Filter>;
 export type FilterState = { query?: string; filters?: FiltersCollections };
 

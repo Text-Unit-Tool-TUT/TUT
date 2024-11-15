@@ -10,11 +10,16 @@ import { Filter, TextUnitEs } from '../types';
 @Route('api/datasets/{datasetSlug}')
 export class TextUnitsController extends Controller {
   tus = new TextUnitsService();
-  ds = new DatasetsService();
+  dataset = new DatasetsService();
 
   @Get('/textUnits/{textUnitId}')
   @Produces('text/csv')
-  async get(@Path() datasetSlug: string, @Path() textUnitId: string): Promise<TextUnitEs> {
+  async get(
+    @Request() request: ExpressRequest,
+    @Path() datasetSlug: string,
+    @Path() textUnitId: string,
+  ): Promise<TextUnitEs> {
+    await this.dataset.getAndcheckDatasetAcl(datasetSlug, request.cookies.tut);
     return this.tus.get(datasetSlug, textUnitId);
   }
 
@@ -25,11 +30,13 @@ export class TextUnitsController extends Controller {
     @Path() textUnitId: string,
     @Body() body: { tags: string[] },
   ) {
+    await this.dataset.getAndcheckDatasetAcl(datasetSlug, request.cookies.tut);
     return this.tus.updateTags(datasetSlug, textUnitId, body.tags, request.headers.authorization);
   }
 
   @Post('/textUnits_search')
   async searchTextUnits(
+    @Request() request: ExpressRequest,
     @Path() datasetSlug: string,
     @Body()
     body: {
@@ -40,6 +47,7 @@ export class TextUnitsController extends Controller {
       onlyIDs?: boolean;
     },
   ) {
+    await this.dataset.getAndcheckDatasetAcl(datasetSlug, request.cookies.tut);
     return new TextUnitsService().search({
       datasetSlug,
       ...{
@@ -54,6 +62,7 @@ export class TextUnitsController extends Controller {
 
   @Post('/textUnits_autocomplete')
   async autocomplete(
+    @Request() request: ExpressRequest,
     @Path() datasetSlug: string,
     @Body()
     body: {
@@ -64,6 +73,7 @@ export class TextUnitsController extends Controller {
       includes?: string;
     },
   ) {
+    await this.dataset.getAndcheckDatasetAcl(datasetSlug, request.cookies.tut);
     return this.tus.autocomplete({
       datasetSlug,
       ...{
@@ -76,23 +86,33 @@ export class TextUnitsController extends Controller {
   }
 
   @Get('/textUnits_search_tags')
-  async searchTags(@Path() datasetSlug: string, @Query() search?: string) {
+  async searchTags(
+    @Request() request: ExpressRequest,
+    @Path() datasetSlug: string,
+    @Query() search?: string,
+  ) {
+    await this.dataset.getAndcheckDatasetAcl(datasetSlug, request.cookies.tut);
     return this.tus.searchTags(datasetSlug, search);
   }
 
   @Get('/textUnits_similar')
   async similarTextUnits(
+    @Request() request: ExpressRequest,
     @Path() datasetSlug: string,
     @Query() textUnitId: string,
     @Query() limit?: number,
   ) {
+    await this.dataset.getAndcheckDatasetAcl(datasetSlug, request.cookies.tut);
     return this.tus.similar(datasetSlug, textUnitId, limit);
   }
 
   @Get('/textUnits_positions')
   @Produces('text/csv')
-  async textUnitsPositions(@Path() datasetSlug: string): Promise<Readable> {
-    const dataset = await this.ds.getBySlug(datasetSlug);
+  async textUnitsPositions(
+    @Request() request: ExpressRequest,
+    @Path() datasetSlug: string,
+  ): Promise<Readable> {
+    const dataset = await this.dataset.getAndcheckDatasetAcl(datasetSlug, request.cookies.tut);
     if (!dataset) throw Boom.notFound(`Dataset ${datasetSlug} not found`);
 
     this.setHeader('Content-Type', 'text/csv');

@@ -1,7 +1,7 @@
+import { Spinner } from '@ouestware/loaders';
 import { FC, useCallback, useState } from 'react';
 import { GoSignIn } from 'react-icons/go';
 
-import { Spinner } from '../../components/Loader';
 import { useModal } from '../modals';
 import { useAuth } from './useAuth';
 

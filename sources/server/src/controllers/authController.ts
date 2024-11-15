@@ -1,11 +1,12 @@
 import Boom from '@hapi/boom';
-import { Body, Controller, Post, Route } from 'tsoa';
+import { Request as ExpressRequest } from 'express';
+import { Body, Controller, Get, Post, Request, Route } from 'tsoa';
 
-import { gql, graphql } from '../services/graphql';
+import { user } from '../services/user';
 
 @Route('api/auth')
 export class AuthController extends Controller {
-  graphql = graphql;
+  user = user;
 
   @Post('/')
   async login(
@@ -14,34 +15,14 @@ export class AuthController extends Controller {
       login: string;
       password: string;
     },
-  ): Promise<{ token: string; name: string }> {
-    const document = gql`
-      mutation AuthenticateUserWithPassword($login: String!, $password: String!) {
-        authenticateUserWithPassword(name: $login, password: $password) {
-          ... on UserAuthenticationWithPasswordSuccess {
-            sessionToken
-            item {
-              name
-            }
-          }
-          ... on UserAuthenticationWithPasswordFailure {
-            message
-          }
-        }
-      }
-    `;
+  ) {
+    return user.login(body.login, body.password);
+  }
 
-    const resp = await this.graphql.mutation(document, body);
-    if (
-      resp.data &&
-      resp.data.authenticateUserWithPassword &&
-      resp.data.authenticateUserWithPassword.item.name
-    ) {
-      return {
-        token: resp.data.authenticateUserWithPassword.sessionToken,
-        name: resp.data.authenticateUserWithPassword.item.name,
-      };
-    }
-    throw Boom.badRequest('Authentication failed.');
+  @Get('/whoami')
+  async whoami(@Request() request: ExpressRequest) {
+    const user = await this.user.whoami(request.cookies.tut);
+    if (!user) throw Boom.unauthorized('Not authenticated');
+    return user;
   }
 }

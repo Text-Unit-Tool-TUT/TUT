@@ -1,20 +1,30 @@
 .rtl {
   direction: rtl;
 }
+
 .ltr {
   direction: ltr;
 }
+
 .inset-0 {
   inset: 0 !important;
 }
+
 .cursor-crosshair {
   cursor: crosshair;
 }
+
 .center-all {
   display: flex;
   align-items: center;
   justify-content: center;
 }
+
 .hoverable {
   cursor: pointer !important;
+}
+
+.screen-size {
+  width: 100vw;
+  height: 100vh;
 }

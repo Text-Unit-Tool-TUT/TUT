@@ -1,3 +1,4 @@
+import { Loader } from '@ouestware/loaders';
 import { SigmaContainer, useRegisterEvents, useSetSettings, useSigma } from '@react-sigma/core';
 import cx from 'classnames';
 import { Property } from 'csstype';
@@ -20,7 +21,6 @@ import { useDatasetContext } from '../../core/context';
 import { getTextUnitURL } from '../../core/router';
 import { getAsyncMemoData, useAsyncMemo } from '../../hooks/useAsyncMemo';
 import { TextUnitPosition } from '../../types';
-import { Loader } from '../Loader';
 import { TextUnitLight } from '../textunit/TextUnitLight';
 import { MarqueeController } from './MarqueeController';
 

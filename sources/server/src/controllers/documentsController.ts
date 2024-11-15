@@ -1,13 +1,21 @@
-import { Controller, Get, Path, Route } from 'tsoa';
+import { Request as ExpressRequest } from 'express';
+import { Controller, Get, Path, Request, Route } from 'tsoa';
 
+import { DatasetsService } from '../services/data/datasetsService';
 import { DocumentsService } from '../services/data/documentsService';
 
 @Route('api/datasets/{datasetSlug}/documents')
 export class DocumentsController extends Controller {
   ds = new DocumentsService();
+  dataset = new DatasetsService();
 
   @Get('{documentId}')
-  async getDocument(@Path() datasetSlug: string, @Path() documentId: string) {
+  async getDocument(
+    @Request() request: ExpressRequest,
+    @Path() datasetSlug: string,
+    @Path() documentId: string,
+  ) {
+    await this.dataset.getAndcheckDatasetAcl(datasetSlug, request.cookies.tut);
     return this.ds.get(datasetSlug, documentId);
   }
 }

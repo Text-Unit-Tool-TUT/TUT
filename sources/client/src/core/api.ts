@@ -6,13 +6,11 @@ import { config } from '../config';
 import type { paths } from '../generated/openapi';
 import { Filter, TextUnitPosition } from '../types';
 import { ApiError } from '../utils/error';
-import { User } from './auth';
 
 const api = createClient<paths>({ baseUrl: `${config.server.host}` });
 
 export async function loadDatasets() {
   const res = await api.GET('/api/datasets');
-
   if (res.data && !res.error) return res.data;
   else throw new ApiError(res.error);
 }
@@ -230,14 +228,8 @@ export async function textUnitTagsSearch(datasetSlug: string, search?: string) {
   else throw new ApiError(res.error);
 }
 
-export async function textUnitTagsUpdate(
-  user: User,
-  datasetSlug: string,
-  textUnitId: string,
-  tags: string[],
-) {
+export async function textUnitTagsUpdate(datasetSlug: string, textUnitId: string, tags: string[]) {
   const res = await api.POST('/api/datasets/{datasetSlug}/textUnits/{textUnitId}/tags', {
-    headers: { authorization: `Bearer ${user.token}` },
     params: { path: { datasetSlug, textUnitId } },
     body: { tags },
   });
@@ -249,5 +241,10 @@ export async function authSignIn(login: string, password: string) {
   const res = await api.POST('/api/auth', {
     body: { login, password },
   });
+  return res.data || null;
+}
+
+export async function authWhoami() {
+  const res = await api.GET('/api/auth/whoami', {});
   return res.data || null;
 }

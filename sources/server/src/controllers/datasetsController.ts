@@ -1,21 +1,22 @@
-import Boom from '@hapi/boom';
-import { Controller, Get, Path, Route } from 'tsoa';
+import { Request as ExpressRequest } from 'express';
+import { Controller, Get, Path, Request, Route } from 'tsoa';
 
 import { DatasetsService } from '../services/data/datasetsService';
+import { user } from '../services/user';
 
 @Route('api/datasets')
 export class DatasetsController extends Controller {
   dataset = new DatasetsService();
+  user = user;
 
   @Get('/')
-  public async listDatasets() {
-    return this.dataset.getAll();
+  public async listDatasets(@Request() request: ExpressRequest) {
+    const currentUser = await this.user.whoami(request.cookies.tut);
+    return this.dataset.getAll(currentUser);
   }
 
   @Get('{datasetSlug}')
-  public async getDataset(@Path() datasetSlug: string) {
-    const data = await this.dataset.getBySlug(datasetSlug);
-    if (data === null) throw Boom.notFound(`Dataset ${datasetSlug} not found`);
-    return data;
+  public async getDataset(@Request() request: ExpressRequest, @Path() datasetSlug: string) {
+    return this.dataset.getAndcheckDatasetAcl(datasetSlug, request.cookies.tut);
   }
 }

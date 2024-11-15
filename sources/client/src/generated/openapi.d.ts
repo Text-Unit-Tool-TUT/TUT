@@ -44,6 +44,9 @@ export interface paths {
   "/api/auth": {
     post: operations["Login"];
   };
+  "/api/auth/whoami": {
+    get: operations["Whoami"];
+  };
 }
 
 export type webhooks = Record<string, never>;
@@ -194,6 +197,7 @@ export interface components {
       id: string;
       name: string;
       slug: string;
+      isPublic: boolean;
       taskExport: string;
       extraFieldsSchema: components["schemas"]["ExtraFieldSchema"];
       embeddingsModel: string;
@@ -223,6 +227,16 @@ export interface components {
     DataSetEs: components["schemas"]["Omit_DataSet.taskLogs-or-originalData_filename-or-originalData_filesize-or-taskReset-or-taskCheckFormat-or-taskDataImport-or-taskEmbeddings-or-taskReductionClustering-or-taskIndexation_"];
     CollectionEs: components["schemas"]["Collection"] & {
       medias: components["schemas"]["WithExtraFields_Media_"][];
+    };
+    UserData: {
+      id: string;
+      name: string;
+      email: string;
+      role: string;
+      datasets: {
+          slug: string;
+          id: string;
+        }[];
     };
   };
   responses: {
@@ -521,9 +535,19 @@ export interface operations {
       200: {
         content: {
           "application/json": {
-            name: string;
+            user: components["schemas"]["UserData"];
             token: string;
           };
+        };
+      };
+    };
+  };
+  Whoami: {
+    responses: {
+      /** @description Ok */
+      200: {
+        content: {
+          "application/json": components["schemas"]["UserData"];
         };
       };
     };

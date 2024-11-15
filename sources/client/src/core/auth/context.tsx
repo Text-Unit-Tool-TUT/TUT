@@ -1,7 +1,10 @@
+import { LoaderFill } from '@ouestware/loaders';
 import { noop } from 'lodash';
 import { FC, PropsWithChildren, createContext, useCallback, useEffect, useState } from 'react';
+import { useCookies } from 'react-cookie';
 
-import { authSignIn } from '../api';
+import { User } from '../../types';
+import { authSignIn, authWhoami } from '../api';
 import { useModal } from '../modals';
 import { SignInForm } from './SignInForm';
 
@@ -9,7 +12,7 @@ import { SignInForm } from './SignInForm';
  * Type of the context
  */
 export interface AuthContextType {
-  user: null | { name: string; token: string };
+  user: null | User;
   doAuth: (login: string, password: string) => Promise<void>;
   signin: () => void;
   signout: () => void;
@@ -39,26 +42,33 @@ export const AuthContext = createContext(initialContext);
  */
 export const AuthProvider: FC<PropsWithChildren<unknown>> = ({ children }) => {
   const { openModal } = useModal();
+  const [loading, setLoading] = useState(true);
   const [authContext, setAuthContext] = useState<AuthContextType>(initialContext);
+  const [, setCookie, removeCookie] = useCookies(['tut'], { doNotParse: true });
 
   const signout: AuthContextType['signout'] = useCallback(() => {
-    localStorage.removeItem('user');
     setAuthContext((prev) => ({
       ...prev,
       user: null,
     }));
-  }, []);
+    removeCookie('tut');
+    window.location.reload();
+  }, [removeCookie]);
 
-  const doAuth: AuthContextType['doAuth'] = useCallback(async (login: string, password: string) => {
-    const resp = await authSignIn(login, password);
-    if (resp !== null) {
-      setAuthContext((prev) => ({
-        ...prev,
-        user: resp,
-      }));
-      localStorage.setItem('user', JSON.stringify(resp));
-    }
-  }, []);
+  const doAuth: AuthContextType['doAuth'] = useCallback(
+    async (login: string, password: string) => {
+      const resp = await authSignIn(login, password);
+      if (resp !== null) {
+        setAuthContext((prev) => ({
+          ...prev,
+          user: resp.user,
+        }));
+        setCookie('tut', resp.token, { sameSite: true });
+        window.location.reload();
+      }
+    },
+    [setCookie],
+  );
 
   const signin: AuthContextType['signin'] = useCallback(() => {
     openModal(<SignInForm />);
@@ -69,10 +79,17 @@ export const AuthProvider: FC<PropsWithChildren<unknown>> = ({ children }) => {
    * => update the context with their new definition
    */
   useEffect(() => {
-    const userSaved = localStorage.getItem('user');
-    const user = userSaved ? JSON.parse(userSaved) : null;
-    setAuthContext({ signin, signout, doAuth, user });
+    setLoading(true);
+    authWhoami()
+      .then((data) => {
+        setAuthContext({ signin, signout, doAuth, user: data });
+      })
+      .finally(() => setLoading(false));
   }, [signin, signout, doAuth]);
 
-  return <AuthContext.Provider value={authContext}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={authContext}>
+      {loading ? <LoaderFill /> : children}
+    </AuthContext.Provider>
+  );
 };

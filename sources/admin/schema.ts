@@ -1,6 +1,7 @@
 import { mergeSchemas } from '@graphql-tools/schema';
 import { group, list } from '@keystone-6/core';
 import {
+  checkbox,
   file,
   float,
   integer,
@@ -123,6 +124,7 @@ export const lists: Lists = {
           },
         },
       }),
+      isPublic: checkbox({ defaultValue: true }),
       originalData: file({ storage: 'originalData' }),
       ...getDatasetTasksField(),
       extraFieldsSchema: json({

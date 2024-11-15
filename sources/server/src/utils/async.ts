@@ -13,6 +13,6 @@ export async function taskInSeries<T>(tasks: Array<() => Promise<T>>): Promise<A
         });
       });
     },
-    Promise.resolve([] as Array<T>)
+    Promise.resolve([] as Array<T>),
   );
 }

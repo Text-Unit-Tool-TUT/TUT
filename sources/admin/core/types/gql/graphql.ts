@@ -23,6 +23,11 @@ export type Scalars = {
 
 export type AuthenticatedItem = User;
 
+export type BooleanFilter = {
+  equals?: InputMaybe<Scalars['Boolean']['input']>;
+  not?: InputMaybe<BooleanFilter>;
+};
+
 export type Content = {
   __typename?: 'Content';
   about?: Maybe<Content_About_Document>;
@@ -103,15 +108,16 @@ export type DataSet = {
   hdbscanMinClusterSize?: Maybe<Scalars['Int']['output']>;
   hdbscanMinSamples?: Maybe<Scalars['Int']['output']>;
   id: Scalars['ID']['output'];
+  isPublic?: Maybe<Scalars['Boolean']['output']>;
   name?: Maybe<Scalars['String']['output']>;
   originalData?: Maybe<FileFieldOutput>;
   slug?: Maybe<Scalars['String']['output']>;
   sourceLabel?: Maybe<Scalars['String']['output']>;
   sourceLabelPlural?: Maybe<Scalars['String']['output']>;
-  status?: Maybe<Scalars['Int']['output']>;
   taskCheckFormat?: Maybe<Scalars['String']['output']>;
   taskDataImport?: Maybe<Scalars['String']['output']>;
   taskEmbeddings?: Maybe<Scalars['String']['output']>;
+  taskExport?: Maybe<Scalars['String']['output']>;
   taskIndexation?: Maybe<Scalars['String']['output']>;
   taskLogs?: Maybe<Scalars['JSON']['output']>;
   taskReductionClustering?: Maybe<Scalars['String']['output']>;
@@ -150,15 +156,16 @@ export type DataSetCreateInput = {
   hdbscanClusterSelectionMethod?: InputMaybe<Scalars['String']['input']>;
   hdbscanMinClusterSize?: InputMaybe<Scalars['Int']['input']>;
   hdbscanMinSamples?: InputMaybe<Scalars['Int']['input']>;
+  isPublic?: InputMaybe<Scalars['Boolean']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   originalData?: InputMaybe<FileFieldInput>;
   slug?: InputMaybe<Scalars['String']['input']>;
   sourceLabel?: InputMaybe<Scalars['String']['input']>;
   sourceLabelPlural?: InputMaybe<Scalars['String']['input']>;
-  status?: InputMaybe<Scalars['Int']['input']>;
   taskCheckFormat?: InputMaybe<Scalars['String']['input']>;
   taskDataImport?: InputMaybe<Scalars['String']['input']>;
   taskEmbeddings?: InputMaybe<Scalars['String']['input']>;
+  taskExport?: InputMaybe<Scalars['String']['input']>;
   taskIndexation?: InputMaybe<Scalars['String']['input']>;
   taskLogs?: InputMaybe<Scalars['JSON']['input']>;
   taskReductionClustering?: InputMaybe<Scalars['String']['input']>;
@@ -188,14 +195,15 @@ export type DataSetOrderByInput = {
   hdbscanMinClusterSize?: InputMaybe<OrderDirection>;
   hdbscanMinSamples?: InputMaybe<OrderDirection>;
   id?: InputMaybe<OrderDirection>;
+  isPublic?: InputMaybe<OrderDirection>;
   name?: InputMaybe<OrderDirection>;
   slug?: InputMaybe<OrderDirection>;
   sourceLabel?: InputMaybe<OrderDirection>;
   sourceLabelPlural?: InputMaybe<OrderDirection>;
-  status?: InputMaybe<OrderDirection>;
   taskCheckFormat?: InputMaybe<OrderDirection>;
   taskDataImport?: InputMaybe<OrderDirection>;
   taskEmbeddings?: InputMaybe<OrderDirection>;
+  taskExport?: InputMaybe<OrderDirection>;
   taskIndexation?: InputMaybe<OrderDirection>;
   taskReductionClustering?: InputMaybe<OrderDirection>;
   taskReset?: InputMaybe<OrderDirection>;
@@ -234,15 +242,16 @@ export type DataSetUpdateInput = {
   hdbscanClusterSelectionMethod?: InputMaybe<Scalars['String']['input']>;
   hdbscanMinClusterSize?: InputMaybe<Scalars['Int']['input']>;
   hdbscanMinSamples?: InputMaybe<Scalars['Int']['input']>;
+  isPublic?: InputMaybe<Scalars['Boolean']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   originalData?: InputMaybe<FileFieldInput>;
   slug?: InputMaybe<Scalars['String']['input']>;
   sourceLabel?: InputMaybe<Scalars['String']['input']>;
   sourceLabelPlural?: InputMaybe<Scalars['String']['input']>;
-  status?: InputMaybe<Scalars['Int']['input']>;
   taskCheckFormat?: InputMaybe<Scalars['String']['input']>;
   taskDataImport?: InputMaybe<Scalars['String']['input']>;
   taskEmbeddings?: InputMaybe<Scalars['String']['input']>;
+  taskExport?: InputMaybe<Scalars['String']['input']>;
   taskIndexation?: InputMaybe<Scalars['String']['input']>;
   taskLogs?: InputMaybe<Scalars['JSON']['input']>;
   taskReductionClustering?: InputMaybe<Scalars['String']['input']>;
@@ -269,14 +278,15 @@ export type DataSetWhereInput = {
   hdbscanMinClusterSize?: InputMaybe<IntFilter>;
   hdbscanMinSamples?: InputMaybe<IntFilter>;
   id?: InputMaybe<IdFilter>;
+  isPublic?: InputMaybe<BooleanFilter>;
   name?: InputMaybe<StringFilter>;
   slug?: InputMaybe<StringFilter>;
   sourceLabel?: InputMaybe<StringFilter>;
   sourceLabelPlural?: InputMaybe<StringFilter>;
-  status?: InputMaybe<IntNullableFilter>;
   taskCheckFormat?: InputMaybe<StringNullableFilter>;
   taskDataImport?: InputMaybe<StringNullableFilter>;
   taskEmbeddings?: InputMaybe<StringNullableFilter>;
+  taskExport?: InputMaybe<StringNullableFilter>;
   taskIndexation?: InputMaybe<StringNullableFilter>;
   taskReductionClustering?: InputMaybe<StringNullableFilter>;
   taskReset?: InputMaybe<StringNullableFilter>;
@@ -354,17 +364,6 @@ export type IntFilter = {
   lt?: InputMaybe<Scalars['Int']['input']>;
   lte?: InputMaybe<Scalars['Int']['input']>;
   not?: InputMaybe<IntFilter>;
-  notIn?: InputMaybe<Array<Scalars['Int']['input']>>;
-};
-
-export type IntNullableFilter = {
-  equals?: InputMaybe<Scalars['Int']['input']>;
-  gt?: InputMaybe<Scalars['Int']['input']>;
-  gte?: InputMaybe<Scalars['Int']['input']>;
-  in?: InputMaybe<Array<Scalars['Int']['input']>>;
-  lt?: InputMaybe<Scalars['Int']['input']>;
-  lte?: InputMaybe<Scalars['Int']['input']>;
-  not?: InputMaybe<IntNullableFilter>;
   notIn?: InputMaybe<Array<Scalars['Int']['input']>>;
 };
 
@@ -496,52 +495,52 @@ export type Mutation = {
   createContents?: Maybe<Array<Maybe<Content>>>;
   createDataSet?: Maybe<DataSet>;
   createDataSets?: Maybe<Array<Maybe<DataSet>>>;
+  createDigitazationeverydaylifeCollections?: Maybe<Array<Maybe<Digitazationeverydaylife_Collection>>>;
+  createDigitazationeverydaylifeDocuments?: Maybe<Array<Maybe<Digitazationeverydaylife_Document>>>;
+  createDigitazationeverydaylifeMedias?: Maybe<Array<Maybe<Digitazationeverydaylife_Media>>>;
+  createDigitazationeverydaylifeSources?: Maybe<Array<Maybe<Digitazationeverydaylife_Source>>>;
+  createDigitazationeverydaylifeTextUnits?: Maybe<Array<Maybe<Digitazationeverydaylife_TextUnit>>>;
   createInitialUser: UserAuthenticationWithPasswordSuccess;
-  createTestCollections?: Maybe<Array<Maybe<Test_Collection>>>;
-  createTestDocuments?: Maybe<Array<Maybe<Test_Document>>>;
-  createTestMedias?: Maybe<Array<Maybe<Test_Media>>>;
-  createTestSources?: Maybe<Array<Maybe<Test_Source>>>;
-  createTestTextUnits?: Maybe<Array<Maybe<Test_TextUnit>>>;
   createUser?: Maybe<User>;
   createUsers?: Maybe<Array<Maybe<User>>>;
-  createtest_Collection?: Maybe<Test_Collection>;
-  createtest_Document?: Maybe<Test_Document>;
-  createtest_Media?: Maybe<Test_Media>;
-  createtest_Source?: Maybe<Test_Source>;
-  createtest_TextUnit?: Maybe<Test_TextUnit>;
+  createdigitazationeverydaylife_Collection?: Maybe<Digitazationeverydaylife_Collection>;
+  createdigitazationeverydaylife_Document?: Maybe<Digitazationeverydaylife_Document>;
+  createdigitazationeverydaylife_Media?: Maybe<Digitazationeverydaylife_Media>;
+  createdigitazationeverydaylife_Source?: Maybe<Digitazationeverydaylife_Source>;
+  createdigitazationeverydaylife_TextUnit?: Maybe<Digitazationeverydaylife_TextUnit>;
   deleteContent?: Maybe<Content>;
   deleteContents?: Maybe<Array<Maybe<Content>>>;
   deleteDataSet?: Maybe<DataSet>;
   deleteDataSets?: Maybe<Array<Maybe<DataSet>>>;
-  deleteTestCollections?: Maybe<Array<Maybe<Test_Collection>>>;
-  deleteTestDocuments?: Maybe<Array<Maybe<Test_Document>>>;
-  deleteTestMedias?: Maybe<Array<Maybe<Test_Media>>>;
-  deleteTestSources?: Maybe<Array<Maybe<Test_Source>>>;
-  deleteTestTextUnits?: Maybe<Array<Maybe<Test_TextUnit>>>;
+  deleteDigitazationeverydaylifeCollections?: Maybe<Array<Maybe<Digitazationeverydaylife_Collection>>>;
+  deleteDigitazationeverydaylifeDocuments?: Maybe<Array<Maybe<Digitazationeverydaylife_Document>>>;
+  deleteDigitazationeverydaylifeMedias?: Maybe<Array<Maybe<Digitazationeverydaylife_Media>>>;
+  deleteDigitazationeverydaylifeSources?: Maybe<Array<Maybe<Digitazationeverydaylife_Source>>>;
+  deleteDigitazationeverydaylifeTextUnits?: Maybe<Array<Maybe<Digitazationeverydaylife_TextUnit>>>;
   deleteUser?: Maybe<User>;
   deleteUsers?: Maybe<Array<Maybe<User>>>;
-  deletetest_Collection?: Maybe<Test_Collection>;
-  deletetest_Document?: Maybe<Test_Document>;
-  deletetest_Media?: Maybe<Test_Media>;
-  deletetest_Source?: Maybe<Test_Source>;
-  deletetest_TextUnit?: Maybe<Test_TextUnit>;
+  deletedigitazationeverydaylife_Collection?: Maybe<Digitazationeverydaylife_Collection>;
+  deletedigitazationeverydaylife_Document?: Maybe<Digitazationeverydaylife_Document>;
+  deletedigitazationeverydaylife_Media?: Maybe<Digitazationeverydaylife_Media>;
+  deletedigitazationeverydaylife_Source?: Maybe<Digitazationeverydaylife_Source>;
+  deletedigitazationeverydaylife_TextUnit?: Maybe<Digitazationeverydaylife_TextUnit>;
   endSession: Scalars['Boolean']['output'];
   updateContent?: Maybe<Content>;
   updateContents?: Maybe<Array<Maybe<Content>>>;
   updateDataSet?: Maybe<DataSet>;
   updateDataSets?: Maybe<Array<Maybe<DataSet>>>;
-  updateTestCollections?: Maybe<Array<Maybe<Test_Collection>>>;
-  updateTestDocuments?: Maybe<Array<Maybe<Test_Document>>>;
-  updateTestMedias?: Maybe<Array<Maybe<Test_Media>>>;
-  updateTestSources?: Maybe<Array<Maybe<Test_Source>>>;
-  updateTestTextUnits?: Maybe<Array<Maybe<Test_TextUnit>>>;
+  updateDigitazationeverydaylifeCollections?: Maybe<Array<Maybe<Digitazationeverydaylife_Collection>>>;
+  updateDigitazationeverydaylifeDocuments?: Maybe<Array<Maybe<Digitazationeverydaylife_Document>>>;
+  updateDigitazationeverydaylifeMedias?: Maybe<Array<Maybe<Digitazationeverydaylife_Media>>>;
+  updateDigitazationeverydaylifeSources?: Maybe<Array<Maybe<Digitazationeverydaylife_Source>>>;
+  updateDigitazationeverydaylifeTextUnits?: Maybe<Array<Maybe<Digitazationeverydaylife_TextUnit>>>;
   updateUser?: Maybe<User>;
   updateUsers?: Maybe<Array<Maybe<User>>>;
-  updatetest_Collection?: Maybe<Test_Collection>;
-  updatetest_Document?: Maybe<Test_Document>;
-  updatetest_Media?: Maybe<Test_Media>;
-  updatetest_Source?: Maybe<Test_Source>;
-  updatetest_TextUnit?: Maybe<Test_TextUnit>;
+  updatedigitazationeverydaylife_Collection?: Maybe<Digitazationeverydaylife_Collection>;
+  updatedigitazationeverydaylife_Document?: Maybe<Digitazationeverydaylife_Document>;
+  updatedigitazationeverydaylife_Media?: Maybe<Digitazationeverydaylife_Media>;
+  updatedigitazationeverydaylife_Source?: Maybe<Digitazationeverydaylife_Source>;
+  updatedigitazationeverydaylife_TextUnit?: Maybe<Digitazationeverydaylife_TextUnit>;
 };
 
 
@@ -571,33 +570,33 @@ export type MutationCreateDataSetsArgs = {
 };
 
 
+export type MutationCreateDigitazationeverydaylifeCollectionsArgs = {
+  data: Array<Digitazationeverydaylife_CollectionCreateInput>;
+};
+
+
+export type MutationCreateDigitazationeverydaylifeDocumentsArgs = {
+  data: Array<Digitazationeverydaylife_DocumentCreateInput>;
+};
+
+
+export type MutationCreateDigitazationeverydaylifeMediasArgs = {
+  data: Array<Digitazationeverydaylife_MediaCreateInput>;
+};
+
+
+export type MutationCreateDigitazationeverydaylifeSourcesArgs = {
+  data: Array<Digitazationeverydaylife_SourceCreateInput>;
+};
+
+
+export type MutationCreateDigitazationeverydaylifeTextUnitsArgs = {
+  data: Array<Digitazationeverydaylife_TextUnitCreateInput>;
+};
+
+
 export type MutationCreateInitialUserArgs = {
   data: CreateInitialUserInput;
-};
-
-
-export type MutationCreateTestCollectionsArgs = {
-  data: Array<Test_CollectionCreateInput>;
-};
-
-
-export type MutationCreateTestDocumentsArgs = {
-  data: Array<Test_DocumentCreateInput>;
-};
-
-
-export type MutationCreateTestMediasArgs = {
-  data: Array<Test_MediaCreateInput>;
-};
-
-
-export type MutationCreateTestSourcesArgs = {
-  data: Array<Test_SourceCreateInput>;
-};
-
-
-export type MutationCreateTestTextUnitsArgs = {
-  data: Array<Test_TextUnitCreateInput>;
 };
 
 
@@ -611,28 +610,28 @@ export type MutationCreateUsersArgs = {
 };
 
 
-export type MutationCreatetest_CollectionArgs = {
-  data: Test_CollectionCreateInput;
+export type MutationCreatedigitazationeverydaylife_CollectionArgs = {
+  data: Digitazationeverydaylife_CollectionCreateInput;
 };
 
 
-export type MutationCreatetest_DocumentArgs = {
-  data: Test_DocumentCreateInput;
+export type MutationCreatedigitazationeverydaylife_DocumentArgs = {
+  data: Digitazationeverydaylife_DocumentCreateInput;
 };
 
 
-export type MutationCreatetest_MediaArgs = {
-  data: Test_MediaCreateInput;
+export type MutationCreatedigitazationeverydaylife_MediaArgs = {
+  data: Digitazationeverydaylife_MediaCreateInput;
 };
 
 
-export type MutationCreatetest_SourceArgs = {
-  data: Test_SourceCreateInput;
+export type MutationCreatedigitazationeverydaylife_SourceArgs = {
+  data: Digitazationeverydaylife_SourceCreateInput;
 };
 
 
-export type MutationCreatetest_TextUnitArgs = {
-  data: Test_TextUnitCreateInput;
+export type MutationCreatedigitazationeverydaylife_TextUnitArgs = {
+  data: Digitazationeverydaylife_TextUnitCreateInput;
 };
 
 
@@ -656,28 +655,28 @@ export type MutationDeleteDataSetsArgs = {
 };
 
 
-export type MutationDeleteTestCollectionsArgs = {
-  where: Array<Test_CollectionWhereUniqueInput>;
+export type MutationDeleteDigitazationeverydaylifeCollectionsArgs = {
+  where: Array<Digitazationeverydaylife_CollectionWhereUniqueInput>;
 };
 
 
-export type MutationDeleteTestDocumentsArgs = {
-  where: Array<Test_DocumentWhereUniqueInput>;
+export type MutationDeleteDigitazationeverydaylifeDocumentsArgs = {
+  where: Array<Digitazationeverydaylife_DocumentWhereUniqueInput>;
 };
 
 
-export type MutationDeleteTestMediasArgs = {
-  where: Array<Test_MediaWhereUniqueInput>;
+export type MutationDeleteDigitazationeverydaylifeMediasArgs = {
+  where: Array<Digitazationeverydaylife_MediaWhereUniqueInput>;
 };
 
 
-export type MutationDeleteTestSourcesArgs = {
-  where: Array<Test_SourceWhereUniqueInput>;
+export type MutationDeleteDigitazationeverydaylifeSourcesArgs = {
+  where: Array<Digitazationeverydaylife_SourceWhereUniqueInput>;
 };
 
 
-export type MutationDeleteTestTextUnitsArgs = {
-  where: Array<Test_TextUnitWhereUniqueInput>;
+export type MutationDeleteDigitazationeverydaylifeTextUnitsArgs = {
+  where: Array<Digitazationeverydaylife_TextUnitWhereUniqueInput>;
 };
 
 
@@ -691,28 +690,28 @@ export type MutationDeleteUsersArgs = {
 };
 
 
-export type MutationDeletetest_CollectionArgs = {
-  where: Test_CollectionWhereUniqueInput;
+export type MutationDeletedigitazationeverydaylife_CollectionArgs = {
+  where: Digitazationeverydaylife_CollectionWhereUniqueInput;
 };
 
 
-export type MutationDeletetest_DocumentArgs = {
-  where: Test_DocumentWhereUniqueInput;
+export type MutationDeletedigitazationeverydaylife_DocumentArgs = {
+  where: Digitazationeverydaylife_DocumentWhereUniqueInput;
 };
 
 
-export type MutationDeletetest_MediaArgs = {
-  where: Test_MediaWhereUniqueInput;
+export type MutationDeletedigitazationeverydaylife_MediaArgs = {
+  where: Digitazationeverydaylife_MediaWhereUniqueInput;
 };
 
 
-export type MutationDeletetest_SourceArgs = {
-  where: Test_SourceWhereUniqueInput;
+export type MutationDeletedigitazationeverydaylife_SourceArgs = {
+  where: Digitazationeverydaylife_SourceWhereUniqueInput;
 };
 
 
-export type MutationDeletetest_TextUnitArgs = {
-  where: Test_TextUnitWhereUniqueInput;
+export type MutationDeletedigitazationeverydaylife_TextUnitArgs = {
+  where: Digitazationeverydaylife_TextUnitWhereUniqueInput;
 };
 
 
@@ -738,28 +737,28 @@ export type MutationUpdateDataSetsArgs = {
 };
 
 
-export type MutationUpdateTestCollectionsArgs = {
-  data: Array<Test_CollectionUpdateArgs>;
+export type MutationUpdateDigitazationeverydaylifeCollectionsArgs = {
+  data: Array<Digitazationeverydaylife_CollectionUpdateArgs>;
 };
 
 
-export type MutationUpdateTestDocumentsArgs = {
-  data: Array<Test_DocumentUpdateArgs>;
+export type MutationUpdateDigitazationeverydaylifeDocumentsArgs = {
+  data: Array<Digitazationeverydaylife_DocumentUpdateArgs>;
 };
 
 
-export type MutationUpdateTestMediasArgs = {
-  data: Array<Test_MediaUpdateArgs>;
+export type MutationUpdateDigitazationeverydaylifeMediasArgs = {
+  data: Array<Digitazationeverydaylife_MediaUpdateArgs>;
 };
 
 
-export type MutationUpdateTestSourcesArgs = {
-  data: Array<Test_SourceUpdateArgs>;
+export type MutationUpdateDigitazationeverydaylifeSourcesArgs = {
+  data: Array<Digitazationeverydaylife_SourceUpdateArgs>;
 };
 
 
-export type MutationUpdateTestTextUnitsArgs = {
-  data: Array<Test_TextUnitUpdateArgs>;
+export type MutationUpdateDigitazationeverydaylifeTextUnitsArgs = {
+  data: Array<Digitazationeverydaylife_TextUnitUpdateArgs>;
 };
 
 
@@ -774,33 +773,33 @@ export type MutationUpdateUsersArgs = {
 };
 
 
-export type MutationUpdatetest_CollectionArgs = {
-  data: Test_CollectionUpdateInput;
-  where: Test_CollectionWhereUniqueInput;
+export type MutationUpdatedigitazationeverydaylife_CollectionArgs = {
+  data: Digitazationeverydaylife_CollectionUpdateInput;
+  where: Digitazationeverydaylife_CollectionWhereUniqueInput;
 };
 
 
-export type MutationUpdatetest_DocumentArgs = {
-  data: Test_DocumentUpdateInput;
-  where: Test_DocumentWhereUniqueInput;
+export type MutationUpdatedigitazationeverydaylife_DocumentArgs = {
+  data: Digitazationeverydaylife_DocumentUpdateInput;
+  where: Digitazationeverydaylife_DocumentWhereUniqueInput;
 };
 
 
-export type MutationUpdatetest_MediaArgs = {
-  data: Test_MediaUpdateInput;
-  where: Test_MediaWhereUniqueInput;
+export type MutationUpdatedigitazationeverydaylife_MediaArgs = {
+  data: Digitazationeverydaylife_MediaUpdateInput;
+  where: Digitazationeverydaylife_MediaWhereUniqueInput;
 };
 
 
-export type MutationUpdatetest_SourceArgs = {
-  data: Test_SourceUpdateInput;
-  where: Test_SourceWhereUniqueInput;
+export type MutationUpdatedigitazationeverydaylife_SourceArgs = {
+  data: Digitazationeverydaylife_SourceUpdateInput;
+  where: Digitazationeverydaylife_SourceWhereUniqueInput;
 };
 
 
-export type MutationUpdatetest_TextUnitArgs = {
-  data: Test_TextUnitUpdateInput;
-  where: Test_TextUnitWhereUniqueInput;
+export type MutationUpdatedigitazationeverydaylife_TextUnitArgs = {
+  data: Digitazationeverydaylife_TextUnitUpdateInput;
+  where: Digitazationeverydaylife_TextUnitWhereUniqueInput;
 };
 
 export type NestedStringFilter = {
@@ -836,22 +835,22 @@ export type Query = {
   dataSet?: Maybe<DataSet>;
   dataSets?: Maybe<Array<DataSet>>;
   dataSetsCount?: Maybe<Scalars['Int']['output']>;
+  digitazationeverydaylifeCollections?: Maybe<Array<Digitazationeverydaylife_Collection>>;
+  digitazationeverydaylifeCollectionsCount?: Maybe<Scalars['Int']['output']>;
+  digitazationeverydaylifeDocuments?: Maybe<Array<Digitazationeverydaylife_Document>>;
+  digitazationeverydaylifeDocumentsCount?: Maybe<Scalars['Int']['output']>;
+  digitazationeverydaylifeMedias?: Maybe<Array<Digitazationeverydaylife_Media>>;
+  digitazationeverydaylifeMediasCount?: Maybe<Scalars['Int']['output']>;
+  digitazationeverydaylifeSources?: Maybe<Array<Digitazationeverydaylife_Source>>;
+  digitazationeverydaylifeSourcesCount?: Maybe<Scalars['Int']['output']>;
+  digitazationeverydaylifeTextUnits?: Maybe<Array<Digitazationeverydaylife_TextUnit>>;
+  digitazationeverydaylifeTextUnitsCount?: Maybe<Scalars['Int']['output']>;
+  digitazationeverydaylife_Collection?: Maybe<Digitazationeverydaylife_Collection>;
+  digitazationeverydaylife_Document?: Maybe<Digitazationeverydaylife_Document>;
+  digitazationeverydaylife_Media?: Maybe<Digitazationeverydaylife_Media>;
+  digitazationeverydaylife_Source?: Maybe<Digitazationeverydaylife_Source>;
+  digitazationeverydaylife_TextUnit?: Maybe<Digitazationeverydaylife_TextUnit>;
   keystone: KeystoneMeta;
-  testCollections?: Maybe<Array<Test_Collection>>;
-  testCollectionsCount?: Maybe<Scalars['Int']['output']>;
-  testDocuments?: Maybe<Array<Test_Document>>;
-  testDocumentsCount?: Maybe<Scalars['Int']['output']>;
-  testMedias?: Maybe<Array<Test_Media>>;
-  testMediasCount?: Maybe<Scalars['Int']['output']>;
-  testSources?: Maybe<Array<Test_Source>>;
-  testSourcesCount?: Maybe<Scalars['Int']['output']>;
-  testTextUnits?: Maybe<Array<Test_TextUnit>>;
-  testTextUnitsCount?: Maybe<Scalars['Int']['output']>;
-  test_Collection?: Maybe<Test_Collection>;
-  test_Document?: Maybe<Test_Document>;
-  test_Media?: Maybe<Test_Media>;
-  test_Source?: Maybe<Test_Source>;
-  test_TextUnit?: Maybe<Test_TextUnit>;
   user?: Maybe<User>;
   users?: Maybe<Array<User>>;
   usersCount?: Maybe<Scalars['Int']['output']>;
@@ -896,98 +895,98 @@ export type QueryDataSetsCountArgs = {
 };
 
 
-export type QueryTestCollectionsArgs = {
-  cursor?: InputMaybe<Test_CollectionWhereUniqueInput>;
-  orderBy?: Array<Test_CollectionOrderByInput>;
+export type QueryDigitazationeverydaylifeCollectionsArgs = {
+  cursor?: InputMaybe<Digitazationeverydaylife_CollectionWhereUniqueInput>;
+  orderBy?: Array<Digitazationeverydaylife_CollectionOrderByInput>;
   skip?: Scalars['Int']['input'];
   take?: InputMaybe<Scalars['Int']['input']>;
-  where?: Test_CollectionWhereInput;
+  where?: Digitazationeverydaylife_CollectionWhereInput;
 };
 
 
-export type QueryTestCollectionsCountArgs = {
-  where?: Test_CollectionWhereInput;
+export type QueryDigitazationeverydaylifeCollectionsCountArgs = {
+  where?: Digitazationeverydaylife_CollectionWhereInput;
 };
 
 
-export type QueryTestDocumentsArgs = {
-  cursor?: InputMaybe<Test_DocumentWhereUniqueInput>;
-  orderBy?: Array<Test_DocumentOrderByInput>;
+export type QueryDigitazationeverydaylifeDocumentsArgs = {
+  cursor?: InputMaybe<Digitazationeverydaylife_DocumentWhereUniqueInput>;
+  orderBy?: Array<Digitazationeverydaylife_DocumentOrderByInput>;
   skip?: Scalars['Int']['input'];
   take?: InputMaybe<Scalars['Int']['input']>;
-  where?: Test_DocumentWhereInput;
+  where?: Digitazationeverydaylife_DocumentWhereInput;
 };
 
 
-export type QueryTestDocumentsCountArgs = {
-  where?: Test_DocumentWhereInput;
+export type QueryDigitazationeverydaylifeDocumentsCountArgs = {
+  where?: Digitazationeverydaylife_DocumentWhereInput;
 };
 
 
-export type QueryTestMediasArgs = {
-  cursor?: InputMaybe<Test_MediaWhereUniqueInput>;
-  orderBy?: Array<Test_MediaOrderByInput>;
+export type QueryDigitazationeverydaylifeMediasArgs = {
+  cursor?: InputMaybe<Digitazationeverydaylife_MediaWhereUniqueInput>;
+  orderBy?: Array<Digitazationeverydaylife_MediaOrderByInput>;
   skip?: Scalars['Int']['input'];
   take?: InputMaybe<Scalars['Int']['input']>;
-  where?: Test_MediaWhereInput;
+  where?: Digitazationeverydaylife_MediaWhereInput;
 };
 
 
-export type QueryTestMediasCountArgs = {
-  where?: Test_MediaWhereInput;
+export type QueryDigitazationeverydaylifeMediasCountArgs = {
+  where?: Digitazationeverydaylife_MediaWhereInput;
 };
 
 
-export type QueryTestSourcesArgs = {
-  cursor?: InputMaybe<Test_SourceWhereUniqueInput>;
-  orderBy?: Array<Test_SourceOrderByInput>;
+export type QueryDigitazationeverydaylifeSourcesArgs = {
+  cursor?: InputMaybe<Digitazationeverydaylife_SourceWhereUniqueInput>;
+  orderBy?: Array<Digitazationeverydaylife_SourceOrderByInput>;
   skip?: Scalars['Int']['input'];
   take?: InputMaybe<Scalars['Int']['input']>;
-  where?: Test_SourceWhereInput;
+  where?: Digitazationeverydaylife_SourceWhereInput;
 };
 
 
-export type QueryTestSourcesCountArgs = {
-  where?: Test_SourceWhereInput;
+export type QueryDigitazationeverydaylifeSourcesCountArgs = {
+  where?: Digitazationeverydaylife_SourceWhereInput;
 };
 
 
-export type QueryTestTextUnitsArgs = {
-  cursor?: InputMaybe<Test_TextUnitWhereUniqueInput>;
-  orderBy?: Array<Test_TextUnitOrderByInput>;
+export type QueryDigitazationeverydaylifeTextUnitsArgs = {
+  cursor?: InputMaybe<Digitazationeverydaylife_TextUnitWhereUniqueInput>;
+  orderBy?: Array<Digitazationeverydaylife_TextUnitOrderByInput>;
   skip?: Scalars['Int']['input'];
   take?: InputMaybe<Scalars['Int']['input']>;
-  where?: Test_TextUnitWhereInput;
+  where?: Digitazationeverydaylife_TextUnitWhereInput;
 };
 
 
-export type QueryTestTextUnitsCountArgs = {
-  where?: Test_TextUnitWhereInput;
+export type QueryDigitazationeverydaylifeTextUnitsCountArgs = {
+  where?: Digitazationeverydaylife_TextUnitWhereInput;
 };
 
 
-export type QueryTest_CollectionArgs = {
-  where: Test_CollectionWhereUniqueInput;
+export type QueryDigitazationeverydaylife_CollectionArgs = {
+  where: Digitazationeverydaylife_CollectionWhereUniqueInput;
 };
 
 
-export type QueryTest_DocumentArgs = {
-  where: Test_DocumentWhereUniqueInput;
+export type QueryDigitazationeverydaylife_DocumentArgs = {
+  where: Digitazationeverydaylife_DocumentWhereUniqueInput;
 };
 
 
-export type QueryTest_MediaArgs = {
-  where: Test_MediaWhereUniqueInput;
+export type QueryDigitazationeverydaylife_MediaArgs = {
+  where: Digitazationeverydaylife_MediaWhereUniqueInput;
 };
 
 
-export type QueryTest_SourceArgs = {
-  where: Test_SourceWhereUniqueInput;
+export type QueryDigitazationeverydaylife_SourceArgs = {
+  where: Digitazationeverydaylife_SourceWhereUniqueInput;
 };
 
 
-export type QueryTest_TextUnitArgs = {
-  where: Test_TextUnitWhereUniqueInput;
+export type QueryDigitazationeverydaylife_TextUnitArgs = {
+  where: Digitazationeverydaylife_TextUnitWhereUniqueInput;
 };
 
 
@@ -1042,16 +1041,6 @@ export type StringNullableFilter = {
   not?: InputMaybe<StringNullableFilter>;
   notIn?: InputMaybe<Array<Scalars['String']['input']>>;
   startsWith?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type Subscription = {
-  __typename?: 'Subscription';
-  time?: Maybe<Time>;
-};
-
-export type Time = {
-  __typename?: 'Time';
-  iso: Scalars['String']['output'];
 };
 
 export type User = {
@@ -1160,682 +1149,691 @@ export type UserWhereUniqueInput = {
   name?: InputMaybe<Scalars['String']['input']>;
 };
 
-export type Test_Collection = {
-  __typename?: 'test_Collection';
-  audience?: Maybe<Scalars['String']['output']>;
-  documents?: Maybe<Array<Test_Document>>;
+export type Digitazationeverydaylife_Collection = {
+  __typename?: 'digitazationeverydaylife_Collection';
+  documents?: Maybe<Array<Digitazationeverydaylife_Document>>;
   documentsCount?: Maybe<Scalars['Int']['output']>;
-  genre?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
-  id_nr?: Maybe<Scalars['String']['output']>;
   label?: Maybe<Scalars['String']['output']>;
-  language?: Maybe<Scalars['String']['output']>;
-  medias?: Maybe<Array<Test_Media>>;
+  medias?: Maybe<Array<Digitazationeverydaylife_Media>>;
   mediasCount?: Maybe<Scalars['Int']['output']>;
-  projekt_tags?: Maybe<Scalars['JSON']['output']>;
 };
 
 
-export type Test_CollectionDocumentsArgs = {
-  cursor?: InputMaybe<Test_DocumentWhereUniqueInput>;
-  orderBy?: Array<Test_DocumentOrderByInput>;
+export type Digitazationeverydaylife_CollectionDocumentsArgs = {
+  cursor?: InputMaybe<Digitazationeverydaylife_DocumentWhereUniqueInput>;
+  orderBy?: Array<Digitazationeverydaylife_DocumentOrderByInput>;
   skip?: Scalars['Int']['input'];
   take?: InputMaybe<Scalars['Int']['input']>;
-  where?: Test_DocumentWhereInput;
+  where?: Digitazationeverydaylife_DocumentWhereInput;
 };
 
 
-export type Test_CollectionDocumentsCountArgs = {
-  where?: Test_DocumentWhereInput;
+export type Digitazationeverydaylife_CollectionDocumentsCountArgs = {
+  where?: Digitazationeverydaylife_DocumentWhereInput;
 };
 
 
-export type Test_CollectionMediasArgs = {
-  cursor?: InputMaybe<Test_MediaWhereUniqueInput>;
-  orderBy?: Array<Test_MediaOrderByInput>;
+export type Digitazationeverydaylife_CollectionMediasArgs = {
+  cursor?: InputMaybe<Digitazationeverydaylife_MediaWhereUniqueInput>;
+  orderBy?: Array<Digitazationeverydaylife_MediaOrderByInput>;
   skip?: Scalars['Int']['input'];
   take?: InputMaybe<Scalars['Int']['input']>;
-  where?: Test_MediaWhereInput;
+  where?: Digitazationeverydaylife_MediaWhereInput;
 };
 
 
-export type Test_CollectionMediasCountArgs = {
-  where?: Test_MediaWhereInput;
+export type Digitazationeverydaylife_CollectionMediasCountArgs = {
+  where?: Digitazationeverydaylife_MediaWhereInput;
 };
 
-export type Test_CollectionCreateInput = {
-  audience?: InputMaybe<Scalars['String']['input']>;
-  documents?: InputMaybe<Test_DocumentRelateToManyForCreateInput>;
-  genre?: InputMaybe<Scalars['String']['input']>;
-  id_nr?: InputMaybe<Scalars['String']['input']>;
+export type Digitazationeverydaylife_CollectionCreateInput = {
+  documents?: InputMaybe<Digitazationeverydaylife_DocumentRelateToManyForCreateInput>;
   label?: InputMaybe<Scalars['String']['input']>;
-  language?: InputMaybe<Scalars['String']['input']>;
-  medias?: InputMaybe<Test_MediaRelateToManyForCreateInput>;
-  projekt_tags?: InputMaybe<Scalars['JSON']['input']>;
+  medias?: InputMaybe<Digitazationeverydaylife_MediaRelateToManyForCreateInput>;
 };
 
-export type Test_CollectionManyRelationFilter = {
-  every?: InputMaybe<Test_CollectionWhereInput>;
-  none?: InputMaybe<Test_CollectionWhereInput>;
-  some?: InputMaybe<Test_CollectionWhereInput>;
+export type Digitazationeverydaylife_CollectionManyRelationFilter = {
+  every?: InputMaybe<Digitazationeverydaylife_CollectionWhereInput>;
+  none?: InputMaybe<Digitazationeverydaylife_CollectionWhereInput>;
+  some?: InputMaybe<Digitazationeverydaylife_CollectionWhereInput>;
 };
 
-export type Test_CollectionOrderByInput = {
-  audience?: InputMaybe<OrderDirection>;
-  genre?: InputMaybe<OrderDirection>;
+export type Digitazationeverydaylife_CollectionOrderByInput = {
   id?: InputMaybe<OrderDirection>;
-  id_nr?: InputMaybe<OrderDirection>;
   label?: InputMaybe<OrderDirection>;
-  language?: InputMaybe<OrderDirection>;
 };
 
-export type Test_CollectionRelateToManyForCreateInput = {
-  connect?: InputMaybe<Array<Test_CollectionWhereUniqueInput>>;
-  create?: InputMaybe<Array<Test_CollectionCreateInput>>;
+export type Digitazationeverydaylife_CollectionRelateToManyForCreateInput = {
+  connect?: InputMaybe<Array<Digitazationeverydaylife_CollectionWhereUniqueInput>>;
+  create?: InputMaybe<Array<Digitazationeverydaylife_CollectionCreateInput>>;
 };
 
-export type Test_CollectionRelateToManyForUpdateInput = {
-  connect?: InputMaybe<Array<Test_CollectionWhereUniqueInput>>;
-  create?: InputMaybe<Array<Test_CollectionCreateInput>>;
-  disconnect?: InputMaybe<Array<Test_CollectionWhereUniqueInput>>;
-  set?: InputMaybe<Array<Test_CollectionWhereUniqueInput>>;
+export type Digitazationeverydaylife_CollectionRelateToManyForUpdateInput = {
+  connect?: InputMaybe<Array<Digitazationeverydaylife_CollectionWhereUniqueInput>>;
+  create?: InputMaybe<Array<Digitazationeverydaylife_CollectionCreateInput>>;
+  disconnect?: InputMaybe<Array<Digitazationeverydaylife_CollectionWhereUniqueInput>>;
+  set?: InputMaybe<Array<Digitazationeverydaylife_CollectionWhereUniqueInput>>;
 };
 
-export type Test_CollectionRelateToOneForCreateInput = {
-  connect?: InputMaybe<Test_CollectionWhereUniqueInput>;
-  create?: InputMaybe<Test_CollectionCreateInput>;
+export type Digitazationeverydaylife_CollectionRelateToOneForCreateInput = {
+  connect?: InputMaybe<Digitazationeverydaylife_CollectionWhereUniqueInput>;
+  create?: InputMaybe<Digitazationeverydaylife_CollectionCreateInput>;
 };
 
-export type Test_CollectionRelateToOneForUpdateInput = {
-  connect?: InputMaybe<Test_CollectionWhereUniqueInput>;
-  create?: InputMaybe<Test_CollectionCreateInput>;
+export type Digitazationeverydaylife_CollectionRelateToOneForUpdateInput = {
+  connect?: InputMaybe<Digitazationeverydaylife_CollectionWhereUniqueInput>;
+  create?: InputMaybe<Digitazationeverydaylife_CollectionCreateInput>;
   disconnect?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
-export type Test_CollectionUpdateArgs = {
-  data: Test_CollectionUpdateInput;
-  where: Test_CollectionWhereUniqueInput;
+export type Digitazationeverydaylife_CollectionUpdateArgs = {
+  data: Digitazationeverydaylife_CollectionUpdateInput;
+  where: Digitazationeverydaylife_CollectionWhereUniqueInput;
 };
 
-export type Test_CollectionUpdateInput = {
-  audience?: InputMaybe<Scalars['String']['input']>;
-  documents?: InputMaybe<Test_DocumentRelateToManyForUpdateInput>;
-  genre?: InputMaybe<Scalars['String']['input']>;
-  id_nr?: InputMaybe<Scalars['String']['input']>;
+export type Digitazationeverydaylife_CollectionUpdateInput = {
+  documents?: InputMaybe<Digitazationeverydaylife_DocumentRelateToManyForUpdateInput>;
   label?: InputMaybe<Scalars['String']['input']>;
-  language?: InputMaybe<Scalars['String']['input']>;
-  medias?: InputMaybe<Test_MediaRelateToManyForUpdateInput>;
-  projekt_tags?: InputMaybe<Scalars['JSON']['input']>;
+  medias?: InputMaybe<Digitazationeverydaylife_MediaRelateToManyForUpdateInput>;
 };
 
-export type Test_CollectionWhereInput = {
-  AND?: InputMaybe<Array<Test_CollectionWhereInput>>;
-  NOT?: InputMaybe<Array<Test_CollectionWhereInput>>;
-  OR?: InputMaybe<Array<Test_CollectionWhereInput>>;
-  audience?: InputMaybe<StringNullableFilter>;
-  documents?: InputMaybe<Test_DocumentManyRelationFilter>;
-  genre?: InputMaybe<StringNullableFilter>;
+export type Digitazationeverydaylife_CollectionWhereInput = {
+  AND?: InputMaybe<Array<Digitazationeverydaylife_CollectionWhereInput>>;
+  NOT?: InputMaybe<Array<Digitazationeverydaylife_CollectionWhereInput>>;
+  OR?: InputMaybe<Array<Digitazationeverydaylife_CollectionWhereInput>>;
+  documents?: InputMaybe<Digitazationeverydaylife_DocumentManyRelationFilter>;
   id?: InputMaybe<IdFilter>;
-  id_nr?: InputMaybe<StringNullableFilter>;
-  label?: InputMaybe<StringFilter>;
-  language?: InputMaybe<StringNullableFilter>;
-  medias?: InputMaybe<Test_MediaManyRelationFilter>;
+  label?: InputMaybe<StringNullableFilter>;
+  medias?: InputMaybe<Digitazationeverydaylife_MediaManyRelationFilter>;
 };
 
-export type Test_CollectionWhereUniqueInput = {
+export type Digitazationeverydaylife_CollectionWhereUniqueInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type Test_Document = {
-  __typename?: 'test_Document';
-  collection?: Maybe<Test_Collection>;
+export type Digitazationeverydaylife_Document = {
+  __typename?: 'digitazationeverydaylife_Document';
+  age_i_me?: Maybe<Scalars['String']['output']>;
+  analytic_note_i_o?: Maybe<Scalars['String']['output']>;
+  collection?: Maybe<Digitazationeverydaylife_Collection>;
+  duration_observed_o?: Maybe<Scalars['String']['output']>;
+  extra_o?: Maybe<Scalars['String']['output']>;
+  housemates_i_me?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
+  job_category_i_me?: Maybe<Scalars['String']['output']>;
+  job_i_me?: Maybe<Scalars['String']['output']>;
   label?: Maybe<Scalars['String']['output']>;
-  medias?: Maybe<Array<Test_Media>>;
+  media_o?: Maybe<Scalars['JSON']['output']>;
+  medias?: Maybe<Array<Digitazationeverydaylife_Media>>;
   mediasCount?: Maybe<Scalars['Int']['output']>;
-  project_start?: Maybe<Scalars['String']['output']>;
-  textUnits?: Maybe<Array<Test_TextUnit>>;
+  notes_o?: Maybe<Scalars['String']['output']>;
+  participant_i_o_me?: Maybe<Scalars['String']['output']>;
+  people_o?: Maybe<Scalars['String']['output']>;
+  platforms?: Maybe<Scalars['JSON']['output']>;
+  quotations_o?: Maybe<Scalars['String']['output']>;
+  researcher_i_o?: Maybe<Scalars['String']['output']>;
+  residence_i_me?: Maybe<Scalars['String']['output']>;
+  residence_region_i_me?: Maybe<Scalars['String']['output']>;
+  tags?: Maybe<Scalars['JSON']['output']>;
+  textUnits?: Maybe<Array<Digitazationeverydaylife_TextUnit>>;
   textUnitsCount?: Maybe<Scalars['Int']['output']>;
 };
 
 
-export type Test_DocumentMediasArgs = {
-  cursor?: InputMaybe<Test_MediaWhereUniqueInput>;
-  orderBy?: Array<Test_MediaOrderByInput>;
+export type Digitazationeverydaylife_DocumentMediasArgs = {
+  cursor?: InputMaybe<Digitazationeverydaylife_MediaWhereUniqueInput>;
+  orderBy?: Array<Digitazationeverydaylife_MediaOrderByInput>;
   skip?: Scalars['Int']['input'];
   take?: InputMaybe<Scalars['Int']['input']>;
-  where?: Test_MediaWhereInput;
+  where?: Digitazationeverydaylife_MediaWhereInput;
 };
 
 
-export type Test_DocumentMediasCountArgs = {
-  where?: Test_MediaWhereInput;
+export type Digitazationeverydaylife_DocumentMediasCountArgs = {
+  where?: Digitazationeverydaylife_MediaWhereInput;
 };
 
 
-export type Test_DocumentTextUnitsArgs = {
-  cursor?: InputMaybe<Test_TextUnitWhereUniqueInput>;
-  orderBy?: Array<Test_TextUnitOrderByInput>;
+export type Digitazationeverydaylife_DocumentTextUnitsArgs = {
+  cursor?: InputMaybe<Digitazationeverydaylife_TextUnitWhereUniqueInput>;
+  orderBy?: Array<Digitazationeverydaylife_TextUnitOrderByInput>;
   skip?: Scalars['Int']['input'];
   take?: InputMaybe<Scalars['Int']['input']>;
-  where?: Test_TextUnitWhereInput;
+  where?: Digitazationeverydaylife_TextUnitWhereInput;
 };
 
 
-export type Test_DocumentTextUnitsCountArgs = {
-  where?: Test_TextUnitWhereInput;
+export type Digitazationeverydaylife_DocumentTextUnitsCountArgs = {
+  where?: Digitazationeverydaylife_TextUnitWhereInput;
 };
 
-export type Test_DocumentCreateInput = {
-  collection?: InputMaybe<Test_CollectionRelateToOneForCreateInput>;
+export type Digitazationeverydaylife_DocumentCreateInput = {
+  age_i_me?: InputMaybe<Scalars['String']['input']>;
+  analytic_note_i_o?: InputMaybe<Scalars['String']['input']>;
+  collection?: InputMaybe<Digitazationeverydaylife_CollectionRelateToOneForCreateInput>;
+  duration_observed_o?: InputMaybe<Scalars['String']['input']>;
+  extra_o?: InputMaybe<Scalars['String']['input']>;
+  housemates_i_me?: InputMaybe<Scalars['String']['input']>;
+  job_category_i_me?: InputMaybe<Scalars['String']['input']>;
+  job_i_me?: InputMaybe<Scalars['String']['input']>;
   label?: InputMaybe<Scalars['String']['input']>;
-  medias?: InputMaybe<Test_MediaRelateToManyForCreateInput>;
-  project_start?: InputMaybe<Scalars['String']['input']>;
-  textUnits?: InputMaybe<Test_TextUnitRelateToManyForCreateInput>;
+  media_o?: InputMaybe<Scalars['JSON']['input']>;
+  medias?: InputMaybe<Digitazationeverydaylife_MediaRelateToManyForCreateInput>;
+  notes_o?: InputMaybe<Scalars['String']['input']>;
+  participant_i_o_me?: InputMaybe<Scalars['String']['input']>;
+  people_o?: InputMaybe<Scalars['String']['input']>;
+  platforms?: InputMaybe<Scalars['JSON']['input']>;
+  quotations_o?: InputMaybe<Scalars['String']['input']>;
+  researcher_i_o?: InputMaybe<Scalars['String']['input']>;
+  residence_i_me?: InputMaybe<Scalars['String']['input']>;
+  residence_region_i_me?: InputMaybe<Scalars['String']['input']>;
+  tags?: InputMaybe<Scalars['JSON']['input']>;
+  textUnits?: InputMaybe<Digitazationeverydaylife_TextUnitRelateToManyForCreateInput>;
 };
 
-export type Test_DocumentManyRelationFilter = {
-  every?: InputMaybe<Test_DocumentWhereInput>;
-  none?: InputMaybe<Test_DocumentWhereInput>;
-  some?: InputMaybe<Test_DocumentWhereInput>;
+export type Digitazationeverydaylife_DocumentManyRelationFilter = {
+  every?: InputMaybe<Digitazationeverydaylife_DocumentWhereInput>;
+  none?: InputMaybe<Digitazationeverydaylife_DocumentWhereInput>;
+  some?: InputMaybe<Digitazationeverydaylife_DocumentWhereInput>;
 };
 
-export type Test_DocumentOrderByInput = {
+export type Digitazationeverydaylife_DocumentOrderByInput = {
+  age_i_me?: InputMaybe<OrderDirection>;
+  analytic_note_i_o?: InputMaybe<OrderDirection>;
+  duration_observed_o?: InputMaybe<OrderDirection>;
+  extra_o?: InputMaybe<OrderDirection>;
+  housemates_i_me?: InputMaybe<OrderDirection>;
   id?: InputMaybe<OrderDirection>;
+  job_category_i_me?: InputMaybe<OrderDirection>;
+  job_i_me?: InputMaybe<OrderDirection>;
   label?: InputMaybe<OrderDirection>;
-  project_start?: InputMaybe<OrderDirection>;
+  notes_o?: InputMaybe<OrderDirection>;
+  participant_i_o_me?: InputMaybe<OrderDirection>;
+  people_o?: InputMaybe<OrderDirection>;
+  quotations_o?: InputMaybe<OrderDirection>;
+  researcher_i_o?: InputMaybe<OrderDirection>;
+  residence_i_me?: InputMaybe<OrderDirection>;
+  residence_region_i_me?: InputMaybe<OrderDirection>;
 };
 
-export type Test_DocumentRelateToManyForCreateInput = {
-  connect?: InputMaybe<Array<Test_DocumentWhereUniqueInput>>;
-  create?: InputMaybe<Array<Test_DocumentCreateInput>>;
+export type Digitazationeverydaylife_DocumentRelateToManyForCreateInput = {
+  connect?: InputMaybe<Array<Digitazationeverydaylife_DocumentWhereUniqueInput>>;
+  create?: InputMaybe<Array<Digitazationeverydaylife_DocumentCreateInput>>;
 };
 
-export type Test_DocumentRelateToManyForUpdateInput = {
-  connect?: InputMaybe<Array<Test_DocumentWhereUniqueInput>>;
-  create?: InputMaybe<Array<Test_DocumentCreateInput>>;
-  disconnect?: InputMaybe<Array<Test_DocumentWhereUniqueInput>>;
-  set?: InputMaybe<Array<Test_DocumentWhereUniqueInput>>;
+export type Digitazationeverydaylife_DocumentRelateToManyForUpdateInput = {
+  connect?: InputMaybe<Array<Digitazationeverydaylife_DocumentWhereUniqueInput>>;
+  create?: InputMaybe<Array<Digitazationeverydaylife_DocumentCreateInput>>;
+  disconnect?: InputMaybe<Array<Digitazationeverydaylife_DocumentWhereUniqueInput>>;
+  set?: InputMaybe<Array<Digitazationeverydaylife_DocumentWhereUniqueInput>>;
 };
 
-export type Test_DocumentRelateToOneForCreateInput = {
-  connect?: InputMaybe<Test_DocumentWhereUniqueInput>;
-  create?: InputMaybe<Test_DocumentCreateInput>;
+export type Digitazationeverydaylife_DocumentRelateToOneForCreateInput = {
+  connect?: InputMaybe<Digitazationeverydaylife_DocumentWhereUniqueInput>;
+  create?: InputMaybe<Digitazationeverydaylife_DocumentCreateInput>;
 };
 
-export type Test_DocumentRelateToOneForUpdateInput = {
-  connect?: InputMaybe<Test_DocumentWhereUniqueInput>;
-  create?: InputMaybe<Test_DocumentCreateInput>;
+export type Digitazationeverydaylife_DocumentRelateToOneForUpdateInput = {
+  connect?: InputMaybe<Digitazationeverydaylife_DocumentWhereUniqueInput>;
+  create?: InputMaybe<Digitazationeverydaylife_DocumentCreateInput>;
   disconnect?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
-export type Test_DocumentUpdateArgs = {
-  data: Test_DocumentUpdateInput;
-  where: Test_DocumentWhereUniqueInput;
+export type Digitazationeverydaylife_DocumentUpdateArgs = {
+  data: Digitazationeverydaylife_DocumentUpdateInput;
+  where: Digitazationeverydaylife_DocumentWhereUniqueInput;
 };
 
-export type Test_DocumentUpdateInput = {
-  collection?: InputMaybe<Test_CollectionRelateToOneForUpdateInput>;
+export type Digitazationeverydaylife_DocumentUpdateInput = {
+  age_i_me?: InputMaybe<Scalars['String']['input']>;
+  analytic_note_i_o?: InputMaybe<Scalars['String']['input']>;
+  collection?: InputMaybe<Digitazationeverydaylife_CollectionRelateToOneForUpdateInput>;
+  duration_observed_o?: InputMaybe<Scalars['String']['input']>;
+  extra_o?: InputMaybe<Scalars['String']['input']>;
+  housemates_i_me?: InputMaybe<Scalars['String']['input']>;
+  job_category_i_me?: InputMaybe<Scalars['String']['input']>;
+  job_i_me?: InputMaybe<Scalars['String']['input']>;
   label?: InputMaybe<Scalars['String']['input']>;
-  medias?: InputMaybe<Test_MediaRelateToManyForUpdateInput>;
-  project_start?: InputMaybe<Scalars['String']['input']>;
-  textUnits?: InputMaybe<Test_TextUnitRelateToManyForUpdateInput>;
+  media_o?: InputMaybe<Scalars['JSON']['input']>;
+  medias?: InputMaybe<Digitazationeverydaylife_MediaRelateToManyForUpdateInput>;
+  notes_o?: InputMaybe<Scalars['String']['input']>;
+  participant_i_o_me?: InputMaybe<Scalars['String']['input']>;
+  people_o?: InputMaybe<Scalars['String']['input']>;
+  platforms?: InputMaybe<Scalars['JSON']['input']>;
+  quotations_o?: InputMaybe<Scalars['String']['input']>;
+  researcher_i_o?: InputMaybe<Scalars['String']['input']>;
+  residence_i_me?: InputMaybe<Scalars['String']['input']>;
+  residence_region_i_me?: InputMaybe<Scalars['String']['input']>;
+  tags?: InputMaybe<Scalars['JSON']['input']>;
+  textUnits?: InputMaybe<Digitazationeverydaylife_TextUnitRelateToManyForUpdateInput>;
 };
 
-export type Test_DocumentWhereInput = {
-  AND?: InputMaybe<Array<Test_DocumentWhereInput>>;
-  NOT?: InputMaybe<Array<Test_DocumentWhereInput>>;
-  OR?: InputMaybe<Array<Test_DocumentWhereInput>>;
-  collection?: InputMaybe<Test_CollectionWhereInput>;
+export type Digitazationeverydaylife_DocumentWhereInput = {
+  AND?: InputMaybe<Array<Digitazationeverydaylife_DocumentWhereInput>>;
+  NOT?: InputMaybe<Array<Digitazationeverydaylife_DocumentWhereInput>>;
+  OR?: InputMaybe<Array<Digitazationeverydaylife_DocumentWhereInput>>;
+  age_i_me?: InputMaybe<StringNullableFilter>;
+  analytic_note_i_o?: InputMaybe<StringNullableFilter>;
+  collection?: InputMaybe<Digitazationeverydaylife_CollectionWhereInput>;
+  duration_observed_o?: InputMaybe<StringNullableFilter>;
+  extra_o?: InputMaybe<StringNullableFilter>;
+  housemates_i_me?: InputMaybe<StringNullableFilter>;
   id?: InputMaybe<IdFilter>;
-  label?: InputMaybe<StringFilter>;
-  medias?: InputMaybe<Test_MediaManyRelationFilter>;
-  project_start?: InputMaybe<StringNullableFilter>;
-  textUnits?: InputMaybe<Test_TextUnitManyRelationFilter>;
+  job_category_i_me?: InputMaybe<StringNullableFilter>;
+  job_i_me?: InputMaybe<StringNullableFilter>;
+  label?: InputMaybe<StringNullableFilter>;
+  medias?: InputMaybe<Digitazationeverydaylife_MediaManyRelationFilter>;
+  notes_o?: InputMaybe<StringNullableFilter>;
+  participant_i_o_me?: InputMaybe<StringNullableFilter>;
+  people_o?: InputMaybe<StringNullableFilter>;
+  quotations_o?: InputMaybe<StringNullableFilter>;
+  researcher_i_o?: InputMaybe<StringNullableFilter>;
+  residence_i_me?: InputMaybe<StringNullableFilter>;
+  residence_region_i_me?: InputMaybe<StringNullableFilter>;
+  textUnits?: InputMaybe<Digitazationeverydaylife_TextUnitManyRelationFilter>;
 };
 
-export type Test_DocumentWhereUniqueInput = {
+export type Digitazationeverydaylife_DocumentWhereUniqueInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type Test_Media = {
-  __typename?: 'test_Media';
+export type Digitazationeverydaylife_Media = {
+  __typename?: 'digitazationeverydaylife_Media';
   alt?: Maybe<Scalars['String']['output']>;
-  audience?: Maybe<Scalars['String']['output']>;
-  collections?: Maybe<Array<Test_Collection>>;
+  collections?: Maybe<Array<Digitazationeverydaylife_Collection>>;
   collectionsCount?: Maybe<Scalars['Int']['output']>;
-  documents?: Maybe<Array<Test_Document>>;
+  documents?: Maybe<Array<Digitazationeverydaylife_Document>>;
   documentsCount?: Maybe<Scalars['Int']['output']>;
   filepath?: Maybe<Scalars['String']['output']>;
-  genre?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
-  id_nr?: Maybe<Scalars['String']['output']>;
   label?: Maybe<Scalars['String']['output']>;
-  language?: Maybe<Scalars['String']['output']>;
-  projekt_tags?: Maybe<Scalars['JSON']['output']>;
-  sources?: Maybe<Array<Test_Source>>;
+  sources?: Maybe<Array<Digitazationeverydaylife_Source>>;
   sourcesCount?: Maybe<Scalars['Int']['output']>;
-  textUnits?: Maybe<Array<Test_TextUnit>>;
+  textUnits?: Maybe<Array<Digitazationeverydaylife_TextUnit>>;
   textUnitsCount?: Maybe<Scalars['Int']['output']>;
   type?: Maybe<Scalars['String']['output']>;
 };
 
 
-export type Test_MediaCollectionsArgs = {
-  cursor?: InputMaybe<Test_CollectionWhereUniqueInput>;
-  orderBy?: Array<Test_CollectionOrderByInput>;
+export type Digitazationeverydaylife_MediaCollectionsArgs = {
+  cursor?: InputMaybe<Digitazationeverydaylife_CollectionWhereUniqueInput>;
+  orderBy?: Array<Digitazationeverydaylife_CollectionOrderByInput>;
   skip?: Scalars['Int']['input'];
   take?: InputMaybe<Scalars['Int']['input']>;
-  where?: Test_CollectionWhereInput;
+  where?: Digitazationeverydaylife_CollectionWhereInput;
 };
 
 
-export type Test_MediaCollectionsCountArgs = {
-  where?: Test_CollectionWhereInput;
+export type Digitazationeverydaylife_MediaCollectionsCountArgs = {
+  where?: Digitazationeverydaylife_CollectionWhereInput;
 };
 
 
-export type Test_MediaDocumentsArgs = {
-  cursor?: InputMaybe<Test_DocumentWhereUniqueInput>;
-  orderBy?: Array<Test_DocumentOrderByInput>;
+export type Digitazationeverydaylife_MediaDocumentsArgs = {
+  cursor?: InputMaybe<Digitazationeverydaylife_DocumentWhereUniqueInput>;
+  orderBy?: Array<Digitazationeverydaylife_DocumentOrderByInput>;
   skip?: Scalars['Int']['input'];
   take?: InputMaybe<Scalars['Int']['input']>;
-  where?: Test_DocumentWhereInput;
+  where?: Digitazationeverydaylife_DocumentWhereInput;
 };
 
 
-export type Test_MediaDocumentsCountArgs = {
-  where?: Test_DocumentWhereInput;
+export type Digitazationeverydaylife_MediaDocumentsCountArgs = {
+  where?: Digitazationeverydaylife_DocumentWhereInput;
 };
 
 
-export type Test_MediaSourcesArgs = {
-  cursor?: InputMaybe<Test_SourceWhereUniqueInput>;
-  orderBy?: Array<Test_SourceOrderByInput>;
+export type Digitazationeverydaylife_MediaSourcesArgs = {
+  cursor?: InputMaybe<Digitazationeverydaylife_SourceWhereUniqueInput>;
+  orderBy?: Array<Digitazationeverydaylife_SourceOrderByInput>;
   skip?: Scalars['Int']['input'];
   take?: InputMaybe<Scalars['Int']['input']>;
-  where?: Test_SourceWhereInput;
+  where?: Digitazationeverydaylife_SourceWhereInput;
 };
 
 
-export type Test_MediaSourcesCountArgs = {
-  where?: Test_SourceWhereInput;
+export type Digitazationeverydaylife_MediaSourcesCountArgs = {
+  where?: Digitazationeverydaylife_SourceWhereInput;
 };
 
 
-export type Test_MediaTextUnitsArgs = {
-  cursor?: InputMaybe<Test_TextUnitWhereUniqueInput>;
-  orderBy?: Array<Test_TextUnitOrderByInput>;
+export type Digitazationeverydaylife_MediaTextUnitsArgs = {
+  cursor?: InputMaybe<Digitazationeverydaylife_TextUnitWhereUniqueInput>;
+  orderBy?: Array<Digitazationeverydaylife_TextUnitOrderByInput>;
   skip?: Scalars['Int']['input'];
   take?: InputMaybe<Scalars['Int']['input']>;
-  where?: Test_TextUnitWhereInput;
+  where?: Digitazationeverydaylife_TextUnitWhereInput;
 };
 
 
-export type Test_MediaTextUnitsCountArgs = {
-  where?: Test_TextUnitWhereInput;
+export type Digitazationeverydaylife_MediaTextUnitsCountArgs = {
+  where?: Digitazationeverydaylife_TextUnitWhereInput;
 };
 
-export type Test_MediaCreateInput = {
+export type Digitazationeverydaylife_MediaCreateInput = {
   alt?: InputMaybe<Scalars['String']['input']>;
-  audience?: InputMaybe<Scalars['String']['input']>;
-  collections?: InputMaybe<Test_CollectionRelateToManyForCreateInput>;
-  documents?: InputMaybe<Test_DocumentRelateToManyForCreateInput>;
+  collections?: InputMaybe<Digitazationeverydaylife_CollectionRelateToManyForCreateInput>;
+  documents?: InputMaybe<Digitazationeverydaylife_DocumentRelateToManyForCreateInput>;
   filepath?: InputMaybe<Scalars['String']['input']>;
-  genre?: InputMaybe<Scalars['String']['input']>;
-  id_nr?: InputMaybe<Scalars['String']['input']>;
   label?: InputMaybe<Scalars['String']['input']>;
-  language?: InputMaybe<Scalars['String']['input']>;
-  projekt_tags?: InputMaybe<Scalars['JSON']['input']>;
-  sources?: InputMaybe<Test_SourceRelateToManyForCreateInput>;
-  textUnits?: InputMaybe<Test_TextUnitRelateToManyForCreateInput>;
+  sources?: InputMaybe<Digitazationeverydaylife_SourceRelateToManyForCreateInput>;
+  textUnits?: InputMaybe<Digitazationeverydaylife_TextUnitRelateToManyForCreateInput>;
   type?: InputMaybe<Scalars['String']['input']>;
 };
 
-export type Test_MediaManyRelationFilter = {
-  every?: InputMaybe<Test_MediaWhereInput>;
-  none?: InputMaybe<Test_MediaWhereInput>;
-  some?: InputMaybe<Test_MediaWhereInput>;
+export type Digitazationeverydaylife_MediaManyRelationFilter = {
+  every?: InputMaybe<Digitazationeverydaylife_MediaWhereInput>;
+  none?: InputMaybe<Digitazationeverydaylife_MediaWhereInput>;
+  some?: InputMaybe<Digitazationeverydaylife_MediaWhereInput>;
 };
 
-export type Test_MediaOrderByInput = {
+export type Digitazationeverydaylife_MediaOrderByInput = {
   alt?: InputMaybe<OrderDirection>;
-  audience?: InputMaybe<OrderDirection>;
   filepath?: InputMaybe<OrderDirection>;
-  genre?: InputMaybe<OrderDirection>;
   id?: InputMaybe<OrderDirection>;
-  id_nr?: InputMaybe<OrderDirection>;
   label?: InputMaybe<OrderDirection>;
-  language?: InputMaybe<OrderDirection>;
   type?: InputMaybe<OrderDirection>;
 };
 
-export type Test_MediaRelateToManyForCreateInput = {
-  connect?: InputMaybe<Array<Test_MediaWhereUniqueInput>>;
-  create?: InputMaybe<Array<Test_MediaCreateInput>>;
+export type Digitazationeverydaylife_MediaRelateToManyForCreateInput = {
+  connect?: InputMaybe<Array<Digitazationeverydaylife_MediaWhereUniqueInput>>;
+  create?: InputMaybe<Array<Digitazationeverydaylife_MediaCreateInput>>;
 };
 
-export type Test_MediaRelateToManyForUpdateInput = {
-  connect?: InputMaybe<Array<Test_MediaWhereUniqueInput>>;
-  create?: InputMaybe<Array<Test_MediaCreateInput>>;
-  disconnect?: InputMaybe<Array<Test_MediaWhereUniqueInput>>;
-  set?: InputMaybe<Array<Test_MediaWhereUniqueInput>>;
+export type Digitazationeverydaylife_MediaRelateToManyForUpdateInput = {
+  connect?: InputMaybe<Array<Digitazationeverydaylife_MediaWhereUniqueInput>>;
+  create?: InputMaybe<Array<Digitazationeverydaylife_MediaCreateInput>>;
+  disconnect?: InputMaybe<Array<Digitazationeverydaylife_MediaWhereUniqueInput>>;
+  set?: InputMaybe<Array<Digitazationeverydaylife_MediaWhereUniqueInput>>;
 };
 
-export type Test_MediaUpdateArgs = {
-  data: Test_MediaUpdateInput;
-  where: Test_MediaWhereUniqueInput;
+export type Digitazationeverydaylife_MediaUpdateArgs = {
+  data: Digitazationeverydaylife_MediaUpdateInput;
+  where: Digitazationeverydaylife_MediaWhereUniqueInput;
 };
 
-export type Test_MediaUpdateInput = {
+export type Digitazationeverydaylife_MediaUpdateInput = {
   alt?: InputMaybe<Scalars['String']['input']>;
-  audience?: InputMaybe<Scalars['String']['input']>;
-  collections?: InputMaybe<Test_CollectionRelateToManyForUpdateInput>;
-  documents?: InputMaybe<Test_DocumentRelateToManyForUpdateInput>;
+  collections?: InputMaybe<Digitazationeverydaylife_CollectionRelateToManyForUpdateInput>;
+  documents?: InputMaybe<Digitazationeverydaylife_DocumentRelateToManyForUpdateInput>;
   filepath?: InputMaybe<Scalars['String']['input']>;
-  genre?: InputMaybe<Scalars['String']['input']>;
-  id_nr?: InputMaybe<Scalars['String']['input']>;
   label?: InputMaybe<Scalars['String']['input']>;
-  language?: InputMaybe<Scalars['String']['input']>;
-  projekt_tags?: InputMaybe<Scalars['JSON']['input']>;
-  sources?: InputMaybe<Test_SourceRelateToManyForUpdateInput>;
-  textUnits?: InputMaybe<Test_TextUnitRelateToManyForUpdateInput>;
+  sources?: InputMaybe<Digitazationeverydaylife_SourceRelateToManyForUpdateInput>;
+  textUnits?: InputMaybe<Digitazationeverydaylife_TextUnitRelateToManyForUpdateInput>;
   type?: InputMaybe<Scalars['String']['input']>;
 };
 
-export type Test_MediaWhereInput = {
-  AND?: InputMaybe<Array<Test_MediaWhereInput>>;
-  NOT?: InputMaybe<Array<Test_MediaWhereInput>>;
-  OR?: InputMaybe<Array<Test_MediaWhereInput>>;
-  alt?: InputMaybe<StringFilter>;
-  audience?: InputMaybe<StringNullableFilter>;
-  collections?: InputMaybe<Test_CollectionManyRelationFilter>;
-  documents?: InputMaybe<Test_DocumentManyRelationFilter>;
+export type Digitazationeverydaylife_MediaWhereInput = {
+  AND?: InputMaybe<Array<Digitazationeverydaylife_MediaWhereInput>>;
+  NOT?: InputMaybe<Array<Digitazationeverydaylife_MediaWhereInput>>;
+  OR?: InputMaybe<Array<Digitazationeverydaylife_MediaWhereInput>>;
+  alt?: InputMaybe<StringNullableFilter>;
+  collections?: InputMaybe<Digitazationeverydaylife_CollectionManyRelationFilter>;
+  documents?: InputMaybe<Digitazationeverydaylife_DocumentManyRelationFilter>;
   filepath?: InputMaybe<StringFilter>;
-  genre?: InputMaybe<StringNullableFilter>;
   id?: InputMaybe<IdFilter>;
-  id_nr?: InputMaybe<StringNullableFilter>;
-  label?: InputMaybe<StringFilter>;
-  language?: InputMaybe<StringNullableFilter>;
-  sources?: InputMaybe<Test_SourceManyRelationFilter>;
-  textUnits?: InputMaybe<Test_TextUnitManyRelationFilter>;
+  label?: InputMaybe<StringNullableFilter>;
+  sources?: InputMaybe<Digitazationeverydaylife_SourceManyRelationFilter>;
+  textUnits?: InputMaybe<Digitazationeverydaylife_TextUnitManyRelationFilter>;
   type?: InputMaybe<StringNullableFilter>;
 };
 
-export type Test_MediaWhereUniqueInput = {
+export type Digitazationeverydaylife_MediaWhereUniqueInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type Test_Source = {
-  __typename?: 'test_Source';
-  age?: Maybe<Scalars['Int']['output']>;
-  city?: Maybe<Scalars['String']['output']>;
-  country?: Maybe<Scalars['String']['output']>;
-  date_of_birth?: Maybe<Scalars['String']['output']>;
-  gender?: Maybe<Scalars['String']['output']>;
+export type Digitazationeverydaylife_Source = {
+  __typename?: 'digitazationeverydaylife_Source';
   id: Scalars['ID']['output'];
   label?: Maybe<Scalars['String']['output']>;
-  medias?: Maybe<Array<Test_Media>>;
+  medias?: Maybe<Array<Digitazationeverydaylife_Media>>;
   mediasCount?: Maybe<Scalars['Int']['output']>;
-  textUnits?: Maybe<Array<Test_TextUnit>>;
+  textUnits?: Maybe<Array<Digitazationeverydaylife_TextUnit>>;
   textUnitsCount?: Maybe<Scalars['Int']['output']>;
-  type?: Maybe<Scalars['String']['output']>;
 };
 
 
-export type Test_SourceMediasArgs = {
-  cursor?: InputMaybe<Test_MediaWhereUniqueInput>;
-  orderBy?: Array<Test_MediaOrderByInput>;
+export type Digitazationeverydaylife_SourceMediasArgs = {
+  cursor?: InputMaybe<Digitazationeverydaylife_MediaWhereUniqueInput>;
+  orderBy?: Array<Digitazationeverydaylife_MediaOrderByInput>;
   skip?: Scalars['Int']['input'];
   take?: InputMaybe<Scalars['Int']['input']>;
-  where?: Test_MediaWhereInput;
+  where?: Digitazationeverydaylife_MediaWhereInput;
 };
 
 
-export type Test_SourceMediasCountArgs = {
-  where?: Test_MediaWhereInput;
+export type Digitazationeverydaylife_SourceMediasCountArgs = {
+  where?: Digitazationeverydaylife_MediaWhereInput;
 };
 
 
-export type Test_SourceTextUnitsArgs = {
-  cursor?: InputMaybe<Test_TextUnitWhereUniqueInput>;
-  orderBy?: Array<Test_TextUnitOrderByInput>;
+export type Digitazationeverydaylife_SourceTextUnitsArgs = {
+  cursor?: InputMaybe<Digitazationeverydaylife_TextUnitWhereUniqueInput>;
+  orderBy?: Array<Digitazationeverydaylife_TextUnitOrderByInput>;
   skip?: Scalars['Int']['input'];
   take?: InputMaybe<Scalars['Int']['input']>;
-  where?: Test_TextUnitWhereInput;
+  where?: Digitazationeverydaylife_TextUnitWhereInput;
 };
 
 
-export type Test_SourceTextUnitsCountArgs = {
-  where?: Test_TextUnitWhereInput;
+export type Digitazationeverydaylife_SourceTextUnitsCountArgs = {
+  where?: Digitazationeverydaylife_TextUnitWhereInput;
 };
 
-export type Test_SourceCreateInput = {
-  age?: InputMaybe<Scalars['Int']['input']>;
-  city?: InputMaybe<Scalars['String']['input']>;
-  country?: InputMaybe<Scalars['String']['input']>;
-  date_of_birth?: InputMaybe<Scalars['String']['input']>;
-  gender?: InputMaybe<Scalars['String']['input']>;
+export type Digitazationeverydaylife_SourceCreateInput = {
   label?: InputMaybe<Scalars['String']['input']>;
-  medias?: InputMaybe<Test_MediaRelateToManyForCreateInput>;
-  textUnits?: InputMaybe<Test_TextUnitRelateToManyForCreateInput>;
-  type?: InputMaybe<Scalars['String']['input']>;
+  medias?: InputMaybe<Digitazationeverydaylife_MediaRelateToManyForCreateInput>;
+  textUnits?: InputMaybe<Digitazationeverydaylife_TextUnitRelateToManyForCreateInput>;
 };
 
-export type Test_SourceManyRelationFilter = {
-  every?: InputMaybe<Test_SourceWhereInput>;
-  none?: InputMaybe<Test_SourceWhereInput>;
-  some?: InputMaybe<Test_SourceWhereInput>;
+export type Digitazationeverydaylife_SourceManyRelationFilter = {
+  every?: InputMaybe<Digitazationeverydaylife_SourceWhereInput>;
+  none?: InputMaybe<Digitazationeverydaylife_SourceWhereInput>;
+  some?: InputMaybe<Digitazationeverydaylife_SourceWhereInput>;
 };
 
-export type Test_SourceOrderByInput = {
-  age?: InputMaybe<OrderDirection>;
-  city?: InputMaybe<OrderDirection>;
-  country?: InputMaybe<OrderDirection>;
-  date_of_birth?: InputMaybe<OrderDirection>;
-  gender?: InputMaybe<OrderDirection>;
+export type Digitazationeverydaylife_SourceOrderByInput = {
   id?: InputMaybe<OrderDirection>;
   label?: InputMaybe<OrderDirection>;
-  type?: InputMaybe<OrderDirection>;
 };
 
-export type Test_SourceRelateToManyForCreateInput = {
-  connect?: InputMaybe<Array<Test_SourceWhereUniqueInput>>;
-  create?: InputMaybe<Array<Test_SourceCreateInput>>;
+export type Digitazationeverydaylife_SourceRelateToManyForCreateInput = {
+  connect?: InputMaybe<Array<Digitazationeverydaylife_SourceWhereUniqueInput>>;
+  create?: InputMaybe<Array<Digitazationeverydaylife_SourceCreateInput>>;
 };
 
-export type Test_SourceRelateToManyForUpdateInput = {
-  connect?: InputMaybe<Array<Test_SourceWhereUniqueInput>>;
-  create?: InputMaybe<Array<Test_SourceCreateInput>>;
-  disconnect?: InputMaybe<Array<Test_SourceWhereUniqueInput>>;
-  set?: InputMaybe<Array<Test_SourceWhereUniqueInput>>;
+export type Digitazationeverydaylife_SourceRelateToManyForUpdateInput = {
+  connect?: InputMaybe<Array<Digitazationeverydaylife_SourceWhereUniqueInput>>;
+  create?: InputMaybe<Array<Digitazationeverydaylife_SourceCreateInput>>;
+  disconnect?: InputMaybe<Array<Digitazationeverydaylife_SourceWhereUniqueInput>>;
+  set?: InputMaybe<Array<Digitazationeverydaylife_SourceWhereUniqueInput>>;
 };
 
-export type Test_SourceRelateToOneForCreateInput = {
-  connect?: InputMaybe<Test_SourceWhereUniqueInput>;
-  create?: InputMaybe<Test_SourceCreateInput>;
+export type Digitazationeverydaylife_SourceRelateToOneForCreateInput = {
+  connect?: InputMaybe<Digitazationeverydaylife_SourceWhereUniqueInput>;
+  create?: InputMaybe<Digitazationeverydaylife_SourceCreateInput>;
 };
 
-export type Test_SourceRelateToOneForUpdateInput = {
-  connect?: InputMaybe<Test_SourceWhereUniqueInput>;
-  create?: InputMaybe<Test_SourceCreateInput>;
+export type Digitazationeverydaylife_SourceRelateToOneForUpdateInput = {
+  connect?: InputMaybe<Digitazationeverydaylife_SourceWhereUniqueInput>;
+  create?: InputMaybe<Digitazationeverydaylife_SourceCreateInput>;
   disconnect?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
-export type Test_SourceUpdateArgs = {
-  data: Test_SourceUpdateInput;
-  where: Test_SourceWhereUniqueInput;
+export type Digitazationeverydaylife_SourceUpdateArgs = {
+  data: Digitazationeverydaylife_SourceUpdateInput;
+  where: Digitazationeverydaylife_SourceWhereUniqueInput;
 };
 
-export type Test_SourceUpdateInput = {
-  age?: InputMaybe<Scalars['Int']['input']>;
-  city?: InputMaybe<Scalars['String']['input']>;
-  country?: InputMaybe<Scalars['String']['input']>;
-  date_of_birth?: InputMaybe<Scalars['String']['input']>;
-  gender?: InputMaybe<Scalars['String']['input']>;
+export type Digitazationeverydaylife_SourceUpdateInput = {
   label?: InputMaybe<Scalars['String']['input']>;
-  medias?: InputMaybe<Test_MediaRelateToManyForUpdateInput>;
-  textUnits?: InputMaybe<Test_TextUnitRelateToManyForUpdateInput>;
-  type?: InputMaybe<Scalars['String']['input']>;
+  medias?: InputMaybe<Digitazationeverydaylife_MediaRelateToManyForUpdateInput>;
+  textUnits?: InputMaybe<Digitazationeverydaylife_TextUnitRelateToManyForUpdateInput>;
 };
 
-export type Test_SourceWhereInput = {
-  AND?: InputMaybe<Array<Test_SourceWhereInput>>;
-  NOT?: InputMaybe<Array<Test_SourceWhereInput>>;
-  OR?: InputMaybe<Array<Test_SourceWhereInput>>;
-  age?: InputMaybe<IntNullableFilter>;
-  city?: InputMaybe<StringNullableFilter>;
-  country?: InputMaybe<StringNullableFilter>;
-  date_of_birth?: InputMaybe<StringNullableFilter>;
-  gender?: InputMaybe<StringNullableFilter>;
+export type Digitazationeverydaylife_SourceWhereInput = {
+  AND?: InputMaybe<Array<Digitazationeverydaylife_SourceWhereInput>>;
+  NOT?: InputMaybe<Array<Digitazationeverydaylife_SourceWhereInput>>;
+  OR?: InputMaybe<Array<Digitazationeverydaylife_SourceWhereInput>>;
   id?: InputMaybe<IdFilter>;
-  label?: InputMaybe<StringFilter>;
-  medias?: InputMaybe<Test_MediaManyRelationFilter>;
-  textUnits?: InputMaybe<Test_TextUnitManyRelationFilter>;
-  type?: InputMaybe<StringNullableFilter>;
+  label?: InputMaybe<StringNullableFilter>;
+  medias?: InputMaybe<Digitazationeverydaylife_MediaManyRelationFilter>;
+  textUnits?: InputMaybe<Digitazationeverydaylife_TextUnitManyRelationFilter>;
 };
 
-export type Test_SourceWhereUniqueInput = {
+export type Digitazationeverydaylife_SourceWhereUniqueInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type Test_TextUnit = {
-  __typename?: 'test_TextUnit';
+export type Digitazationeverydaylife_TextUnit = {
+  __typename?: 'digitazationeverydaylife_TextUnit';
   cluster?: Maybe<Scalars['String']['output']>;
   clusterProbability?: Maybe<Scalars['Float']['output']>;
   content?: Maybe<Scalars['String']['output']>;
-  document?: Maybe<Test_Document>;
+  date_i_o_me?: Maybe<Scalars['String']['output']>;
+  document?: Maybe<Digitazationeverydaylife_Document>;
   embedding?: Maybe<Scalars['JSON']['output']>;
   id: Scalars['ID']['output'];
-  indexInDocument?: Maybe<Scalars['String']['output']>;
+  indexInDocument?: Maybe<Scalars['Int']['output']>;
   label?: Maybe<Scalars['String']['output']>;
-  medias?: Maybe<Array<Test_Media>>;
+  machine_tags?: Maybe<Scalars['JSON']['output']>;
+  medias?: Maybe<Array<Digitazationeverydaylife_Media>>;
   mediasCount?: Maybe<Scalars['Int']['output']>;
-  parent?: Maybe<Test_TextUnit>;
-  source?: Maybe<Test_Source>;
+  parent?: Maybe<Digitazationeverydaylife_TextUnit>;
+  source?: Maybe<Digitazationeverydaylife_Source>;
   tags?: Maybe<Scalars['JSON']['output']>;
+  text_segment_similarity_id?: Maybe<Scalars['JSON']['output']>;
   vector?: Maybe<Scalars['JSON']['output']>;
 };
 
 
-export type Test_TextUnitMediasArgs = {
-  cursor?: InputMaybe<Test_MediaWhereUniqueInput>;
-  orderBy?: Array<Test_MediaOrderByInput>;
+export type Digitazationeverydaylife_TextUnitMediasArgs = {
+  cursor?: InputMaybe<Digitazationeverydaylife_MediaWhereUniqueInput>;
+  orderBy?: Array<Digitazationeverydaylife_MediaOrderByInput>;
   skip?: Scalars['Int']['input'];
   take?: InputMaybe<Scalars['Int']['input']>;
-  where?: Test_MediaWhereInput;
+  where?: Digitazationeverydaylife_MediaWhereInput;
 };
 
 
-export type Test_TextUnitMediasCountArgs = {
-  where?: Test_MediaWhereInput;
+export type Digitazationeverydaylife_TextUnitMediasCountArgs = {
+  where?: Digitazationeverydaylife_MediaWhereInput;
 };
 
-export type Test_TextUnitCreateInput = {
+export type Digitazationeverydaylife_TextUnitCreateInput = {
   cluster?: InputMaybe<Scalars['String']['input']>;
   clusterProbability?: InputMaybe<Scalars['Float']['input']>;
   content?: InputMaybe<Scalars['String']['input']>;
-  document?: InputMaybe<Test_DocumentRelateToOneForCreateInput>;
+  date_i_o_me?: InputMaybe<Scalars['String']['input']>;
+  document?: InputMaybe<Digitazationeverydaylife_DocumentRelateToOneForCreateInput>;
   embedding?: InputMaybe<Scalars['JSON']['input']>;
-  indexInDocument?: InputMaybe<Scalars['String']['input']>;
+  indexInDocument?: InputMaybe<Scalars['Int']['input']>;
   label?: InputMaybe<Scalars['String']['input']>;
-  medias?: InputMaybe<Test_MediaRelateToManyForCreateInput>;
-  parent?: InputMaybe<Test_TextUnitRelateToOneForCreateInput>;
-  source?: InputMaybe<Test_SourceRelateToOneForCreateInput>;
+  machine_tags?: InputMaybe<Scalars['JSON']['input']>;
+  medias?: InputMaybe<Digitazationeverydaylife_MediaRelateToManyForCreateInput>;
+  parent?: InputMaybe<Digitazationeverydaylife_TextUnitRelateToOneForCreateInput>;
+  source?: InputMaybe<Digitazationeverydaylife_SourceRelateToOneForCreateInput>;
   tags?: InputMaybe<Scalars['JSON']['input']>;
+  text_segment_similarity_id?: InputMaybe<Scalars['JSON']['input']>;
   vector?: InputMaybe<Scalars['JSON']['input']>;
 };
 
-export type Test_TextUnitManyRelationFilter = {
-  every?: InputMaybe<Test_TextUnitWhereInput>;
-  none?: InputMaybe<Test_TextUnitWhereInput>;
-  some?: InputMaybe<Test_TextUnitWhereInput>;
+export type Digitazationeverydaylife_TextUnitManyRelationFilter = {
+  every?: InputMaybe<Digitazationeverydaylife_TextUnitWhereInput>;
+  none?: InputMaybe<Digitazationeverydaylife_TextUnitWhereInput>;
+  some?: InputMaybe<Digitazationeverydaylife_TextUnitWhereInput>;
 };
 
-export type Test_TextUnitOrderByInput = {
+export type Digitazationeverydaylife_TextUnitOrderByInput = {
   cluster?: InputMaybe<OrderDirection>;
   clusterProbability?: InputMaybe<OrderDirection>;
   content?: InputMaybe<OrderDirection>;
+  date_i_o_me?: InputMaybe<OrderDirection>;
   id?: InputMaybe<OrderDirection>;
   indexInDocument?: InputMaybe<OrderDirection>;
   label?: InputMaybe<OrderDirection>;
 };
 
-export type Test_TextUnitRelateToManyForCreateInput = {
-  connect?: InputMaybe<Array<Test_TextUnitWhereUniqueInput>>;
-  create?: InputMaybe<Array<Test_TextUnitCreateInput>>;
+export type Digitazationeverydaylife_TextUnitRelateToManyForCreateInput = {
+  connect?: InputMaybe<Array<Digitazationeverydaylife_TextUnitWhereUniqueInput>>;
+  create?: InputMaybe<Array<Digitazationeverydaylife_TextUnitCreateInput>>;
 };
 
-export type Test_TextUnitRelateToManyForUpdateInput = {
-  connect?: InputMaybe<Array<Test_TextUnitWhereUniqueInput>>;
-  create?: InputMaybe<Array<Test_TextUnitCreateInput>>;
-  disconnect?: InputMaybe<Array<Test_TextUnitWhereUniqueInput>>;
-  set?: InputMaybe<Array<Test_TextUnitWhereUniqueInput>>;
+export type Digitazationeverydaylife_TextUnitRelateToManyForUpdateInput = {
+  connect?: InputMaybe<Array<Digitazationeverydaylife_TextUnitWhereUniqueInput>>;
+  create?: InputMaybe<Array<Digitazationeverydaylife_TextUnitCreateInput>>;
+  disconnect?: InputMaybe<Array<Digitazationeverydaylife_TextUnitWhereUniqueInput>>;
+  set?: InputMaybe<Array<Digitazationeverydaylife_TextUnitWhereUniqueInput>>;
 };
 
-export type Test_TextUnitRelateToOneForCreateInput = {
-  connect?: InputMaybe<Test_TextUnitWhereUniqueInput>;
-  create?: InputMaybe<Test_TextUnitCreateInput>;
+export type Digitazationeverydaylife_TextUnitRelateToOneForCreateInput = {
+  connect?: InputMaybe<Digitazationeverydaylife_TextUnitWhereUniqueInput>;
+  create?: InputMaybe<Digitazationeverydaylife_TextUnitCreateInput>;
 };
 
-export type Test_TextUnitRelateToOneForUpdateInput = {
-  connect?: InputMaybe<Test_TextUnitWhereUniqueInput>;
-  create?: InputMaybe<Test_TextUnitCreateInput>;
+export type Digitazationeverydaylife_TextUnitRelateToOneForUpdateInput = {
+  connect?: InputMaybe<Digitazationeverydaylife_TextUnitWhereUniqueInput>;
+  create?: InputMaybe<Digitazationeverydaylife_TextUnitCreateInput>;
   disconnect?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
-export type Test_TextUnitUpdateArgs = {
-  data: Test_TextUnitUpdateInput;
-  where: Test_TextUnitWhereUniqueInput;
+export type Digitazationeverydaylife_TextUnitUpdateArgs = {
+  data: Digitazationeverydaylife_TextUnitUpdateInput;
+  where: Digitazationeverydaylife_TextUnitWhereUniqueInput;
 };
 
-export type Test_TextUnitUpdateInput = {
+export type Digitazationeverydaylife_TextUnitUpdateInput = {
   cluster?: InputMaybe<Scalars['String']['input']>;
   clusterProbability?: InputMaybe<Scalars['Float']['input']>;
   content?: InputMaybe<Scalars['String']['input']>;
-  document?: InputMaybe<Test_DocumentRelateToOneForUpdateInput>;
+  date_i_o_me?: InputMaybe<Scalars['String']['input']>;
+  document?: InputMaybe<Digitazationeverydaylife_DocumentRelateToOneForUpdateInput>;
   embedding?: InputMaybe<Scalars['JSON']['input']>;
-  indexInDocument?: InputMaybe<Scalars['String']['input']>;
+  indexInDocument?: InputMaybe<Scalars['Int']['input']>;
   label?: InputMaybe<Scalars['String']['input']>;
-  medias?: InputMaybe<Test_MediaRelateToManyForUpdateInput>;
-  parent?: InputMaybe<Test_TextUnitRelateToOneForUpdateInput>;
-  source?: InputMaybe<Test_SourceRelateToOneForUpdateInput>;
+  machine_tags?: InputMaybe<Scalars['JSON']['input']>;
+  medias?: InputMaybe<Digitazationeverydaylife_MediaRelateToManyForUpdateInput>;
+  parent?: InputMaybe<Digitazationeverydaylife_TextUnitRelateToOneForUpdateInput>;
+  source?: InputMaybe<Digitazationeverydaylife_SourceRelateToOneForUpdateInput>;
   tags?: InputMaybe<Scalars['JSON']['input']>;
+  text_segment_similarity_id?: InputMaybe<Scalars['JSON']['input']>;
   vector?: InputMaybe<Scalars['JSON']['input']>;
 };
 
-export type Test_TextUnitWhereInput = {
-  AND?: InputMaybe<Array<Test_TextUnitWhereInput>>;
-  NOT?: InputMaybe<Array<Test_TextUnitWhereInput>>;
-  OR?: InputMaybe<Array<Test_TextUnitWhereInput>>;
+export type Digitazationeverydaylife_TextUnitWhereInput = {
+  AND?: InputMaybe<Array<Digitazationeverydaylife_TextUnitWhereInput>>;
+  NOT?: InputMaybe<Array<Digitazationeverydaylife_TextUnitWhereInput>>;
+  OR?: InputMaybe<Array<Digitazationeverydaylife_TextUnitWhereInput>>;
   cluster?: InputMaybe<StringFilter>;
   clusterProbability?: InputMaybe<FloatNullableFilter>;
   content?: InputMaybe<StringFilter>;
-  document?: InputMaybe<Test_DocumentWhereInput>;
+  date_i_o_me?: InputMaybe<StringNullableFilter>;
+  document?: InputMaybe<Digitazationeverydaylife_DocumentWhereInput>;
   id?: InputMaybe<IdFilter>;
-  indexInDocument?: InputMaybe<StringFilter>;
-  label?: InputMaybe<StringFilter>;
-  medias?: InputMaybe<Test_MediaManyRelationFilter>;
-  parent?: InputMaybe<Test_TextUnitWhereInput>;
-  source?: InputMaybe<Test_SourceWhereInput>;
+  indexInDocument?: InputMaybe<IntFilter>;
+  label?: InputMaybe<StringNullableFilter>;
+  medias?: InputMaybe<Digitazationeverydaylife_MediaManyRelationFilter>;
+  parent?: InputMaybe<Digitazationeverydaylife_TextUnitWhereInput>;
+  source?: InputMaybe<Digitazationeverydaylife_SourceWhereInput>;
 };
 
-export type Test_TextUnitWhereUniqueInput = {
+export type Digitazationeverydaylife_TextUnitWhereUniqueInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type DataSetsInDataTasksQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type DataSetsInDataTasksQuery = { __typename?: 'Query', dataSets?: Array<{ __typename?: 'DataSet', id: string, name?: string | null, slug?: string | null, taskReset?: string | null, taskCheckFormat?: string | null, taskDataImport?: string | null, taskEmbeddings?: string | null, taskReductionClustering?: string | null, taskIndexation?: string | null, taskLogs?: any | null, originalData?: { __typename?: 'FileFieldOutput', filename: string, filesize: number, url: string } | null }> | null };
+export type DataSetsInDataTasksQuery = { __typename?: 'Query', dataSets?: Array<{ __typename?: 'DataSet', id: string, name?: string | null, slug?: string | null, taskReset?: string | null, taskCheckFormat?: string | null, taskDataImport?: string | null, taskEmbeddings?: string | null, taskReductionClustering?: string | null, taskIndexation?: string | null, taskLogs?: any | null, taskExport?: string | null, originalData?: { __typename?: 'FileFieldOutput', filename: string, filesize: number, url: string } | null }> | null };
 
 export type DataSetImportLogQueryVariables = Exact<{
   where: DataSetWhereUniqueInput;
 }>;
 
 
-export type DataSetImportLogQuery = { __typename?: 'Query', dataSet?: { __typename?: 'DataSet', extraFieldsSchema?: any | null, taskReset?: string | null, taskCheckFormat?: string | null, taskDataImport?: string | null, taskEmbeddings?: string | null, taskReductionClustering?: string | null, taskIndexation?: string | null, taskLogs?: any | null } | null };
+export type DataSetImportLogQuery = { __typename?: 'Query', dataSet?: { __typename?: 'DataSet', extraFieldsSchema?: any | null, taskReset?: string | null, taskCheckFormat?: string | null, taskDataImport?: string | null, taskEmbeddings?: string | null, taskReductionClustering?: string | null, taskIndexation?: string | null, taskLogs?: any | null, taskExport?: string | null } | null };
 
 
-export const DataSetsInDataTasksDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"DataSetsInDataTasks"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"dataSets"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"taskReset"}},{"kind":"Field","name":{"kind":"Name","value":"taskCheckFormat"}},{"kind":"Field","name":{"kind":"Name","value":"taskDataImport"}},{"kind":"Field","name":{"kind":"Name","value":"taskEmbeddings"}},{"kind":"Field","name":{"kind":"Name","value":"taskReductionClustering"}},{"kind":"Field","name":{"kind":"Name","value":"taskIndexation"}},{"kind":"Field","name":{"kind":"Name","value":"taskLogs"}},{"kind":"Field","name":{"kind":"Name","value":"originalData"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"filename"}},{"kind":"Field","name":{"kind":"Name","value":"filesize"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}}]}}]}}]} as unknown as DocumentNode<DataSetsInDataTasksQuery, DataSetsInDataTasksQueryVariables>;
-export const DataSetImportLogDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"DataSetImportLog"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"where"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DataSetWhereUniqueInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"dataSet"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"Variable","name":{"kind":"Name","value":"where"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"extraFieldsSchema"}},{"kind":"Field","name":{"kind":"Name","value":"taskReset"}},{"kind":"Field","name":{"kind":"Name","value":"taskCheckFormat"}},{"kind":"Field","name":{"kind":"Name","value":"taskDataImport"}},{"kind":"Field","name":{"kind":"Name","value":"taskEmbeddings"}},{"kind":"Field","name":{"kind":"Name","value":"taskReductionClustering"}},{"kind":"Field","name":{"kind":"Name","value":"taskIndexation"}},{"kind":"Field","name":{"kind":"Name","value":"taskLogs"}}]}}]}}]} as unknown as DocumentNode<DataSetImportLogQuery, DataSetImportLogQueryVariables>;
+export const DataSetsInDataTasksDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"DataSetsInDataTasks"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"dataSets"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"taskReset"}},{"kind":"Field","name":{"kind":"Name","value":"taskCheckFormat"}},{"kind":"Field","name":{"kind":"Name","value":"taskDataImport"}},{"kind":"Field","name":{"kind":"Name","value":"taskEmbeddings"}},{"kind":"Field","name":{"kind":"Name","value":"taskReductionClustering"}},{"kind":"Field","name":{"kind":"Name","value":"taskIndexation"}},{"kind":"Field","name":{"kind":"Name","value":"taskLogs"}},{"kind":"Field","name":{"kind":"Name","value":"taskExport"}},{"kind":"Field","name":{"kind":"Name","value":"originalData"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"filename"}},{"kind":"Field","name":{"kind":"Name","value":"filesize"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}}]}}]}}]} as unknown as DocumentNode<DataSetsInDataTasksQuery, DataSetsInDataTasksQueryVariables>;
+export const DataSetImportLogDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"DataSetImportLog"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"where"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"DataSetWhereUniqueInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"dataSet"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"Variable","name":{"kind":"Name","value":"where"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"extraFieldsSchema"}},{"kind":"Field","name":{"kind":"Name","value":"taskReset"}},{"kind":"Field","name":{"kind":"Name","value":"taskCheckFormat"}},{"kind":"Field","name":{"kind":"Name","value":"taskDataImport"}},{"kind":"Field","name":{"kind":"Name","value":"taskEmbeddings"}},{"kind":"Field","name":{"kind":"Name","value":"taskReductionClustering"}},{"kind":"Field","name":{"kind":"Name","value":"taskIndexation"}},{"kind":"Field","name":{"kind":"Name","value":"taskLogs"}},{"kind":"Field","name":{"kind":"Name","value":"taskExport"}}]}}]}}]} as unknown as DocumentNode<DataSetImportLogQuery, DataSetImportLogQueryVariables>;
