@@ -23,7 +23,7 @@ import type { Request as ExRequest, Response as ExResponse, RequestHandler, Rout
 const models: TsoaRoute.Models = {
     "Pick_TextUnit.Exclude_keyofTextUnit.document-or-collection-or-source-or-medias-or-parent__": {
         "dataType": "refAlias",
-        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"id":{"dataType":"string","required":true},"label":{"dataType":"string","required":true},"content":{"dataType":"string","required":true},"vector":{"dataType":"array","array":{"dataType":"double"},"required":true},"tags":{"dataType":"array","array":{"dataType":"string"},"required":true}},"validators":{}},
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"id":{"dataType":"string","required":true},"label":{"dataType":"string","required":true},"content":{"dataType":"string","required":true},"vector":{"dataType":"array","array":{"dataType":"double"},"required":true},"tags":{"dataType":"array","array":{"dataType":"string"},"required":true},"indexInDocument":{"dataType":"double","required":true}},"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "Omit_TextUnit.document-or-collection-or-source-or-medias-or-parent_": {
@@ -123,6 +123,7 @@ const models: TsoaRoute.Models = {
             "parent": {"dataType":"string","required":true},
             "medias": {"dataType":"array","array":{"dataType":"string"},"required":true},
             "tags": {"dataType":"array","array":{"dataType":"string"},"required":true},
+            "indexInDocument": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },

@@ -31,6 +31,7 @@ export class SourcesService {
               },
             },
           },
+          sort: [{ 'document.id': 'asc' }, { indexInDocument: 'asc' }],
           aggs: {
             document: {
               value_count: {

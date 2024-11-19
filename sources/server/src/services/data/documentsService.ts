@@ -1,6 +1,6 @@
 import { MsearchResponseItem } from '@elastic/elasticsearch/lib/api/types';
 import Boom from '@hapi/boom';
-import { isNumber } from 'lodash';
+import { isNumber, sortBy } from 'lodash';
 
 import { DocumentEs, FullDocument, TextUnitEs } from '../../types';
 import { taskInSeries } from '../../utils/async';
@@ -71,7 +71,7 @@ export class DocumentsService {
     );
     return {
       document: docResp.hits.hits[0]._source as DocumentEs,
-      textUnits: data.flat(),
+      textUnits: sortBy(data.flat(), 'indexInDocument'),
     };
   }
 }

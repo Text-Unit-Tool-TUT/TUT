@@ -73,6 +73,7 @@ export interface TextUnit {
   parent: string;
   medias: string[];
   tags: string[];
+  indexInDocument: number;
 }
 
 export type WithExtraFields<T> = T & Record<Exclude<string, keyof T>, ProcessedDataTypes>;

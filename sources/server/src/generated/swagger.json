@@ -30,6 +30,10 @@
 							"type": "string"
 						},
 						"type": "array"
+					},
+					"indexInDocument": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
@@ -37,7 +41,8 @@
 					"label",
 					"content",
 					"vector",
-					"tags"
+					"tags",
+					"indexInDocument"
 				],
 				"type": "object",
 				"description": "From T, pick a set of properties whose keys are in the union K"
@@ -223,6 +228,10 @@
 							"type": "string"
 						},
 						"type": "array"
+					},
+					"indexInDocument": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
@@ -234,7 +243,8 @@
 					"source",
 					"parent",
 					"medias",
-					"tags"
+					"tags",
+					"indexInDocument"
 				],
 				"type": "object",
 				"additionalProperties": false
