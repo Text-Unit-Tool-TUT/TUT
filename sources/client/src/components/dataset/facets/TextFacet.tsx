@@ -60,6 +60,7 @@ export const TextFacet: FC<{
         });
       }}
       loadOptions={async (inputValue) => {
+        console.log(inputValue);
         const data = await autocomplete({
           includes: inputValue,
           datasetSlug: dataset.slug,
@@ -72,7 +73,9 @@ export const TextFacet: FC<{
         const values = [
           ...(data.values.find((o) => o.value === inputValue)
             ? []
-            : [{ type: 'value', value: inputValue } as Option]),
+            : inputValue !== ''
+              ? [{ type: 'value', value: inputValue } as Option]
+              : []),
           ...data.values.map((o) => ({ type: 'value', value: o.value }) as Option),
         ];
         if (otherCount > 1) {

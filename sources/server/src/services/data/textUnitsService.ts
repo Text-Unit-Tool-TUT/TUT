@@ -20,7 +20,7 @@ export class TextUnitsService {
 
   async get(datasetSlug: string, id: string): Promise<TextUnitEs> {
     try {
-      const res = await client.get<TextUnitEs>({ index: `${datasetSlug}_textunit`, id });
+      const res = await client.get<TextUnitEs>({ index: `tut_${datasetSlug}_textunit`, id });
       if (!res || !res._source)
         throw Boom.notFound(`TextUnit ${id} not found in dataset ${datasetSlug}`);
       return res._source;
@@ -54,7 +54,7 @@ export class TextUnitsService {
     const {
       hits: { hits, total },
     } = await this.elastic.search<TextUnitEs>({
-      index: `${datasetSlug}_textunit`,
+      index: `tut_${datasetSlug}_textunit`,
       from,
       size,
       _source: !onlyIDs,
@@ -91,7 +91,7 @@ export class TextUnitsService {
         total: AggregationsCardinalityAggregate;
       }
     >({
-      index: `${datasetSlug}_textunit`,
+      index: `tut_${datasetSlug}_textunit`,
       size: 0,
       _source: false,
       ...(!isEmpty(filtersQuery)
@@ -129,7 +129,7 @@ export class TextUnitsService {
   }
 
   async similar(datasetSlug: string, textUnitId: string, limit: number = 5) {
-    const index = `${datasetSlug}_textunit`;
+    const index = `tut_${datasetSlug}_textunit`;
     const textUnit = await this.elastic.get<TextUnitEs>({ index, id: textUnitId });
     if (textUnit.found) {
       if (textUnit._source && textUnit._source.vector) {
@@ -183,7 +183,7 @@ export class TextUnitsService {
       TextUnitEs,
       { tags: AggregationsTermsAggregateBase<EsAggreagationItem> }
     >({
-      index: `${datasetSlug}_textunit`,
+      index: `tut_${datasetSlug}_textunit`,
       size: 0,
       aggs: {
         tags: {
@@ -216,14 +216,15 @@ export class TextUnitsService {
   ): Promise<string[]> {
     const document = gql`
       mutation Update${datasetSlug}_TextUnit(
-        $where: willi_TextUnitWhereUniqueInput!
-        $data: willi_TextUnitUpdateInput!
+        $where: ${datasetSlug}_TextUnitWhereUniqueInput!
+        $data: ${datasetSlug}_TextUnitUpdateInput!
       ) {
-        updatewilli_TextUnit(where: $where, data: $data) {
+        update${datasetSlug}_TextUnit(where: $where, data: $data) {
           tags
         }
       }
     `;
+    console.log('******', authorizationHeader);
     const resp = await this.graphql.mutation(
       document,
       {

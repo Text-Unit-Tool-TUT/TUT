@@ -1447,7 +1447,7 @@
 				]
 			}
 		},
-		"/api/auth": {
+		"/api/auth/login": {
 			"post": {
 				"operationId": "Login",
 				"responses": {
@@ -1498,6 +1498,18 @@
 						}
 					}
 				}
+			}
+		},
+		"/api/auth/logout": {
+			"post": {
+				"operationId": "Logout",
+				"responses": {
+					"204": {
+						"description": "No content"
+					}
+				},
+				"security": [],
+				"parameters": []
 			}
 		},
 		"/api/auth/whoami": {

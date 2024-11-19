@@ -41,8 +41,11 @@ export interface paths {
   "/api/datasets/{datasetSlug}/collections/{collectionId}": {
     get: operations["GetCollection"];
   };
-  "/api/auth": {
+  "/api/auth/login": {
     post: operations["Login"];
+  };
+  "/api/auth/logout": {
+    post: operations["Logout"];
   };
   "/api/auth/whoami": {
     get: operations["Whoami"];
@@ -539,6 +542,14 @@ export interface operations {
             token: string;
           };
         };
+      };
+    };
+  };
+  Logout: {
+    responses: {
+      /** @description No content */
+      204: {
+        content: never;
       };
     };
   };

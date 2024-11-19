@@ -10,7 +10,7 @@ export class DocumentsService {
   async get(datasetSlug: string, id: string): Promise<FullDocument> {
     const { responses } = await client.msearch({
       searches: [
-        { index: `${datasetSlug}_document` },
+        { index: `tut_${datasetSlug}_document` },
         {
           query: {
             ids: {
@@ -18,7 +18,7 @@ export class DocumentsService {
             },
           },
         },
-        { index: `${datasetSlug}_textunit` },
+        { index: `tut_${datasetSlug}_textunit` },
         {
           query: {
             term: {
@@ -54,7 +54,7 @@ export class DocumentsService {
       Array.from(Array(nbTextUnitBatch)).map((_, index) => {
         return async () => {
           const resp = await client.search({
-            index: `${datasetSlug}_textunit`,
+            index: `tut_${datasetSlug}_textunit`,
             query: {
               term: {
                 'document.id': {

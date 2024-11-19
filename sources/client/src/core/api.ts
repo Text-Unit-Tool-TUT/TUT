@@ -238,10 +238,14 @@ export async function textUnitTagsUpdate(datasetSlug: string, textUnitId: string
 }
 
 export async function authSignIn(login: string, password: string) {
-  const res = await api.POST('/api/auth', {
+  const res = await api.POST('/api/auth/login', {
     body: { login, password },
   });
   return res.data || null;
+}
+
+export async function authSignOut() {
+  await api.POST('/api/auth/logout', {});
 }
 
 export async function authWhoami() {

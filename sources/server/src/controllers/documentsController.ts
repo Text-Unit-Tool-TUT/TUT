@@ -6,7 +6,7 @@ import { DocumentsService } from '../services/data/documentsService';
 
 @Route('api/datasets/{datasetSlug}/documents')
 export class DocumentsController extends Controller {
-  ds = new DocumentsService();
+  document = new DocumentsService();
   dataset = new DatasetsService();
 
   @Get('{documentId}')
@@ -16,6 +16,6 @@ export class DocumentsController extends Controller {
     @Path() documentId: string,
   ) {
     await this.dataset.getAndcheckDatasetAcl(datasetSlug, request.cookies.tut);
-    return this.ds.get(datasetSlug, documentId);
+    return this.document.get(datasetSlug, documentId);
   }
 }

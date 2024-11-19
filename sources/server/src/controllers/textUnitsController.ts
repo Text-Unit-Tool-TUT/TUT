@@ -31,7 +31,7 @@ export class TextUnitsController extends Controller {
     @Body() body: { tags: string[] },
   ) {
     await this.dataset.getAndcheckDatasetAcl(datasetSlug, request.cookies.tut);
-    return this.tus.updateTags(datasetSlug, textUnitId, body.tags, request.headers.authorization);
+    return this.tus.updateTags(datasetSlug, textUnitId, body.tags, request.cookies.tut);
   }
 
   @Post('/textUnits_search')

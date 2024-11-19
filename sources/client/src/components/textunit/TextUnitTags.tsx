@@ -29,7 +29,7 @@ export const TextUnitTags: FC<TextUnitTagsProps> = ({ datasetSlug, textUnit }) =
         {editMode ? (
           <TextUnitTagsForm
             datasetSlug={datasetSlug}
-            textUnit={textUnit}
+            textUnit={{ ...textUnit, tags }}
             onClose={(nTags) => {
               setEditMode(false);
               if (nTags) setTags(nTags);

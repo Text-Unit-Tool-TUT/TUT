@@ -27,7 +27,7 @@ export class DatasetsService {
   async getBySlug(datasetSlug: string): Promise<DataSetEs | null> {
     try {
       const res = await this.elastic.search<DataSetEs>({
-        index: 'dataset',
+        index: 'tut_datasets',
         size: 1,
         query: {
           match: {
@@ -51,7 +51,7 @@ export class DatasetsService {
   async getAll(user?: UserData): Promise<DataSetEs[]> {
     try {
       const res = await this.elastic.search<DataSetEs>({
-        index: 'dataset',
+        index: 'tut_datasets',
         query:
           user && user.role === 'serverAdmin'
             ? undefined

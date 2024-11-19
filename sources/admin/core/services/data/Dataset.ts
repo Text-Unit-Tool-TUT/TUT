@@ -34,6 +34,7 @@ import { TextUnitManager } from './TextUnit';
 import { datasetESMappings } from './elasticMappings';
 import { mediaManyToManyTableNames } from './mediaManyToMany';
 
+const DATASETS_INDEXNAME = 'tut_datasets';
 export class DatasetManager {
   /**
    * PG client
@@ -105,7 +106,10 @@ export class DatasetManager {
       );
 
       // Create the Dataset index if not already done
-      await this.elastic.createIndex('dataset', merge(defaultIndexConfig, datasetESMappings));
+      await this.elastic.createIndex(
+        DATASETS_INDEXNAME,
+        merge(defaultIndexConfig, datasetESMappings),
+      );
 
       // index dataset object
       await dataSetManager.updateTaskStatus(
@@ -114,7 +118,7 @@ export class DatasetManager {
         TaskStatusEnum.InProgress,
         'Indexing datasets...',
       );
-      await this.elastic.indexDocument('dataset', this.getElasticPayload(dataset));
+      await this.elastic.indexDocument(DATASETS_INDEXNAME, this.getElasticPayload(dataset));
 
       // index all models
       if (cascade) {
@@ -208,7 +212,7 @@ export class DatasetManager {
     await this.documentManager.deleteAll(dataset);
     await this.textunitManager.deleteAll(dataset);
     // Delete from dataset index
-    await this.elastic.deleteDocument('dataset', dataset.id);
+    await this.elastic.deleteDocument(DATASETS_INDEXNAME, dataset.id);
     // remove extraField specifications
     await writeExtraFieldSchemaFile(await this.listAll());
     // remove umap files

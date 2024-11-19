@@ -12,7 +12,7 @@ export class SourcesService {
   async get(datasetSlug: string, id: string, from = 0, size = 100) {
     const { responses } = await client.msearch({
       searches: [
-        { index: `${datasetSlug}_source` },
+        { index: `tut_${datasetSlug}_source` },
         {
           query: {
             ids: {
@@ -20,7 +20,7 @@ export class SourcesService {
             },
           },
         },
-        { index: `${datasetSlug}_textunit` },
+        { index: `tut_${datasetSlug}_textunit` },
         {
           from,
           size,

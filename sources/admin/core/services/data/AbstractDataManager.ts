@@ -164,7 +164,7 @@ abstract class AbstractDataManager<
    * Return the ES alias name based on the slug.
    */
   protected getEsName(slug: string): string {
-    return `${slug}_${this.modelName.toLowerCase()}`;
+    return `tut_${slug}_${this.modelName.toLowerCase()}`;
   }
 
   /**

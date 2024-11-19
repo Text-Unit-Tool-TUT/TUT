@@ -8,7 +8,7 @@ import { user } from '../services/user';
 export class AuthController extends Controller {
   user = user;
 
-  @Post('/')
+  @Post('/login')
   async login(
     @Body()
     body: {
@@ -16,7 +16,14 @@ export class AuthController extends Controller {
       password: string;
     },
   ) {
-    return user.login(body.login, body.password);
+    const data = await user.login(body.login, body.password);
+    this.setHeader('Set-Cookie', `tut=${data.token}; path=/;`);
+    return data;
+  }
+
+  @Post('/logout')
+  async logout() {
+    this.setHeader('Set-Cookie', `tut=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`);
   }
 
   @Get('/whoami')
