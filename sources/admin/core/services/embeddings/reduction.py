@@ -142,7 +142,7 @@ def reduce_dimensions(dataSet_id):
                         f"{data_folder}/media/{dataSet_id}/umap_plot.html"
                     )
                     p = umap.plot.interactive(mapper, clusterer.labels_)
-                    umap.plot.show(p)
+                    # umap.plot.show(p)
 
                     set_task_status(connection, dataSet_id, "taskReductionClustering", "success", "")
                     set_task_status(connection, dataSet_id, "taskIndexation", "outdated", "")
@@ -151,6 +151,8 @@ def reduce_dimensions(dataSet_id):
         except Exception as e:
             traceback.print_exc()
             set_task_status(connection, dataSet_id, "taskReductionClustering", "error", str(e))
+        finally:
+            connection.close()
 
 
 if __name__ == "__main__":

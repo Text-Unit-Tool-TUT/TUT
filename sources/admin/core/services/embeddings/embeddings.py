@@ -102,6 +102,8 @@ def generate_embeddings(dataSet_slug):
     except Exception as e:
         traceback.print_exc()
         set_task_status(connection, dataset_id, "taskEmbeddings", "error", str(e))
+    finally:
+        connection.close()
 
 
 if __name__ == "__main__":
