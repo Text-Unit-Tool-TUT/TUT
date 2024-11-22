@@ -1,6 +1,7 @@
 import { Request as ExpressRequest } from 'express';
 import { Controller, Get, Path, Request, Route } from 'tsoa';
 
+import config from '../config';
 import { DatasetsService } from '../services/data/datasetsService';
 import { DocumentsService } from '../services/data/documentsService';
 
@@ -15,7 +16,10 @@ export class DocumentsController extends Controller {
     @Path() datasetSlug: string,
     @Path() documentId: string,
   ) {
-    await this.dataset.getAndcheckDatasetAcl(datasetSlug, request.cookies.tut);
+    await this.dataset.getAndcheckDatasetAclBySlug(
+      datasetSlug,
+      request.cookies[config.sessionCookieName],
+    );
     return this.document.get(datasetSlug, documentId);
   }
 }

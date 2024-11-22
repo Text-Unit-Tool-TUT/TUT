@@ -22,7 +22,7 @@ import { getDatasetTasksField } from './core/components/datasetTasks/utils';
 import { generateDataSetsSchemas } from './core/schema.dataset';
 import dataSetManager from './core/services/data/Dataset';
 import { DataSet, DataSetInSession } from './core/types';
-import { saveJson } from './core/utils/filesystem';
+import { rename, saveJson } from './core/utils/filesystem';
 import { scheduleRestart } from './core/utils/restart';
 import { slugify } from './core/utils/slugs';
 import { readOnlyFieldUI } from './core/utils/ui';
@@ -227,8 +227,27 @@ export const lists: Lists = {
             await dataSetManager.delete(params.originalItem as unknown as DataSet);
             scheduleRestart(1000);
             break;
+          case 'update':
+          case 'create':
           default:
-            if (params.originalItem) dataSetManager.index(params.originalItem.slug, false);
+            if (params.originalItem) {
+              await dataSetManager.index(params.originalItem.slug, false);
+
+              // Hacking keystone to store the original data file under a directory
+              // named after the dataset id. This is necessary for ACL.
+              if (params.inputData.originalData && params.item.originalData_filename) {
+                const newFilePath = `${params.item.id}/original-dataset.zip`;
+                await params.context.prisma.dataSet.update({
+                  where: { id: params.item.id },
+                  data: { originalData_filename: newFilePath },
+                });
+                await rename(
+                  `${process.env.DATA_FOLDER}/file/${params.item.originalData_filename}`,
+                  `${process.env.DATA_FOLDER}/file/${newFilePath}`,
+                );
+                params.item.originalData_filename = newFilePath;
+              }
+            }
             break;
         }
       },

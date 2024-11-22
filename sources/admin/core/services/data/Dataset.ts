@@ -1,3 +1,4 @@
+import { file } from '@keystone-6/core/fields';
 import { cp, rm } from 'fs/promises';
 import { isArray, isNil, isString, merge, omit } from 'lodash';
 import xlsx from 'node-xlsx';
@@ -19,7 +20,7 @@ import {
   TEXTUNIT_FIELD_GENERATED,
 } from '../../types';
 import { taskInSeries } from '../../utils/async';
-import { folderExists, saveBuffer, zipFolder } from '../../utils/filesystem';
+import { folderExists, rename, saveBuffer, zipFolder } from '../../utils/filesystem';
 import { ElasticSearch } from '../db/Elasticsearch';
 import { Postgres } from '../db/Postgres';
 import { computeExtraFieldsFromOriginalFile } from '../tabularData/computeExtraFieldsFromOriginalFile';
@@ -219,6 +220,7 @@ export class DatasetManager {
     try {
       await rm(`${process.env.DATA_FOLDER}/file/${dataset.id}`, { force: true, recursive: true });
       await rm(`${process.env.DATA_FOLDER}/media/${dataset.id}`, { force: true, recursive: true });
+      await rm(`${process.env.DATA_FOLDER}/export/${dataset.id}`, { force: true, recursive: true });
     } catch (e) {
       console.warn(e);
       console.warn(`Umap files from dataset ${dataset.slug} could not be deleted`);
@@ -678,11 +680,11 @@ export class DatasetManager {
         TaskStatusEnum.InProgress,
         `Creating the archive...`,
       );
-      const zipFilePath = `${process.env.DATA_FOLDER || './data'}/export/${dataset.slug}.zip`;
+      const zipFilePath = `${process.env.DATA_FOLDER || './data'}/export/${id}/${dataset.slug}.zip`;
       await zipFolder(dirPath, zipFilePath);
 
       await this.updateTaskStatus(id, 'taskExport', TaskStatusEnum.Success, {
-        file: `/data/export/${dataset.slug}.zip`,
+        file: `/data/export/${id}/${dataset.slug}.zip`,
       });
 
       return zipFilePath;

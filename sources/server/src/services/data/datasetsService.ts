@@ -9,19 +9,18 @@ export class DatasetsService {
   elastic = client;
   user = user;
 
-  async getAndcheckDatasetAcl(datasetSlug: string, token?: string): Promise<DataSetEs> {
+  async getAndcheckDatasetAclBySlug(datasetSlug: string, token?: string): Promise<DataSetEs> {
     const dataset = await this.getBySlug(datasetSlug);
     if (!dataset) throw Boom.notFound(`Dataset ${datasetSlug} not found`);
 
-    const user = await this.user.whoami(token);
-    // Check ACL
-    if (!dataset.isPublic) {
-      if (!user) throw Boom.unauthorized();
-      if (!user.datasets.map((d) => d.id).includes(dataset.id) && user.role !== 'serverAdmin')
-        throw Boom.forbidden();
-    }
+    return this.checkAcl(dataset, token);
+  }
 
-    return dataset;
+  async getAndcheckDatasetAclById(datasetId: string, token?: string): Promise<DataSetEs> {
+    const dataset = await this.getById(datasetId);
+    if (!dataset) throw Boom.notFound(`Dataset ${datasetId} not found`);
+
+    return this.checkAcl(dataset, token);
   }
 
   async getBySlug(datasetSlug: string): Promise<DataSetEs | null> {
@@ -32,6 +31,30 @@ export class DatasetsService {
         query: {
           match: {
             slug: datasetSlug,
+          },
+        },
+      });
+
+      if (!res.hits.hits.length) return null;
+      const dataset = res.hits.hits[0]._source as DataSetEs;
+      return dataset;
+    } catch (e) {
+      // if the error is a 404, it means the indexed is not created, so we retun an empty result
+      if (e instanceof errors.ResponseError && e.meta.statusCode === 404) {
+        return null;
+      }
+      throw e;
+    }
+  }
+
+  async getById(datasetId: string): Promise<DataSetEs | null> {
+    try {
+      const res = await this.elastic.search<DataSetEs>({
+        index: 'tut_datasets',
+        size: 1,
+        query: {
+          match: {
+            id: datasetId,
           },
         },
       });
@@ -77,5 +100,17 @@ export class DatasetsService {
       }
       throw e;
     }
+  }
+
+  private async checkAcl(dataset: DataSetEs, token?: string) {
+    // Check ACL
+    if (!dataset.isPublic) {
+      const user = await this.user.whoami(token);
+      if (!user) throw Boom.unauthorized();
+      if (!user.datasets.map((d) => d.id).includes(dataset.id) && user.role !== 'serverAdmin')
+        throw Boom.forbidden();
+    }
+
+    return dataset;
   }
 }

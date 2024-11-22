@@ -34,7 +34,7 @@ export async function saveBuffer(buffer: ArrayBuffer, filePath: string): Promise
 
 export async function zipFolder(folderPath: string, filePath: string): Promise<void> {
   return new Promise<void>(async (resolve, reject) => {
-    // create thye target folder if needed
+    // create the target folder if needed
     await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
 
     const output = fs.createWriteStream(filePath);
@@ -60,4 +60,10 @@ export async function folderExists(foldertPath: string): Promise<boolean> {
       else resolve(stats.isDirectory());
     });
   });
+}
+
+export async function rename(source: string, dest: string): Promise<void> {
+  // create the target folder if needed
+  await fs.promises.mkdir(path.dirname(dest), { recursive: true });
+  await fs.promises.rename(source, dest);
 }

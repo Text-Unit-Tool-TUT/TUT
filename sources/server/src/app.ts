@@ -2,8 +2,10 @@ import cookieParser from 'cookie-parser';
 import express, { Request as ExRequest, Response as ExResponse, json, urlencoded } from 'express';
 import swaggerUi from 'swagger-ui-express';
 
+import config from './config';
 import { errorHandler } from './errorHandler';
 import { RegisterRoutes } from './generated/routes';
+import { DatasetsService } from './services/data/datasetsService';
 
 export const app = express();
 
@@ -26,3 +28,23 @@ RegisterRoutes(app);
 
 // Improve errors handling
 app.use(errorHandler);
+
+// statics files
+const datasetService = new DatasetsService();
+const securedPath = /^\/(export|file|media)\/(\w*)\/.*$/;
+app.use('/data', async (req, _res, next) => {
+  const url = req.url;
+  const mathRegex = securedPath.exec(url);
+  if (mathRegex && mathRegex.length === 3) {
+    const datasetId = mathRegex[2];
+    try {
+      const token = req.cookies['keystonejs-session'];
+
+      await datasetService.getAndcheckDatasetAclById(datasetId, token);
+    } catch (e) {
+      next(e);
+    }
+  }
+  next();
+});
+app.use('/data', express.static(config.dataFolder));

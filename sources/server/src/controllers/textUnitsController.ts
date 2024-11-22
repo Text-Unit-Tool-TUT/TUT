@@ -3,6 +3,7 @@ import { Request as ExpressRequest } from 'express';
 import { Readable } from 'stream';
 import { Body, Controller, Get, Path, Post, Produces, Query, Request, Route } from 'tsoa';
 
+import config from '../config';
 import { DatasetsService } from '../services/data/datasetsService';
 import { TextUnitsService } from '../services/data/textUnitsService';
 import { Filter, TextUnitEs } from '../types';
@@ -19,7 +20,10 @@ export class TextUnitsController extends Controller {
     @Path() datasetSlug: string,
     @Path() textUnitId: string,
   ): Promise<TextUnitEs> {
-    await this.dataset.getAndcheckDatasetAcl(datasetSlug, request.cookies.tut);
+    await this.dataset.getAndcheckDatasetAclBySlug(
+      datasetSlug,
+      request.cookies[config.sessionCookieName],
+    );
     return this.tus.get(datasetSlug, textUnitId);
   }
 
@@ -30,8 +34,16 @@ export class TextUnitsController extends Controller {
     @Path() textUnitId: string,
     @Body() body: { tags: string[] },
   ) {
-    await this.dataset.getAndcheckDatasetAcl(datasetSlug, request.cookies.tut);
-    return this.tus.updateTags(datasetSlug, textUnitId, body.tags, request.cookies.tut);
+    await this.dataset.getAndcheckDatasetAclBySlug(
+      datasetSlug,
+      request.cookies[config.sessionCookieName],
+    );
+    return this.tus.updateTags(
+      datasetSlug,
+      textUnitId,
+      body.tags,
+      request.cookies[config.sessionCookieName],
+    );
   }
 
   @Post('/textUnits_search')
@@ -47,7 +59,10 @@ export class TextUnitsController extends Controller {
       onlyIDs?: boolean;
     },
   ) {
-    await this.dataset.getAndcheckDatasetAcl(datasetSlug, request.cookies.tut);
+    await this.dataset.getAndcheckDatasetAclBySlug(
+      datasetSlug,
+      request.cookies[config.sessionCookieName],
+    );
     return new TextUnitsService().search({
       datasetSlug,
       ...{
@@ -73,7 +88,10 @@ export class TextUnitsController extends Controller {
       includes?: string;
     },
   ) {
-    await this.dataset.getAndcheckDatasetAcl(datasetSlug, request.cookies.tut);
+    await this.dataset.getAndcheckDatasetAclBySlug(
+      datasetSlug,
+      request.cookies[config.sessionCookieName],
+    );
     return this.tus.autocomplete({
       datasetSlug,
       ...{
@@ -91,7 +109,10 @@ export class TextUnitsController extends Controller {
     @Path() datasetSlug: string,
     @Query() search?: string,
   ) {
-    await this.dataset.getAndcheckDatasetAcl(datasetSlug, request.cookies.tut);
+    await this.dataset.getAndcheckDatasetAclBySlug(
+      datasetSlug,
+      request.cookies[config.sessionCookieName],
+    );
     return this.tus.searchTags(datasetSlug, search);
   }
 
@@ -102,7 +123,10 @@ export class TextUnitsController extends Controller {
     @Query() textUnitId: string,
     @Query() limit?: number,
   ) {
-    await this.dataset.getAndcheckDatasetAcl(datasetSlug, request.cookies.tut);
+    await this.dataset.getAndcheckDatasetAclBySlug(
+      datasetSlug,
+      request.cookies[config.sessionCookieName],
+    );
     return this.tus.similar(datasetSlug, textUnitId, limit);
   }
 
@@ -112,7 +136,10 @@ export class TextUnitsController extends Controller {
     @Request() request: ExpressRequest,
     @Path() datasetSlug: string,
   ): Promise<Readable> {
-    const dataset = await this.dataset.getAndcheckDatasetAcl(datasetSlug, request.cookies.tut);
+    const dataset = await this.dataset.getAndcheckDatasetAclBySlug(
+      datasetSlug,
+      request.cookies[config.sessionCookieName],
+    );
     if (!dataset) throw Boom.notFound(`Dataset ${datasetSlug} not found`);
 
     this.setHeader('Content-Type', 'text/csv');

@@ -1,6 +1,7 @@
 import { Request as ExpressRequest } from 'express';
 import { Controller, Get, Path, Query, Request, Route } from 'tsoa';
 
+import config from '../config';
 import { CollectionsService } from '../services/data/collectionsService';
 import { DatasetsService } from '../services/data/datasetsService';
 
@@ -17,7 +18,10 @@ export class CollectionsController extends Controller {
     @Query() from?: number,
     @Query() size?: number,
   ) {
-    await this.dataset.getAndcheckDatasetAcl(datasetSlug, request.cookies.tut);
+    await this.dataset.getAndcheckDatasetAclBySlug(
+      datasetSlug,
+      request.cookies[config.sessionCookieName],
+    );
     return this.collectionsService.get(datasetSlug, collectionId, from, size);
   }
 }

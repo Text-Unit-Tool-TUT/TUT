@@ -1,6 +1,7 @@
 import { Request as ExpressRequest } from 'express';
 import { Controller, Get, Path, Request, Route } from 'tsoa';
 
+import config from '../config';
 import { DatasetsService } from '../services/data/datasetsService';
 import { user } from '../services/user';
 
@@ -11,12 +12,15 @@ export class DatasetsController extends Controller {
 
   @Get('/')
   public async listDatasets(@Request() request: ExpressRequest) {
-    const currentUser = await this.user.whoami(request.cookies.tut);
+    const currentUser = await this.user.whoami(request.cookies[config.sessionCookieName]);
     return this.dataset.getAll(currentUser);
   }
 
   @Get('{datasetSlug}')
   public async getDataset(@Request() request: ExpressRequest, @Path() datasetSlug: string) {
-    return this.dataset.getAndcheckDatasetAcl(datasetSlug, request.cookies.tut);
+    return this.dataset.getAndcheckDatasetAclBySlug(
+      datasetSlug,
+      request.cookies[config.sessionCookieName],
+    );
   }
 }
