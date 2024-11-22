@@ -657,11 +657,11 @@ export class DatasetManager {
         TaskStatusEnum.InProgress,
         `Generating excel file...`,
       );
-      const dirPath = path.join(os.tmpdir(), 'tut');
+      const dirPath = path.join(os.tmpdir(), `tut-${dataset.id}`);
       await saveBuffer(xlsx.build(excelData), `${dirPath}/data.xlsx`);
 
       // Copy medias
-      const mediaPath = `${process.env.DATA_FOLDER || './data'}/media/${dataset.id}/medias`;
+      const mediaPath = `${process.env.DATA_FOLDER || './data'}/media/${dataset.id}`;
       const fodlerExist = await folderExists(mediaPath);
       if (fodlerExist) {
         await this.updateTaskStatus(
@@ -682,6 +682,7 @@ export class DatasetManager {
       );
       const zipFilePath = `${process.env.DATA_FOLDER || './data'}/export/${id}/${dataset.slug}.zip`;
       await zipFolder(dirPath, zipFilePath);
+      await rm(dirPath, { force: true, recursive: true });
 
       await this.updateTaskStatus(id, 'taskExport', TaskStatusEnum.Success, {
         file: `/data/export/${id}/${dataset.slug}.zip`,
