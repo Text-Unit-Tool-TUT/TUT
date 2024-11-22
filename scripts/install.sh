@@ -17,7 +17,7 @@ source  ./`basename $0 .sh`.cfg
 ###############################################################################
 DATETIME=`date +%Y-%m-%d-%H.%M`
 
-source ~/.bash_profile
+source ~/.bashrc
 
 echo " ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
 echo " ~~~ Executing installation script ~~~"
