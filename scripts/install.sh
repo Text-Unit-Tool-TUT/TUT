@@ -4,7 +4,7 @@ set -eou pipefail
 #
 # Go to the folder where the script is located
 #
-SCRIPT_PATH="`dirname \"$0\"`"
+SCRIPT_PATH=$( dirname -- "$( readlink -f -- "$0"; )"; )
 cd $SCRIPT_PATH
 
 ###############################################################################
