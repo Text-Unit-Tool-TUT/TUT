@@ -12,7 +12,7 @@ import umap.plot
 import json
 import traceback
 from utils import get_pg, set_task_status
-
+from bokeh.plotting import figure, output_file, save
 
 def reduce_dimensions(dataSet_id):
 
@@ -142,7 +142,7 @@ def reduce_dimensions(dataSet_id):
                         f"{data_folder}/media/{dataSet_id}/umap_plot.html"
                     )
                     p = umap.plot.interactive(mapper, clusterer.labels_)
-                    # umap.plot.show(p)
+                    save(p)
 
                     set_task_status(connection, dataSet_id, "taskReductionClustering", "success", "")
                     set_task_status(connection, dataSet_id, "taskIndexation", "outdated", "")
