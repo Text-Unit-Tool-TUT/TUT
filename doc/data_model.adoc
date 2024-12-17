@@ -27,8 +27,8 @@ TextUnit:
 - id: `string` mandatory unique identifier 
 - label: `string` optional label to contextualize the text content
 - content: `string` mandatory text content
-- tags: `string[]` optional list of tags
-- media_ids: `FK(Media.id)[]` list of media ids which are linked to the Text unit. Those ids must be present in the Media table.
+- tags: `string[]` optional list of tags separated by a pipe character |
+- media_ids: `FK(Media.id)[]` list of media ids which are linked to the Text unit separated by a pipe character |. Those ids must be present in the Media table.
 - document_id: `FK(Document.id)` the Document.id this textunit belongs to. This id must be present in the Document table.
 - indexInDocument: `number` optional order of the textunit in the document
 - source_id: `FK(Source.id)` optional id of the source who produce this textunit. This id must be present in the Source table. 
@@ -38,7 +38,7 @@ Source:
 
 - id: `string` mandatory unique identifier
 - label: `string` optional label to name the source
-- media_ids: `FK(Media)[]` list of media ids which are linked to the Source. Those ids must be present in the Media table.
+- media_ids: `FK(Media)[]` list of media ids which are linked to the Source separated by a pipe character |. Those ids must be present in the Media table.
 
 Media:
 
@@ -53,13 +53,13 @@ Document:
 - id: `string` mandatory unique identifier
 - label: `string` optional label to name the collection
 - collection_id: `FK(collection)` id of the collection this document belongs to. This id must be present in the collection
-- media_ids: `FK(Media)[]` list of media ids which are linked to the collection. Those ids must be present in the Media table.
+- media_ids: `FK(Media)[]` list of media ids which are linked to the collection separated by a pipe character |. Those ids must be present in the Media table.
 
 Collection:
 
 - id: `string` mandatory unique identifier
 - label: `string` optional label to name the document
-- media_ids: `FK(Media)[]` list of media ids which are linked to the collection. Those ids must be present in the Media table.
+- media_ids: `FK(Media)[]` list of media ids which are linked to the collection separated by a pipe character |. Those ids must be present in the Media table.
 
 NOTE: FK: Foreign Key
 
@@ -71,7 +71,7 @@ Optional column should include a type tag in format `column name:${type}([])?`.
 The order of the columns will be used for ordering filters in the search User interface.
 The type of the columns will be used for filtering customization.
 A couple of squared brackets `[]` can be added to indicate that this column stores multiple values.
-The multivalue separator must always be the same in the dataset and must be set in the server settings (| by default).
+The multivalue separator must always be the pipe character |.
 
 Metadata possible types:
 
@@ -79,6 +79,7 @@ Metadata possible types:
 - integer: filterable values by range filtering
 - float: filterable values by range filtering
 - date: filterable values by range filtering
+- datetime: filterable values by range filtering
 - content: text content searchable as text but not filterable
 
 - datetime: filterable values by range filtering
