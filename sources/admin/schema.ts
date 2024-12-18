@@ -1,5 +1,6 @@
 import { mergeSchemas } from '@graphql-tools/schema';
 import { group, list } from '@keystone-6/core';
+import { allowAll } from '@keystone-6/core/access';
 import {
   checkbox,
   file,
@@ -52,7 +53,14 @@ export const lists: Lists = {
     },
   }),
   User: list({
-    access: isServerAdmin,
+    access: {
+      operation: {
+        create: isServerAdmin,
+        query: allowAll,
+        delete: isServerAdmin,
+        update: isServerAdmin,
+      },
+    },
     fields: {
       name: text({ validation: { isRequired: true }, isIndexed: 'unique' }),
       email: text({
