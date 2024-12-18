@@ -1,4 +1,5 @@
 import { FC, useCallback } from 'react';
+import { FaHome } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
 import { useLoaderData } from 'react-router-typesafe';
 
@@ -42,7 +43,9 @@ const CollectionPage: FC = () => {
         <nav aria-label="breadcrumb">
           <ol className="breadcrumb">
             <li className="breadcrumb-item">
-              <Link to="/">root</Link>
+              <Link to="/" title="TUT Welcome">
+                <FaHome />
+              </Link>
             </li>
             <li className="breadcrumb-item">
               <Link to={getDatasetURL(dataset.slug)}>{dataset.name}</Link>

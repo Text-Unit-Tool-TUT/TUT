@@ -1,5 +1,6 @@
 import { omit } from 'lodash';
 import { FC, ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { FaHome } from 'react-icons/fa';
 import { useLocation, useNavigate } from 'react-router';
 import { Link } from 'react-router-dom';
 
@@ -101,7 +102,9 @@ const DatasetPage: FC = () => {
         <nav aria-label="breadcrumb">
           <ol className="breadcrumb">
             <li className="breadcrumb-item">
-              <Link to="/">root</Link>
+              <Link to="/" title="TUT Welcome">
+                <FaHome />
+              </Link>
             </li>
             <li className="breadcrumb-item active" aria-current="page">
               {dataset.name}
