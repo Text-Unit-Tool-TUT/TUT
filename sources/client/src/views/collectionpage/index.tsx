@@ -5,10 +5,11 @@ import { useLoaderData } from 'react-router-typesafe';
 import InfiniteScroll from '../../components/InfiniteList';
 import { MediaGallery } from '../../components/MediaGallery';
 import NavBar from '../../components/layout/NavBar';
-import { TextUnitLight } from '../../components/textunit/TextUnitLight';
+import { TextUnit } from '../../components/textunit/TextUnit';
 import { loadCollection } from '../../core/api';
 import { useDatasetContext } from '../../core/context';
 import { getDatasetURL } from '../../core/router';
+import { getDatasetLabel } from '../../utils/translate';
 import { collectionPageLoader } from './collectionPageLoader';
 
 const CollectionPage: FC = () => {
@@ -47,33 +48,40 @@ const CollectionPage: FC = () => {
               <Link to={getDatasetURL(dataset.slug)}>{dataset.name}</Link>
             </li>
             <li className="breadcrumb-item active" aria-current="page">
-              {label}
+              {getDatasetLabel(dataset, 'Collection')}: {label}
             </li>
           </ol>
         </nav>
       </header>
 
       <header className="container my-4">
-        <h1>{label}</h1>
+        <h1>
+          {getDatasetLabel(dataset, 'Collection')}: {label}
+        </h1>
       </header>
 
       <main className="container">
         <section className="row">
-          <h2 className="mb-0">
+          <h2 className="mb-4">
             {textUnits.counts.textunits}{' '}
             {textUnits.counts.textunits > 1 ? dataset.textUnitLabelPlural : dataset.textUnitLabel}
+            <span className="fs-5 fst-italic text-muted ">
+              &nbsp; from {textUnits.counts.documents}{' '}
+              {textUnits.counts.documents > 1 ? dataset.documentLabelPlural : dataset.documentLabel}
+            </span>
           </h2>
-          <span className="fs-5 text-muted mb-4">
-            from {textUnits.counts.documents}{' '}
-            {textUnits.counts.documents > 1 ? dataset.documentLabelPlural : dataset.documentLabel}
-          </span>
 
           <InfiniteScroll
             list={({ children }) => <>{children}</>}
             bottom={() => <p>Loading ....</p>}
             loadData={fetchTextUnits}
             element={({ data }) => (
-              <TextUnitLight datasetSlug={dataset.slug} textUnit={data} noSourceBadge />
+              <TextUnit
+                className="mb-4"
+                datasetSlug={dataset.slug}
+                textUnit={data}
+                noCollectionBadge
+              />
             )}
           />
         </section>

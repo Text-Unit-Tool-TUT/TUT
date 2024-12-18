@@ -1,4 +1,4 @@
-import { FC, useEffect, useState } from 'react';
+import { FC, Fragment, useEffect, useState } from 'react';
 import { BsPencilSquare } from 'react-icons/bs';
 
 import { useAuth } from '../../core/auth';
@@ -23,35 +23,34 @@ export const TextUnitTags: FC<TextUnitTagsProps> = ({ datasetSlug, textUnit }) =
 
   if (tags.length === 0 && !user) return null;
   return (
-    <div className="d-flex ">
-      <div className="me-2 flex-grow-0">Tags :</div>
-      <div className="flex-grow-1">
-        {editMode ? (
-          <TextUnitTagsForm
-            datasetSlug={datasetSlug}
-            textUnit={{ ...textUnit, tags }}
-            onClose={(nTags) => {
-              setEditMode(false);
-              if (nTags) setTags(nTags);
-            }}
-          />
-        ) : (
-          <>
-            {tags.map((t) => (
-              <Badge key={t} value={t} />
-            ))}
-            {user !== null && (
-              <button
-                className="btn btn-primary btn-sm badge rounded-pill d-inline"
-                onClick={() => setEditMode((prev) => !prev)}
-                title="Edit tags"
-              >
-                <BsPencilSquare className="me-1" /> Edit
-              </button>
-            )}
-          </>
-        )}
-      </div>
+    <div className="d-flex">
+      {editMode ? (
+        <TextUnitTagsForm
+          datasetSlug={datasetSlug}
+          textUnit={{ ...textUnit, tags }}
+          onClose={(nTags) => {
+            setEditMode(false);
+            if (nTags) setTags(nTags);
+          }}
+        />
+      ) : (
+        <>
+          {tags.map((t, index) => (
+            <Fragment key={`${textUnit.id}-${t}-${index}`}>
+              <Badge value={t} />
+            </Fragment>
+          ))}
+          {user !== null && (
+            <button
+              className="btn btn-primary btn-sm badge rounded-pill d-inline"
+              onClick={() => setEditMode((prev) => !prev)}
+              title="Edit tags"
+            >
+              <BsPencilSquare className="me-1" /> Edit
+            </button>
+          )}
+        </>
+      )}
     </div>
   );
 };

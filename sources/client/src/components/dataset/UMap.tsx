@@ -21,7 +21,7 @@ import { useDatasetContext } from '../../core/context';
 import { getTextUnitURL } from '../../core/router';
 import { getAsyncMemoData, useAsyncMemo } from '../../hooks/useAsyncMemo';
 import { TextUnitPosition } from '../../types';
-import { TextUnitLight } from '../textunit/TextUnitLight';
+import { TextUnit } from '../textunit/TextUnit';
 import { MarqueeController } from './MarqueeController';
 
 const PALETTES = RAW_PALETTES as Record<number, number[]>;
@@ -200,7 +200,7 @@ const UMap: FC<{
           {mode !== 'marquee' &&
             (hoveredTextUnit ? (
               <div className="position-absolute inset-0 p-2">
-                <TextUnitLight datasetSlug={dataset.slug} textUnit={hoveredTextUnit} noLinks />
+                <TextUnit datasetSlug={dataset.slug} textUnit={hoveredTextUnit} noLinks />
               </div>
             ) : (
               <div className="text-muted p-2 center-all h-100 text-center">

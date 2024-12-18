@@ -5,10 +5,11 @@ import { useLoaderData } from 'react-router-typesafe';
 import InfiniteScroll from '../../components/InfiniteList';
 import { MediaGallery } from '../../components/MediaGallery';
 import NavBar from '../../components/layout/NavBar';
-import { TextUnitLight } from '../../components/textunit/TextUnitLight';
+import { TextUnit } from '../../components/textunit/TextUnit';
 import { loadSource } from '../../core/api';
 import { useDatasetContext } from '../../core/context';
 import { getDatasetURL } from '../../core/router';
+import { getDatasetLabel } from '../../utils/translate';
 import { sourcePageLoader } from './sourcePageLoader';
 
 const SourcePage: FC = () => {
@@ -42,14 +43,16 @@ const SourcePage: FC = () => {
               <Link to={getDatasetURL(dataset.slug)}>{dataset.name}</Link>
             </li>
             <li className="breadcrumb-item active" aria-current="page">
-              {label}
+              {getDatasetLabel(dataset, 'Source')}: {label}
             </li>
           </ol>
         </nav>
       </header>
 
       <header className="container my-4">
-        <h1>{label}</h1>
+        <h1>
+          {getDatasetLabel(dataset, 'Source')}: {label}
+        </h1>
       </header>
 
       <main className="container">
@@ -67,7 +70,7 @@ const SourcePage: FC = () => {
             bottom={() => <p>Loading ....</p>}
             loadData={fetchTextUnits}
             element={({ data }) => (
-              <TextUnitLight datasetSlug={dataset.slug} textUnit={data} noSourceBadge />
+              <TextUnit className="mb-4" datasetSlug={dataset.slug} textUnit={data} noSourceBadge />
             )}
           />
         </section>

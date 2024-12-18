@@ -7,9 +7,11 @@ import { useLoaderData } from 'react-router-typesafe';
 
 import TreeComponent from '../../components/TreeComponent';
 import NavBar from '../../components/layout/NavBar';
+import { TextUnit } from '../../components/textunit/TextUnit';
 import { TextUnitMeta } from '../../components/textunit/TextUnitMeta';
 import { useDatasetContext } from '../../core/context';
 import { getDatasetURL } from '../../core/router';
+import { getDatasetLabel } from '../../utils/translate';
 import { arrayToTree } from '../../utils/tree';
 import { documentPageLoader } from './documentPageLoader';
 
@@ -74,7 +76,7 @@ const DocumentPage: FC = () => {
               <Link to={getDatasetURL(dataset.slug)}>{dataset.name}</Link>
             </li>
             <li className="breadcrumb-item active" aria-current="page">
-              {doc.label}
+              {getDatasetLabel(dataset, 'Document')}: {doc.label || doc.id}
             </li>
           </ol>
         </nav>
@@ -99,7 +101,9 @@ const DocumentPage: FC = () => {
           <header className="container my-4 sticky-top top-0 bg-white py-2 title">
             <div className="row">
               <h1>{doc.label}</h1>
-              <p className="fs-4 mb-0">Collection: {doc.collection.label}</p>
+              <p className="fs-4 mb-0">
+                {getDatasetLabel(dataset, 'Document')}: {doc.label || doc.id}
+              </p>
             </div>
           </header>
 
@@ -120,7 +124,15 @@ const DocumentPage: FC = () => {
                           if (dom) unitRefs.current[textUnit.id] = dom;
                         }}
                       >
-                        {textUnit.content}
+                        <TextUnit
+                          datasetSlug={dataset.slug}
+                          textUnit={textUnit}
+                          noLinks
+                          noSourceBadge
+                          noDocumentBadge
+                          noCollectionBadge
+                          noTruncation
+                        />
                         {textUnit.id === focusedTextUnit && <div className="cursor"></div>}
                       </div>
                     )}

@@ -8,7 +8,7 @@ import Facets from '../../components/dataset/Facets';
 import Search from '../../components/dataset/Search';
 import UMap from '../../components/dataset/UMap';
 import NavBar from '../../components/layout/NavBar';
-import { TextUnitLight } from '../../components/textunit/TextUnitLight';
+import { TextUnit } from '../../components/textunit/TextUnit';
 import { getAllTextUnitsIDs, searchTextUnits } from '../../core/api';
 import { useDatasetContext } from '../../core/context';
 import { getDatasetURL } from '../../core/router';
@@ -52,7 +52,7 @@ const DatasetPage: FC = () => {
             onMouseEnter={() => setHoveredItem(data.id)}
             onMouseLeave={() => setHoveredItem(null)}
           >
-            <TextUnitLight datasetSlug={dataset.slug} textUnit={data} />
+            <TextUnit className="mb-4" datasetSlug={dataset.slug} textUnit={data} />
           </div>
         );
       },

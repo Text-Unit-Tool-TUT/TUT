@@ -1,6 +1,7 @@
 import { FC, useMemo } from 'react';
 import { RouterProvider } from 'react-router-dom';
 
+import { ScrollToTop } from '../components/ScrollToTop';
 import { AuthProvider } from '../core/auth/context';
 import { ModalProvider } from '../core/modals';
 import { NotificationProvider } from '../core/notifications/context';
@@ -14,6 +15,7 @@ const Root: FC = () => {
       <AuthProvider>
         <ModalProvider>
           <RouterProvider router={router} />
+          <ScrollToTop />
         </ModalProvider>
       </AuthProvider>
     </NotificationProvider>
