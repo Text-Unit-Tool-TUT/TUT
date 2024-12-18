@@ -2,17 +2,16 @@ from csv import DictWriter
 import os
 import pickle
 import numpy
-import psycopg2
 import umap
 import argparse
 import hdbscan
 from psycopg2.sql import SQL, Identifier
 from psycopg2.extras import Json, RealDictCursor, execute_values
 import umap.plot
-import json
 import traceback
 from utils import get_pg, set_task_status
-from bokeh.plotting import figure, output_file, save
+from bokeh.plotting import save
+
 
 def reduce_dimensions(dataSet_id):
 
@@ -36,8 +35,14 @@ def reduce_dimensions(dataSet_id):
 
                     dataSet = list(read_cursor)[0]
 
-                    set_task_status(connection, dataSet_id, "taskReductionClustering", "running", "Starting embeddings reduction...")
-                    
+                    set_task_status(
+                        connection,
+                        dataSet_id,
+                        "taskReductionClustering",
+                        "running",
+                        "Starting embeddings reduction...",
+                    )
+
                     textUnit_table = Identifier(f"{dataSet['slug']}_TextUnit")
                     # TODO load existing reducer form disk ?
                     reducer = umap.UMAP(
@@ -47,32 +52,63 @@ def reduce_dimensions(dataSet_id):
                         metric=dataSet["embeddingsUmapMetric"],
                     )
 
-                    set_task_status(connection, dataSet_id, "taskReductionClustering", "running", "Retrieving data from database...")
+                    set_task_status(
+                        connection,
+                        dataSet_id,
+                        "taskReductionClustering",
+                        "running",
+                        "Retrieving data from database...",
+                    )
                     read_cursor.execute(
-                        SQL("SELECT id, vector FROM {} WHERE vector is not null").format(
-                            textUnit_table
-                        )
+                        SQL(
+                            "SELECT id, vector FROM {} WHERE vector is not null"
+                        ).format(textUnit_table)
                     )
                     textUnits = list(read_cursor)
                     vectors = [tu["vector"] for tu in textUnits]
                     embeddings_vectors = numpy.array(vectors, numpy.int8)
 
-                    set_task_status(connection, dataSet_id, "taskReductionClustering", "running", "Computing reduction...")
+                    set_task_status(
+                        connection,
+                        dataSet_id,
+                        "taskReductionClustering",
+                        "running",
+                        "Computing reduction...",
+                    )
                     mapper = reducer.fit(embeddings_vectors)
                     embeddings = mapper.embedding_
-                    
-                    set_task_status(connection, dataSet_id, "taskReductionClustering", "running", "Computing clusters...")
+
+                    set_task_status(
+                        connection,
+                        dataSet_id,
+                        "taskReductionClustering",
+                        "running",
+                        "Computing clusters...",
+                    )
                     clusterer = hdbscan.HDBSCAN(
                         min_cluster_size=dataSet["hdbscanMinClusterSize"],
                         min_samples=dataSet["hdbscanMinSamples"],
-                        cluster_selection_epsilon=dataSet["hdbscanClusterSelectionEpsilon"],
-                        cluster_selection_method=dataSet["hdbscanClusterSelectionMethod"],
+                        cluster_selection_epsilon=dataSet[
+                            "hdbscanClusterSelectionEpsilon"
+                        ],
+                        cluster_selection_method=dataSet[
+                            "hdbscanClusterSelectionMethod"
+                        ],
                         # TODO: add prediction_data=True to be able to predict cluster for new point
                     ).fit(embeddings)
 
-                    set_task_status(connection, dataSet_id, "taskReductionClustering", "running", "Writing result...")
+                    set_task_status(
+                        connection,
+                        dataSet_id,
+                        "taskReductionClustering",
+                        "running",
+                        "Writing result...",
+                    )
                     for tu, embedding, cluster, cluster_probability in zip(
-                        textUnits, embeddings, clusterer.labels_, clusterer.probabilities_
+                        textUnits,
+                        embeddings,
+                        clusterer.labels_,
+                        clusterer.probabilities_,
                     ):
                         tu["embedding"] = embedding.tolist()
                         tu["cluster"] = cluster.item()
@@ -144,13 +180,21 @@ def reduce_dimensions(dataSet_id):
                     p = umap.plot.interactive(mapper, clusterer.labels_)
                     save(p)
 
-                    set_task_status(connection, dataSet_id, "taskReductionClustering", "success", "")
-                    set_task_status(connection, dataSet_id, "taskIndexation", "outdated", "")
-                    set_task_status(connection, dataSet_id, "taskExport", "outdated", "")
-                    
+                    set_task_status(
+                        connection, dataSet_id, "taskReductionClustering", "success", ""
+                    )
+                    set_task_status(
+                        connection, dataSet_id, "taskIndexation", "outdated", ""
+                    )
+                    set_task_status(
+                        connection, dataSet_id, "taskExport", "outdated", ""
+                    )
+
         except Exception as e:
             traceback.print_exc()
-            set_task_status(connection, dataSet_id, "taskReductionClustering", "error", str(e))
+            set_task_status(
+                connection, dataSet_id, "taskReductionClustering", "error", str(e)
+            )
         finally:
             connection.close()
 

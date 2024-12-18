@@ -4,12 +4,8 @@ from sentence_transformers import SentenceTransformer
 import psycopg2
 from psycopg2.sql import SQL, Identifier
 from psycopg2.extras import Json, RealDictCursor
-import os
-import json
 import traceback
 from utils import get_pg, set_task_status
-
-from sympy import true
 
 
 def generate_embeddings(dataSet_slug):
