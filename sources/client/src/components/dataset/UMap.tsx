@@ -26,6 +26,7 @@ import { MarqueeController } from './MarqueeController';
 
 const PALETTES = RAW_PALETTES as Record<number, number[]>;
 const GREY = '#ccc';
+const SIGMA_SETTINGS = { allowInvalidContainer: true, zIndex: true };
 
 const ReducersController: FC<{
   hovered?: string | null;
@@ -38,9 +39,9 @@ const ReducersController: FC<{
     setSettings({
       nodeReducer: (node, data) => ({
         ...data,
-        highlighted: selected === node,
+        highlighted: selected === node || node === hovered,
         color: !highlights || highlights.has(node) ? data.color : GREY,
-        size: node === hovered ? data.size * 3 : data.size,
+        size: node === hovered ? data.size * 4 : data.size,
         zIndex: node === hovered ? 3 : highlights && highlights.has(node) ? 2 : 1,
       }),
     });
@@ -139,7 +140,7 @@ const UMap: FC<{
     const palette = PALETTES[clusters.size] || PALETTES[15];
 
     forEach(positions, (value, key) =>
-      g.addNode(key, { ...value, size: 4, color: palette[(+value.cluster + 2) % palette.length] }),
+      g.addNode(key, { ...value, size: 2, color: palette[(+value.cluster + 2) % palette.length] }),
     );
     return g;
   }, [positions]);
@@ -154,11 +155,7 @@ const UMap: FC<{
         className={cx('projection-chart user-select-none', fullscreenHandle.active && 'fullscreen')}
       >
         {positions ? (
-          <SigmaContainer
-            graph={graph}
-            settings={{ allowInvalidContainer: true, zIndex: true }}
-            style={{ cursor }}
-          >
+          <SigmaContainer graph={graph} settings={SIGMA_SETTINGS} style={{ cursor }}>
             <ReducersController hovered={hovered} highlights={highlights} selected={hoveredNode} />
             {mode === 'click' && <EventsController onChangeHoveredNode={setHoveredNode} />}
             {onChangeRectangle && (

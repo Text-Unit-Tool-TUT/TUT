@@ -345,7 +345,7 @@
 				],
 				"type": "object"
 			},
-			"TextFilter": {
+			"KeywordsFilter": {
 				"properties": {
 					"values": {
 						"items": {
@@ -356,7 +356,7 @@
 					"type": {
 						"type": "string",
 						"enum": [
-							"text"
+							"keywords"
 						],
 						"nullable": false
 					}
@@ -417,6 +417,24 @@
 				],
 				"type": "object"
 			},
+			"BooleanFilter": {
+				"properties": {
+					"value": {
+						"type": "boolean"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"boolean"
+						],
+						"nullable": false
+					}
+				},
+				"required": [
+					"type"
+				],
+				"type": "object"
+			},
 			"Filter": {
 				"anyOf": [
 					{
@@ -426,13 +444,16 @@
 						"$ref": "#/components/schemas/DateFilter"
 					},
 					{
-						"$ref": "#/components/schemas/TextFilter"
+						"$ref": "#/components/schemas/KeywordsFilter"
 					},
 					{
 						"$ref": "#/components/schemas/ContentFilter"
 					},
 					{
 						"$ref": "#/components/schemas/BoundingBoxFilter"
+					},
+					{
+						"$ref": "#/components/schemas/BooleanFilter"
 					}
 				]
 			},
@@ -891,6 +912,9 @@
 							"application/json": {
 								"schema": {
 									"properties": {
+										"scrollId": {
+											"type": "string"
+										},
 										"results": {
 											"items": {
 												"anyOf": [
@@ -936,6 +960,9 @@
 						"application/json": {
 							"schema": {
 								"properties": {
+									"scrollTimeout": {
+										"type": "string"
+									},
 									"onlyIDs": {
 										"type": "boolean"
 									},
@@ -956,6 +983,84 @@
 								},
 								"required": [
 									"query"
+								],
+								"type": "object"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/datasets/{datasetSlug}/textUnits_scroll": {
+			"post": {
+				"operationId": "ScrollTextUnits",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"scrollId": {
+											"type": "string"
+										},
+										"results": {
+											"items": {
+												"anyOf": [
+													{
+														"type": "string"
+													},
+													{
+														"$ref": "#/components/schemas/TextUnitEs"
+													}
+												]
+											},
+											"type": "array"
+										},
+										"total": {
+											"type": "number",
+											"format": "double"
+										}
+									},
+									"required": [
+										"results",
+										"total"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "datasetSlug",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"properties": {
+									"scrollTimeout": {
+										"type": "string"
+									},
+									"onlyIDs": {
+										"type": "boolean"
+									},
+									"scrollId": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"scrollId"
 								],
 								"type": "object"
 							}

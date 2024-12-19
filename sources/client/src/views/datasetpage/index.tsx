@@ -1,32 +1,45 @@
-import { omit } from 'lodash';
+import { FiltersState } from '@ouestware/facets';
+import { Facet, FacetsRoot, searchToState, stateToSearch } from '@ouestware/facets-client';
+import { InfiniteScroll } from '@ouestware/infinite-scroll';
+import { isNil, omit } from 'lodash';
 import { FC, ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { FaHome } from 'react-icons/fa';
+import { VscGraphScatter } from 'react-icons/vsc';
 import { useLocation, useNavigate } from 'react-router';
-import { Link } from 'react-router-dom';
 
-import InfiniteScroll from '../../components/InfiniteList';
-import Facets from '../../components/dataset/Facets';
-import Search from '../../components/dataset/Search';
+import { Breadcrumb } from '../../components/Breadcrumb';
+import { Facets } from '../../components/dataset/Facets';
+import SearchInput from '../../components/dataset/SearchInput';
 import UMap from '../../components/dataset/UMap';
 import NavBar from '../../components/layout/NavBar';
 import { TextUnit } from '../../components/textunit/TextUnit';
-import { getAllTextUnitsIDs, searchTextUnits } from '../../core/api';
+import { autocomplete, getAllTextUnitsIDs, searchTextUnits } from '../../core/api';
 import { useDatasetContext } from '../../core/context';
 import { getDatasetURL } from '../../core/router';
 import { getAsyncMemoData, useAsyncMemo } from '../../hooks/useAsyncMemo';
 import { TextUnitEs } from '../../types';
-import { searchToState, stateToSearch } from '../../utils/queries';
 
 const EMBEDDINGS_FIELD = 'embedding';
 
 const DatasetPage: FC = () => {
   const { dataset, facets, positionsState } = useDatasetContext();
-  const { search } = useLocation();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
-  const queryParams = new URLSearchParams(search);
-  const [state, setState] = useState(searchToState(queryParams, facets));
+
+  const [state, setState] = useState(searchToState(new URLSearchParams(search), facets));
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   const embeddingsFilter = useMemo(() => (state.filters || {})[EMBEDDINGS_FIELD], [state]);
+
+  /**
+   * Changing the url when the search changes.
+   */
+  useEffect(() => {
+    if (!facets.length) return;
+    const newSearch = stateToSearch(state).toString();
+    if (newSearch !== search.substring(1)) {
+      navigate(pathname + (newSearch ? '?' + newSearch : ''), { replace: true });
+    }
+  }, [dataset.id, facets, navigate, search, pathname, state]);
 
   // Infinite list related components:
   const List = useMemo(
@@ -60,6 +73,24 @@ const DatasetPage: FC = () => {
     [dataset.slug],
   );
 
+  const TopSearchElement = useMemo(
+    () =>
+      function TopSearchElement({ total }: { total?: number | null }) {
+        return (
+          <>
+            {!isNil(total) && total > 0 && (
+              <p className="fs-5">
+                {total}{' '}
+                {(total > 1 ? dataset.textUnitLabelPlural : dataset.textUnitLabel).toLowerCase()}
+              </p>
+            )}
+            {!isNil(total) && total === 0 && <p>No result</p>}
+          </>
+        );
+      },
+    [dataset],
+  );
+
   // Infinite list loader:
   const loadResults = useCallback(
     async (from: number) => {
@@ -89,38 +120,71 @@ const DatasetPage: FC = () => {
   }, [dataset.slug, state.filters, state.query]);
   const idsData = getAsyncMemoData(idsState);
 
-  useEffect(() => {
-    const newSearch = stateToSearch(state).toString();
-    if (newSearch !== search) navigate(getDatasetURL(dataset.slug, newSearch), { replace: true });
-  }, [dataset.slug, navigate, search, state, state.filters]);
+  const facetAutoComplete = useCallback(
+    (facet: Facet, state: FiltersState, includes?: string) => {
+      return autocomplete({
+        field: facet.id,
+        datasetSlug: dataset.slug,
+        query: state.query,
+        includes,
+        filters: state.filters,
+      });
+    },
+    [dataset.slug],
+  );
+
+  const facetHistogram = useCallback(
+    async (facet: Facet, state: FiltersState) => {
+      const result = await autocomplete({
+        field: facet.id,
+        datasetSlug: dataset.slug,
+        query: state.query,
+        filters: state.filters,
+      });
+
+      return {
+        ...result,
+        values: result.values.map((v) => ({ count: v.count, label: v.value })),
+      };
+    },
+    [dataset.slug],
+  );
 
   return (
     <>
       <NavBar fluid />
 
       <header className="container-fluid my-4">
-        <nav aria-label="breadcrumb">
-          <ol className="breadcrumb">
-            <li className="breadcrumb-item">
-              <Link to="/" title="TUT Welcome">
-                <FaHome />
-              </Link>
-            </li>
-            <li className="breadcrumb-item active" aria-current="page">
-              {dataset.name}
-            </li>
-          </ol>
-        </nav>
+        <Breadcrumb
+          items={[
+            { url: '/', content: <FaHome />, title: 'TUT Welcome' },
+            { url: getDatasetURL(dataset.slug), content: dataset.name },
+          ]}
+        />
       </header>
 
-      <main className="container-fluid px-0">
-        <div className="search-layout">
-          <div className="col-facets rtl px-3 border-right pb-5">
-            <div className="ltr">
+      <FacetsRoot
+        filtersState={state}
+        onFiltersStateChange={setState}
+        portalId="portal-root"
+        autocomplete={facetAutoComplete}
+        loadHistogram={facetHistogram}
+        classNames={{
+          resetButton: 'btn-outline-dark',
+          submitButton: 'btn-outline-dark',
+        }}
+      >
+        <main className="container-fluid px-0">
+          <div className="search-layout">
+            <div className="col-facets px-3 border-right pb-5">
               {positionsState.type === 'loading' ||
                 (Object.keys(positionsState.positions).length > 0 && (
-                  <>
-                    <h3>Umap representation</h3>
+                  <div>
+                    <h3 className="fs-5 border-bottom py-3  d-flex flex-row align-items-center">
+                      <span className="flex-grow-1">
+                        <VscGraphScatter className="me-2 text-primary" /> Umap
+                      </span>
+                    </h3>
                     <UMap
                       positions={positionsState.positions}
                       highlights={idsData && idsData.idsSet}
@@ -153,42 +217,30 @@ const DatasetPage: FC = () => {
                       }}
                     />
                     <br />
-                  </>
+                  </div>
                 ))}
-              <h3>Facets</h3>
-              <Facets
-                facets={facets}
-                filterState={state}
-                onChange={(filters) => setState((s) => ({ ...s, filters }))}
+
+              <div>
+                <Facets />
+              </div>
+            </div>
+            <div className="col-results px-3 pb-3">
+              <section className="row mb-5">
+                <SearchInput />
+              </section>
+
+              <InfiniteScroll
+                key={search}
+                top={TopSearchElement}
+                list={List}
+                bottom={ListBottom}
+                element={ListElement}
+                loadData={loadResults}
               />
             </div>
           </div>
-          <div className="col-results px-3 pb-3">
-            <section className="row mb-5">
-              <Search
-                initialQuery={state.query}
-                onChange={(query) => setState((s) => ({ ...s, query }))}
-              />
-            </section>
-            {idsData && (
-              <p className="fs-5">
-                {idsData.total}{' '}
-                {(idsData.total > 1
-                  ? dataset.textUnitLabelPlural
-                  : dataset.textUnitLabel
-                ).toLowerCase()}
-              </p>
-            )}
-            <InfiniteScroll
-              key={search}
-              list={List}
-              bottom={ListBottom}
-              element={ListElement}
-              loadData={loadResults}
-            />
-          </div>
-        </div>
-      </main>
+        </main>
+      </FacetsRoot>
     </>
   );
 };

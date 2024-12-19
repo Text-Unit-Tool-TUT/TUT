@@ -153,9 +153,9 @@ const models: TsoaRoute.Models = {
         "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"max":{"dataType":"double"},"min":{"dataType":"double"},"type":{"dataType":"enum","enums":["date"],"required":true}},"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "TextFilter": {
+    "KeywordsFilter": {
         "dataType": "refAlias",
-        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"values":{"dataType":"array","array":{"dataType":"string"},"required":true},"type":{"dataType":"enum","enums":["text"],"required":true}},"validators":{}},
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"values":{"dataType":"array","array":{"dataType":"string"},"required":true},"type":{"dataType":"enum","enums":["keywords"],"required":true}},"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "ContentFilter": {
@@ -168,9 +168,14 @@ const models: TsoaRoute.Models = {
         "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"bottomRight":{"dataType":"array","array":{"dataType":"double"},"required":true},"topLeft":{"dataType":"array","array":{"dataType":"double"},"required":true},"type":{"dataType":"enum","enums":["boundingBox"],"required":true}},"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "BooleanFilter": {
+        "dataType": "refAlias",
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"value":{"dataType":"boolean"},"type":{"dataType":"enum","enums":["boolean"],"required":true}},"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "Filter": {
         "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"ref":"NumberFilter"},{"ref":"DateFilter"},{"ref":"TextFilter"},{"ref":"ContentFilter"},{"ref":"BoundingBoxFilter"}],"validators":{}},
+        "type": {"dataType":"union","subSchemas":[{"ref":"NumberFilter"},{"ref":"DateFilter"},{"ref":"KeywordsFilter"},{"ref":"ContentFilter"},{"ref":"BoundingBoxFilter"},{"ref":"BooleanFilter"}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "Record_string.Filter_": {
@@ -351,7 +356,7 @@ export function RegisterRoutes(app: Router) {
             const args: Record<string, TsoaRoute.ParameterSchema> = {
                     request: {"in":"request","name":"request","required":true,"dataType":"object"},
                     datasetSlug: {"in":"path","name":"datasetSlug","required":true,"dataType":"string"},
-                    body: {"in":"body","name":"body","required":true,"dataType":"nestedObjectLiteral","nestedProperties":{"onlyIDs":{"dataType":"boolean"},"filters":{"ref":"Record_string.Filter_"},"size":{"dataType":"double"},"from":{"dataType":"double"},"query":{"dataType":"string","required":true}}},
+                    body: {"in":"body","name":"body","required":true,"dataType":"nestedObjectLiteral","nestedProperties":{"scrollTimeout":{"dataType":"string"},"onlyIDs":{"dataType":"boolean"},"filters":{"ref":"Record_string.Filter_"},"size":{"dataType":"double"},"from":{"dataType":"double"},"query":{"dataType":"string","required":true}}},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
@@ -364,6 +369,38 @@ export function RegisterRoutes(app: Router) {
 
               await templateService.apiHandler({
                 methodName: 'searchTextUnits',
+                controller,
+                response,
+                next,
+                validatedArgs,
+                successStatus: undefined,
+              });
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/api/datasets/:datasetSlug/textUnits_scroll',
+            ...(fetchMiddlewares<RequestHandler>(TextUnitsController)),
+            ...(fetchMiddlewares<RequestHandler>(TextUnitsController.prototype.scrollTextUnits)),
+
+            async function TextUnitsController_scrollTextUnits(request: ExRequest, response: ExResponse, next: any) {
+            const args: Record<string, TsoaRoute.ParameterSchema> = {
+                    request: {"in":"request","name":"request","required":true,"dataType":"object"},
+                    datasetSlug: {"in":"path","name":"datasetSlug","required":true,"dataType":"string"},
+                    params: {"in":"body","name":"params","required":true,"dataType":"nestedObjectLiteral","nestedProperties":{"scrollTimeout":{"dataType":"string"},"onlyIDs":{"dataType":"boolean"},"scrollId":{"dataType":"string","required":true}}},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = templateService.getValidatedArgs({ args, request, response });
+
+                const controller = new TextUnitsController();
+
+              await templateService.apiHandler({
+                methodName: 'scrollTextUnits',
                 controller,
                 response,
                 next,

@@ -14,6 +14,9 @@ export interface paths {
   "/api/datasets/{datasetSlug}/textUnits_search": {
     post: operations["SearchTextUnits"];
   };
+  "/api/datasets/{datasetSlug}/textUnits_scroll": {
+    post: operations["ScrollTextUnits"];
+  };
   "/api/datasets/{datasetSlug}/textUnits_autocomplete": {
     post: operations["Autocomplete"];
   };
@@ -63,6 +66,8 @@ export interface components {
       content: string;
       vector: number[];
       tags: string[];
+      /** Format: double */
+      indexInDocument: number;
     };
     /** @description Construct a type with the properties of T except for those in type K. */
     "Omit_TextUnit.document-or-collection-or-source-or-medias-or-parent_": components["schemas"]["Pick_TextUnit.Exclude_keyofTextUnit.document-or-collection-or-source-or-medias-or-parent__"];
@@ -108,6 +113,8 @@ export interface components {
       parent: string;
       medias: string[];
       tags: string[];
+      /** Format: double */
+      indexInDocument: number;
     };
     /** @description Construct a type with a set of properties K of type T */
     "Record_Exclude_string.keyofTextUnit_.ProcessedDataTypes_": Record<string, never>;
@@ -135,10 +142,10 @@ export interface components {
       /** @enum {string} */
       type: "date";
     };
-    TextFilter: {
+    KeywordsFilter: {
       values: string[];
       /** @enum {string} */
-      type: "text";
+      type: "keywords";
     };
     ContentFilter: {
       query: string;
@@ -151,7 +158,12 @@ export interface components {
       /** @enum {string} */
       type: "boundingBox";
     };
-    Filter: components["schemas"]["NumberFilter"] | components["schemas"]["DateFilter"] | components["schemas"]["TextFilter"] | components["schemas"]["ContentFilter"] | components["schemas"]["BoundingBoxFilter"];
+    BooleanFilter: {
+      value?: boolean;
+      /** @enum {string} */
+      type: "boolean";
+    };
+    Filter: components["schemas"]["NumberFilter"] | components["schemas"]["DateFilter"] | components["schemas"]["KeywordsFilter"] | components["schemas"]["ContentFilter"] | components["schemas"]["BoundingBoxFilter"] | components["schemas"]["BooleanFilter"];
     /** @description Construct a type with a set of properties K of type T */
     "Record_string.Filter_": {
       [key: string]: components["schemas"]["Filter"];
@@ -307,6 +319,7 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": {
+          scrollTimeout?: string;
           onlyIDs?: boolean;
           filters?: components["schemas"]["Record_string.Filter_"];
           /** Format: double */
@@ -322,6 +335,36 @@ export interface operations {
       200: {
         content: {
           "application/json": {
+            scrollId?: string;
+            results: (string | components["schemas"]["TextUnitEs"])[];
+            /** Format: double */
+            total: number;
+          };
+        };
+      };
+    };
+  };
+  ScrollTextUnits: {
+    parameters: {
+      path: {
+        datasetSlug: string;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          scrollTimeout?: string;
+          onlyIDs?: boolean;
+          scrollId: string;
+        };
+      };
+    };
+    responses: {
+      /** @description Ok */
+      200: {
+        content: {
+          "application/json": {
+            scrollId?: string;
             results: (string | components["schemas"]["TextUnitEs"])[];
             /** Format: double */
             total: number;

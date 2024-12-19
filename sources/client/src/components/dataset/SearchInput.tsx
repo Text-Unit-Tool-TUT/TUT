@@ -1,16 +1,11 @@
-import { FC, useEffect, useMemo, useState } from 'react';
+import { useFacetsContext } from '@ouestware/facets-client';
+import { FC, useMemo, useState } from 'react';
 import { FaSearch, FaTimes } from 'react-icons/fa';
 
-const Search: FC<{ initialQuery?: string; onChange: (query: string) => void }> = ({
-  initialQuery = '',
-  onChange,
-}) => {
-  const [query, setQuery] = useState<{ text: string }>({ text: initialQuery });
-  const isDisabled = useMemo(() => query.text === initialQuery, [initialQuery, query.text]);
-
-  useEffect(() => {
-    setQuery({ text: initialQuery });
-  }, [initialQuery]);
+const SearchInput: FC = () => {
+  const { state, setState } = useFacetsContext();
+  const [query, setQuery] = useState<{ text: string }>({ text: state.query || '' });
+  const isDisabled = useMemo(() => query.text === state.query, [state.query, query.text]);
 
   return (
     <form
@@ -18,10 +13,8 @@ const Search: FC<{ initialQuery?: string; onChange: (query: string) => void }> =
       className="position-relative"
       onSubmit={(e) => {
         e.preventDefault();
-
         if (isDisabled) return;
-
-        onChange(query.text);
+        setState({ ...state, query: query.text });
       }}
     >
       <h1>
@@ -39,9 +32,10 @@ const Search: FC<{ initialQuery?: string; onChange: (query: string) => void }> =
           className="btn btn-primary ms-1"
           type="reset"
           title="Cancel"
-          disabled={!query.text && !initialQuery}
+          disabled={!query.text}
           onClick={() => {
-            onChange('');
+            setState({ ...state, query: '' });
+            setQuery({ text: '' });
           }}
         >
           <FaTimes />
@@ -54,4 +48,4 @@ const Search: FC<{ initialQuery?: string; onChange: (query: string) => void }> =
   );
 };
 
-export default Search;
+export default SearchInput;

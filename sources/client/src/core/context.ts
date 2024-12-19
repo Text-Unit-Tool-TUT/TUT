@@ -1,20 +1,37 @@
+import { Facet } from '@ouestware/facets-client';
 import { createContext, useCallback, useContext } from 'react';
 
-import { DataSetEs, Facet, TextUnitPosition } from '../types';
+import { DataSetEs, TextUnitPosition } from '../types';
 import { getDatasetLabel } from '../utils/translate';
 
 export type DatasetContextType = {
   dataset: DataSetEs;
   facets: Facet[];
+  hoveredItem?: string;
   positionsState:
     | { type: 'loading'; positions?: undefined }
     | { type: 'ready'; positions: Record<string, TextUnitPosition> };
 };
 
-export const DatasetContext = createContext(null as unknown as DatasetContextType);
+export type DataseContextSetter = (
+  value: DatasetContextType | ((prev: DatasetContextType) => DatasetContextType),
+) => void;
+
+/**
+ * Application context.
+ */
+export const DatasetContext = createContext<{
+  context: DatasetContextType;
+  setContext: DataseContextSetter;
+}>(
+  {} as {
+    context: DatasetContextType;
+    setContext: DataseContextSetter;
+  },
+);
 
 export function useDatasetContext() {
-  const context = useContext(DatasetContext);
+  const { context, setContext } = useContext(DatasetContext);
 
   const translate = useCallback(
     (name: 'TextUnit' | 'Document' | 'Source' | 'Collection', plural = false) => {
@@ -22,5 +39,10 @@ export function useDatasetContext() {
     },
     [context.dataset],
   );
-  return { ...context, translate };
+
+  const setHoveredItem = useCallback(
+    (id: string | undefined) => setContext((prev) => ({ ...prev, hoveredItem: id })),
+    [setContext],
+  );
+  return { ...context, translate, setHoveredItem };
 }

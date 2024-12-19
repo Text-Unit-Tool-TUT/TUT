@@ -4,13 +4,14 @@ import {
   AggregationsTermsAggregateBase,
 } from '@elastic/elasticsearch/lib/api/types';
 import Boom from '@hapi/boom';
+import { Filter } from '@ouestware/facets';
 import fs, { createReadStream } from 'fs';
 import { isEmpty, map, sortBy } from 'lodash';
 import { Readable } from 'stream';
 
 import config from '../../config';
-import { EsAggreagationItem, Filter, TextUnitEs } from '../../types';
-import { filtersToESQuery, getESIncludeRegexp } from '../../utils/filtering';
+import { EsAggreagationItem, TextUnitEs } from '../../types';
+import { facetAutocompleteQuery, facetsSearchQuery, getIncludeRegexp } from '../../utils/filtering';
 import { client } from '../elastic';
 import { gql, graphql } from '../graphql';
 
@@ -41,6 +42,7 @@ export class TextUnitsService {
     from = 0,
     size = 30,
     onlyIDs,
+    scrollTimeout,
   }: {
     datasetSlug: string;
     query?: string;
@@ -48,26 +50,49 @@ export class TextUnitsService {
     from?: number;
     size?: number;
     onlyIDs: T['onlyIDs'];
-  }): Promise<{ total: number; results: T['returnType'][] }> {
-    const filtersQuery = filtersToESQuery(query, filters);
-
-    const {
-      hits: { hits, total },
-    } = await this.elastic.search<TextUnitEs>({
+    scrollTimeout?: string;
+  }): Promise<{ total: number; results: T['returnType'][]; scrollId?: string }> {
+    const filtersQuery = facetsSearchQuery(query, filters);
+    const { hits, _scroll_id } = await this.elastic.search<TextUnitEs>({
       index: `tut_${datasetSlug}_textunit`,
       from,
       size,
       _source: !onlyIDs,
+      track_total_hits: true,
       ...(!isEmpty(filtersQuery) ? { query: filtersQuery } : {}),
+      ...(scrollTimeout ? { scroll: scrollTimeout } : {}),
     });
-
     return {
-      total: (typeof total === 'number' ? total : total?.value) ?? hits.length,
-      results: onlyIDs ? hits.map((hit) => hit._id) : hits.map((hit) => hit._source as TextUnitEs),
+      total: (typeof hits.total === 'number' ? hits.total : hits.total?.value) ?? hits.hits.length,
+      results: onlyIDs
+        ? hits.hits.map((hit) => hit._id)
+        : hits.hits.map((hit) => hit._source as TextUnitEs),
+      scrollId: _scroll_id,
     };
   }
 
-  async autocomplete({
+  async searchScroll<
+    T extends { onlyIDs: true; returnType: string } | { onlyIDs: false; returnType: TextUnitEs },
+  >(
+    scrollId: string,
+    onlyIDs: T['onlyIDs'],
+    scrollTimeout: string,
+  ): Promise<{ total: number; results: T['returnType'][]; scrollId?: string }> {
+    const { hits, _scroll_id } = await this.elastic.scroll<TextUnitEs>({
+      scroll_id: scrollId,
+      scroll: scrollTimeout,
+    });
+    console.log(hits);
+    return {
+      scrollId: _scroll_id,
+      total: (typeof hits.total === 'number' ? hits.total : hits.total?.value) ?? hits.hits.length,
+      results: onlyIDs
+        ? hits.hits.map((hit) => hit._id)
+        : hits.hits.map((hit) => hit._source as TextUnitEs),
+    };
+  }
+
+  async fieldAutocomplete({
     includes,
     field,
     datasetSlug,
@@ -82,43 +107,17 @@ export class TextUnitsService {
     filters: Record<string, Filter>;
     size?: number;
   }): Promise<{ values: { value: string; count: number }[]; total: number }> {
-    const filtersQuery = filtersToESQuery(query, filters);
-
+    const request = facetAutocompleteQuery(query, filters, field, includes, size);
     const { aggregations } = await this.elastic.search<
-      TextUnitEs,
+      unknown,
       {
         autocomplete: AggregationsTermsAggregateBase<EsAggreagationItem>;
         total: AggregationsCardinalityAggregate;
       }
     >({
+      ...request,
       index: `tut_${datasetSlug}_textunit`,
-      size: 0,
-      _source: false,
-      ...(!isEmpty(filtersQuery)
-        ? {
-            query: {
-              bool: {
-                must: [
-                  filtersQuery,
-                  { regexp: { [field]: `.*${getESIncludeRegexp(includes)}.*` } },
-                ],
-              },
-            },
-          }
-        : { query: { regexp: { [field]: `.*${getESIncludeRegexp(includes)}.*` } } }),
-      aggs: {
-        autocomplete: {
-          terms: {
-            field,
-            size,
-          },
-        },
-        total: {
-          cardinality: { field },
-        },
-      },
     });
-
     const terms = aggregations?.autocomplete.buckets || [];
     return {
       values: Array.isArray(terms)
@@ -190,7 +189,7 @@ export class TextUnitsService {
           terms: {
             field: 'tags',
             size: 10,
-            ...(search ? { include: `.*${getESIncludeRegexp(search)}.*` } : {}),
+            ...(search ? { include: `.*${getIncludeRegexp(search)}.*` } : {}),
           },
         },
       },

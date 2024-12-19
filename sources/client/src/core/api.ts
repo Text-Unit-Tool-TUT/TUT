@@ -32,6 +32,7 @@ export async function searchTextUnits({
   size = 30,
   filters = {},
   onlyIDs = false,
+  scrollTimeout,
 }: {
   datasetSlug: string;
   from?: number;
@@ -39,10 +40,20 @@ export async function searchTextUnits({
   query?: string;
   filters?: Record<string, Filter>;
   onlyIDs?: boolean;
+  scrollTimeout?: string;
 }) {
   const res = await api.POST('/api/datasets/{datasetSlug}/textUnits_search', {
     params: { path: { datasetSlug } },
-    body: { filters, query, from, size, onlyIDs },
+    body: { filters, query, from, size, onlyIDs, scrollTimeout },
+  });
+  if (res.data && !res.error) return res.data;
+  else throw new ApiError(res.error);
+}
+
+async function searchScroll(datasetSlug: string, scrollId: string, onlyIDs: boolean) {
+  const res = await api.POST('/api/datasets/{datasetSlug}/textUnits_scroll', {
+    params: { path: { datasetSlug } },
+    body: { scrollId, onlyIDs, scrollTimeout: '10s' },
   });
   if (res.data && !res.error) return res.data;
   else throw new ApiError(res.error);
@@ -58,18 +69,25 @@ export async function getAllTextUnitsIDs({
   filters?: Record<string, Filter>;
 }) {
   let ids: string[] = [];
-  let total: number | undefined;
-  while (total === undefined || ids.length < total) {
-    const { results, total: rawTotal } = await searchTextUnits({
-      datasetSlug,
-      query,
-      filters,
-      from: ids.length,
-      size: 100,
-      onlyIDs: true,
-    });
-    ids = ids.concat(results as string[]);
-    total = rawTotal as number;
+  let total = -1;
+  let scrollId: string | undefined;
+  while (total < 0 || total > ids.length) {
+    const response = await ((
+      scrollId
+        ? searchScroll(datasetSlug, scrollId, true)
+        : searchTextUnits({
+            datasetSlug,
+            query,
+            filters,
+            from: 0,
+            size: 1000,
+            onlyIDs: true,
+            scrollTimeout: '10s',
+          })
+    ) as ReturnType<typeof searchScroll>);
+    ids = ids.concat(response.results as string[]);
+    total = response.total;
+    scrollId = response.scrollId;
   }
   return { ids, total };
 }
@@ -78,7 +96,7 @@ export async function autocomplete({
   field,
   datasetSlug,
   query = '',
-  size = 5,
+  size = 10,
   includes,
   filters = {},
 }: {

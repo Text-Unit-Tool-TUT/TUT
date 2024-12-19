@@ -1,8 +1,8 @@
+import { Tooltip } from '@ouestware/tooltip';
 import { FC } from 'react';
 import { FaUserCircle } from 'react-icons/fa';
 import { GoSignIn, GoSignOut } from 'react-icons/go';
 
-import { Tooltip } from '../../components/Tooltip';
 import { useModal } from '../modals';
 import { SignInForm } from './SignInForm';
 import { useAuth } from './useAuth';
@@ -14,7 +14,11 @@ export const SignInOrUser: FC<unknown> = () => {
   return (
     <>
       {user ? (
-        <Tooltip tooltipClassName="end-0">
+        <Tooltip
+          className="end-0"
+          attachment={['bottom', 'right']}
+          targetAttachment={['top', 'right']}
+        >
           <button className="btn btn-primary" title={`You are connected as ${user.name}`}>
             <FaUserCircle size={'2em'} className="" />
           </button>

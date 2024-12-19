@@ -1,4 +1,6 @@
 import Boom from '@hapi/boom';
+import { Filter } from '@ouestware/facets';
+import { on } from 'events';
 import { Request as ExpressRequest } from 'express';
 import { Readable } from 'stream';
 import { Body, Controller, Get, Path, Post, Produces, Query, Request, Route } from 'tsoa';
@@ -6,12 +8,12 @@ import { Body, Controller, Get, Path, Post, Produces, Query, Request, Route } fr
 import config from '../config';
 import { DatasetsService } from '../services/data/datasetsService';
 import { TextUnitsService } from '../services/data/textUnitsService';
-import { Filter, TextUnitEs } from '../types';
+import { TextUnitEs } from '../types';
 
 @Route('api/datasets/{datasetSlug}')
 export class TextUnitsController extends Controller {
-  tus = new TextUnitsService();
-  dataset = new DatasetsService();
+  textunits = new TextUnitsService();
+  datasets = new DatasetsService();
 
   @Get('/textUnits/{textUnitId}')
   @Produces('text/csv')
@@ -20,11 +22,11 @@ export class TextUnitsController extends Controller {
     @Path() datasetSlug: string,
     @Path() textUnitId: string,
   ): Promise<TextUnitEs> {
-    await this.dataset.getAndcheckDatasetAclBySlug(
+    await this.datasets.getAndcheckDatasetAclBySlug(
       datasetSlug,
       request.cookies[config.sessionCookieName],
     );
-    return this.tus.get(datasetSlug, textUnitId);
+    return this.textunits.get(datasetSlug, textUnitId);
   }
 
   @Post('/textUnits/{textUnitId}/tags')
@@ -34,11 +36,11 @@ export class TextUnitsController extends Controller {
     @Path() textUnitId: string,
     @Body() body: { tags: string[] },
   ) {
-    await this.dataset.getAndcheckDatasetAclBySlug(
+    await this.datasets.getAndcheckDatasetAclBySlug(
       datasetSlug,
       request.cookies[config.sessionCookieName],
     );
-    return this.tus.updateTags(
+    return this.textunits.updateTags(
       datasetSlug,
       textUnitId,
       body.tags,
@@ -57,22 +59,38 @@ export class TextUnitsController extends Controller {
       size?: number;
       filters?: Record<string, Filter>;
       onlyIDs?: boolean;
+      scrollTimeout?: string;
     },
   ) {
-    await this.dataset.getAndcheckDatasetAclBySlug(
+    await this.datasets.getAndcheckDatasetAclBySlug(
       datasetSlug,
       request.cookies[config.sessionCookieName],
     );
-    return new TextUnitsService().search({
+    return this.textunits.search({
       datasetSlug,
-      ...{
-        filters: {},
-        from: 0,
-        size: 30,
-        onlyIDs: false,
-      },
+      filters: {},
+      from: 0,
+      size: 30,
+      onlyIDs: false,
       ...body,
     });
+  }
+
+  @Post('/textUnits_scroll')
+  async scrollTextUnits(
+    @Request() request: ExpressRequest,
+    @Path() datasetSlug: string,
+    @Body() params: { scrollId: string; onlyIDs?: boolean; scrollTimeout?: string },
+  ) {
+    await this.datasets.getAndcheckDatasetAclBySlug(
+      datasetSlug,
+      request.cookies[config.sessionCookieName],
+    );
+    return this.textunits.searchScroll(
+      params.scrollId,
+      params.onlyIDs === undefined ? false : params.onlyIDs,
+      params.scrollTimeout || '1m',
+    );
   }
 
   @Post('/textUnits_autocomplete')
@@ -88,11 +106,11 @@ export class TextUnitsController extends Controller {
       includes?: string;
     },
   ) {
-    await this.dataset.getAndcheckDatasetAclBySlug(
+    await this.datasets.getAndcheckDatasetAclBySlug(
       datasetSlug,
       request.cookies[config.sessionCookieName],
     );
-    return this.tus.autocomplete({
+    return this.textunits.fieldAutocomplete({
       datasetSlug,
       ...{
         query: '',
@@ -109,11 +127,11 @@ export class TextUnitsController extends Controller {
     @Path() datasetSlug: string,
     @Query() search?: string,
   ) {
-    await this.dataset.getAndcheckDatasetAclBySlug(
+    await this.datasets.getAndcheckDatasetAclBySlug(
       datasetSlug,
       request.cookies[config.sessionCookieName],
     );
-    return this.tus.searchTags(datasetSlug, search);
+    return this.textunits.searchTags(datasetSlug, search);
   }
 
   @Get('/textUnits_similar')
@@ -123,11 +141,11 @@ export class TextUnitsController extends Controller {
     @Query() textUnitId: string,
     @Query() limit?: number,
   ) {
-    await this.dataset.getAndcheckDatasetAclBySlug(
+    await this.datasets.getAndcheckDatasetAclBySlug(
       datasetSlug,
       request.cookies[config.sessionCookieName],
     );
-    return this.tus.similar(datasetSlug, textUnitId, limit);
+    return this.textunits.similar(datasetSlug, textUnitId, limit);
   }
 
   @Get('/textUnits_positions')
@@ -136,7 +154,7 @@ export class TextUnitsController extends Controller {
     @Request() request: ExpressRequest,
     @Path() datasetSlug: string,
   ): Promise<Readable> {
-    const dataset = await this.dataset.getAndcheckDatasetAclBySlug(
+    const dataset = await this.datasets.getAndcheckDatasetAclBySlug(
       datasetSlug,
       request.cookies[config.sessionCookieName],
     );
@@ -144,6 +162,6 @@ export class TextUnitsController extends Controller {
 
     this.setHeader('Content-Type', 'text/csv');
     this.setHeader('Content-Disposition', `attachment; filename=${dataset.id}-positions.csv`);
-    return this.tus.positions(dataset.id);
+    return this.textunits.positions(dataset.id);
   }
 }

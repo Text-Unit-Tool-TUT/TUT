@@ -1,9 +1,9 @@
+import { InfiniteScroll } from '@ouestware/infinite-scroll';
 import { FC, useCallback } from 'react';
 import { FaHome } from 'react-icons/fa';
-import { Link } from 'react-router-dom';
 import { useLoaderData } from 'react-router-typesafe';
 
-import InfiniteScroll from '../../components/InfiniteList';
+import { Breadcrumb } from '../../components/Breadcrumb';
 import { MediaGallery } from '../../components/MediaGallery';
 import NavBar from '../../components/layout/NavBar';
 import { TextUnit } from '../../components/textunit/TextUnit';
@@ -40,26 +40,18 @@ const CollectionPage: FC = () => {
       <NavBar fluid currentPage="datasets" />
 
       <header className="container-fluid my-4">
-        <nav aria-label="breadcrumb">
-          <ol className="breadcrumb">
-            <li className="breadcrumb-item">
-              <Link to="/" title="TUT Welcome">
-                <FaHome />
-              </Link>
-            </li>
-            <li className="breadcrumb-item">
-              <Link to={getDatasetURL(dataset.slug)}>{dataset.name}</Link>
-            </li>
-            <li className="breadcrumb-item active" aria-current="page">
-              {getDatasetLabel(dataset, 'Collection')}: {label}
-            </li>
-          </ol>
-        </nav>
+        <Breadcrumb
+          items={[
+            { url: '/', content: <FaHome />, title: 'TUT Welcome' },
+            { url: getDatasetURL(dataset.slug), title: dataset.name, content: dataset.name },
+            { content: `${getDatasetLabel(dataset, 'Collection')}: ${label || id}` },
+          ]}
+        />
       </header>
 
       <header className="container my-4">
         <h1>
-          {getDatasetLabel(dataset, 'Collection')}: {label}
+          {getDatasetLabel(dataset, 'Collection')}: {label || id}
         </h1>
       </header>
 
