@@ -1,6 +1,5 @@
 import Boom from '@hapi/boom';
 import { Filter } from '@ouestware/facets';
-import { on } from 'events';
 import { Request as ExpressRequest } from 'express';
 import { Readable } from 'stream';
 import { Body, Controller, Get, Path, Post, Produces, Query, Request, Route } from 'tsoa';
