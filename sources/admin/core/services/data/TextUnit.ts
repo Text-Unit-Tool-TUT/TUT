@@ -87,4 +87,11 @@ export class TextUnitManager extends AbstractDataManager<TextUnit, TextUnitEs> {
     `;
     return result.length === 1;
   }
+
+  /**
+   * Clean the embeddings
+   */
+  async cleanEmbeddings(slug: string) {
+    await this.postgres.sql`UPDATE ${this.getPgName(slug)} SET vector = NULL`;
+  }
 }

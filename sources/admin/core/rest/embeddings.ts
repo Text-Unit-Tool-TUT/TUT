@@ -16,13 +16,22 @@ export async function generateEmbeddings(req: Request, res: Response) {
   try {
     const dataSet = await dataSetManager.findById(dataSetId);
     if (dataSet) {
+      // clean vectors (needed if we redo the embeddings)
+      await dataSetManager.updateTaskStatus(
+        dataSetId,
+        'taskEmbeddings',
+        TaskStatusEnum.InProgress,
+        'Cleaning vectors...',
+      );
+      await dataSetManager.cleanEmbeddings(dataSet.slug);
+
+      // generate embeddings for newly created textunit
       await dataSetManager.updateTaskStatus(
         dataSetId,
         'taskEmbeddings',
         TaskStatusEnum.InProgress,
         'Creating python job...',
       );
-      // generate embeddings for newly created textunit
       await exec(
         `npm run --silent pm2 -- start "./core/services/embeddings/.venv/bin/python ./core/services/embeddings/embeddings.py ${dataSet.slug}" --no-autorestart --name ${embeddingsPm2Name(dataSet.slug)}`,
       );

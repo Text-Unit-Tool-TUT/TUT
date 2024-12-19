@@ -18,7 +18,7 @@ export async function saveJson(json: unknown, filePath: string): Promise<void> {
    * @param filename The name of the file
    * @returns the absolute path of the image (relative to the / on the FS)
    */
-export async function saveBuffer(buffer: ArrayBuffer, filePath: string): Promise<string> {
+export async function saveBuffer(buffer: Buffer, filePath: string): Promise<string> {
   // Create the directory if needed
   await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
 

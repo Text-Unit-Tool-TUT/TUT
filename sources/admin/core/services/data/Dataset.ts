@@ -226,6 +226,11 @@ export class DatasetManager {
       console.warn(`Umap files from dataset ${dataset.slug} could not be deleted`);
     }
   }
+
+  async cleanEmbeddings(slug: string): Promise<void> {
+    await this.textunitManager.cleanEmbeddings(slug);
+  }
+
   /**
    * Reset the given dataSet:
    * - delete all ES and extra PG tables
