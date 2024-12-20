@@ -5,22 +5,31 @@ import { DataSetEs } from '../../types';
 import { client } from '../elastic';
 import { UserData, user } from '../user';
 
+const USER_ROLES = ['serverAdmin', 'datasetAdmin', 'editor', 'reader'];
 export class DatasetsService {
   elastic = client;
   user = user;
 
-  async getAndcheckDatasetAclBySlug(datasetSlug: string, token?: string): Promise<DataSetEs> {
+  async getAndcheckDatasetAclBySlug(
+    datasetSlug: string,
+    token?: string,
+    role?: string,
+  ): Promise<DataSetEs> {
     const dataset = await this.getBySlug(datasetSlug);
     if (!dataset) throw Boom.notFound(`Dataset ${datasetSlug} not found`);
 
-    return this.checkAcl(dataset, token);
+    return this.checkAcl(dataset, token, role);
   }
 
-  async getAndcheckDatasetAclById(datasetId: string, token?: string): Promise<DataSetEs> {
+  async getAndcheckDatasetAclById(
+    datasetId: string,
+    token?: string,
+    role?: string,
+  ): Promise<DataSetEs> {
     const dataset = await this.getById(datasetId);
     if (!dataset) throw Boom.notFound(`Dataset ${datasetId} not found`);
 
-    return this.checkAcl(dataset, token);
+    return this.checkAcl(dataset, token, role);
   }
 
   async getBySlug(datasetSlug: string): Promise<DataSetEs | null> {
@@ -102,13 +111,30 @@ export class DatasetsService {
     }
   }
 
-  private async checkAcl(dataset: DataSetEs, token?: string) {
+  private async checkAcl(dataset: DataSetEs, token?: string, role?: string) {
     // Check ACL
     if (!dataset.isPublic) {
       const user = await this.user.whoami(token);
+
+      // if private and no user => 401
       if (!user) throw Boom.unauthorized();
+      // if user is not linked to a dataset and it's not an admin => 403
       if (!user.datasets.map((d) => d.id).includes(dataset.id) && user.role !== 'serverAdmin')
         throw Boom.forbidden();
+
+      if (role) {
+        const neededAclLevel = USER_ROLES.indexOf(role) || USER_ROLES.length;
+        const userAclLevel = USER_ROLES.findIndex((r) => r === user.role);
+        if (userAclLevel > neededAclLevel) throw Boom.forbidden();
+      }
+    } else {
+      const user = await this.user.whoami(token);
+      if (!user) throw Boom.unauthorized();
+      if (role) {
+        const neededAclLevel = USER_ROLES.indexOf(role) || USER_ROLES.length;
+        const userAclLevel = USER_ROLES.findIndex((r) => r === user.role);
+        if (userAclLevel > neededAclLevel) throw Boom.forbidden();
+      }
     }
 
     return dataset;

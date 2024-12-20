@@ -227,7 +227,6 @@ export class TextUnitsService {
         }
       }
     `;
-    console.log('******', authorizationHeader);
     const resp = await this.graphql.mutation(
       document,
       {

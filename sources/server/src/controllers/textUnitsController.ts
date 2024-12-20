@@ -38,6 +38,7 @@ export class TextUnitsController extends Controller {
     await this.datasets.getAndcheckDatasetAclBySlug(
       datasetSlug,
       request.cookies[config.sessionCookieName],
+      'editor',
     );
     return this.textunits.updateTags(
       datasetSlug,

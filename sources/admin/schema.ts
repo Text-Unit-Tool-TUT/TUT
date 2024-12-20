@@ -74,6 +74,7 @@ export const lists: Lists = {
           { value: 'serverAdmin', label: 'server admin' },
           { value: 'datasetAdmin', label: 'dataset admin' },
           { value: 'editor', label: 'dataset editor' },
+          { value: 'reader', label: 'dataset reader' },
         ],
         access: {
           update: isServerAdmin,
