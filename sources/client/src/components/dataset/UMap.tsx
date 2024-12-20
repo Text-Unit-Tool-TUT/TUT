@@ -1,3 +1,4 @@
+import { getAsyncMemoData, useAsyncMemo } from '@ouestware/hooks';
 import { Loader } from '@ouestware/loaders';
 import { SigmaContainer, useRegisterEvents, useSetSettings, useSigma } from '@react-sigma/core';
 import cx from 'classnames';
@@ -19,7 +20,6 @@ import { Coordinates } from 'sigma/types';
 import { loadTextUnit } from '../../core/api';
 import { useDatasetContext } from '../../core/context';
 import { getTextUnitURL } from '../../core/router';
-import { getAsyncMemoData, useAsyncMemo } from '../../hooks/useAsyncMemo';
 import { TextUnitPosition } from '../../types';
 import { TextUnit } from '../textunit/TextUnit';
 import { MarqueeController } from './MarqueeController';

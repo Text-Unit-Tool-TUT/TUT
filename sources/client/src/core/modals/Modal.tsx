@@ -1,7 +1,7 @@
+import { useKeyboardShortcuts } from '@ouestware/hooks';
 import { isArray } from 'lodash';
 import { FC, PropsWithChildren, ReactNode, useEffect } from 'react';
 
-import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts';
 import { useModal } from './useModal';
 
 export interface ModalProps {

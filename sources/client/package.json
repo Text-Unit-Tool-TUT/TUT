@@ -13,7 +13,7 @@
   "dependencies": {
     "@faker-js/faker": "^8.4.1",
     "@keystone-6/document-renderer": "^1.1.2",
-    "@ouestware/facets-client": "^0.0.1-alpha.6",
+    "@ouestware/facets-client": "^0.0.1-alpha.8",
     "@ouestware/infinite-scroll": "^0.0.1-alpha.3",
     "@ouestware/loaders": "^0.0.1-alpha.2",
     "@ouestware/tooltip": "^0.0.1-alpha.2",

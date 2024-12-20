@@ -5,13 +5,17 @@ import {
 } from '@elastic/elasticsearch/lib/api/types';
 import Boom from '@hapi/boom';
 import { Filter } from '@ouestware/facets';
+import {
+  facetAutocompleteQuery,
+  facetsSearchQuery,
+  getIncludeRegexp,
+} from '@ouestware/facets-server';
 import fs, { createReadStream } from 'fs';
 import { isEmpty, map, sortBy } from 'lodash';
 import { Readable } from 'stream';
 
 import config from '../../config';
 import { EsAggreagationItem, TextUnitEs } from '../../types';
-import { facetAutocompleteQuery, facetsSearchQuery, getIncludeRegexp } from '../../utils/filtering';
 import { client } from '../elastic';
 import { gql, graphql } from '../graphql';
 

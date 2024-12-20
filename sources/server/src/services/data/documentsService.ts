@@ -1,9 +1,9 @@
 import { MsearchResponseItem } from '@elastic/elasticsearch/lib/api/types';
 import Boom from '@hapi/boom';
+import { serial as taskInSeries } from '@ouestware/async';
 import { isNumber, sortBy } from 'lodash';
 
 import { DocumentEs, FullDocument, TextUnitEs } from '../../types';
-import { taskInSeries } from '../../utils/async';
 import { client } from '../elastic';
 
 export class DocumentsService {

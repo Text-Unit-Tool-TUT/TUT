@@ -1,5 +1,6 @@
 import { FiltersState } from '@ouestware/facets';
 import { Facet, FacetsRoot, searchToState, stateToSearch } from '@ouestware/facets-client';
+import { getAsyncMemoData, useAsyncMemo } from '@ouestware/hooks';
 import { InfiniteScroll } from '@ouestware/infinite-scroll';
 import { isNil, omit } from 'lodash';
 import { FC, ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
@@ -16,7 +17,6 @@ import { TextUnit } from '../../components/textunit/TextUnit';
 import { autocomplete, getAllTextUnitsIDs, searchTextUnits } from '../../core/api';
 import { useDatasetContext } from '../../core/context';
 import { getDatasetURL } from '../../core/router';
-import { getAsyncMemoData, useAsyncMemo } from '../../hooks/useAsyncMemo';
 import { TextUnitEs } from '../../types';
 
 const EMBEDDINGS_FIELD = 'embedding';
@@ -135,17 +135,12 @@ const DatasetPage: FC = () => {
 
   const facetHistogram = useCallback(
     async (facet: Facet, state: FiltersState) => {
-      const result = await autocomplete({
+      return await autocomplete({
         field: facet.id,
         datasetSlug: dataset.slug,
         query: state.query,
         filters: state.filters,
       });
-
-      return {
-        ...result,
-        values: result.values.map((v) => ({ count: v.count, label: v.value })),
-      };
     },
     [dataset.slug],
   );

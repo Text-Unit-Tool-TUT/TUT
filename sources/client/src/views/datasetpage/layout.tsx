@@ -28,6 +28,7 @@ function extrafieldToFacet(
         id: extrafieldToFacetId(field, category),
         label: `${getDatasetLabel(dataset, category)} ${field.replace(/_/g, ' ')}`,
         autocomplete: true,
+        histogram: true,
       };
     case 'content':
       return {
@@ -70,6 +71,7 @@ const DatasetLayout: FC = () => {
             label: `${getDatasetLabel(dataset, 'TextUnit')} tags`,
             isMulti: true,
             autocomplete: true,
+            histogram: true,
           },
           {
             type: 'keywords',
@@ -77,6 +79,7 @@ const DatasetLayout: FC = () => {
             label: `${getDatasetLabel(dataset, 'Source')}`,
             isMulti: true,
             autocomplete: true,
+            histogram: true,
           },
           {
             type: 'keywords',
@@ -84,6 +87,7 @@ const DatasetLayout: FC = () => {
             label: `${getDatasetLabel(dataset, 'Collection')}`,
             isMulti: true,
             autocomplete: true,
+            histogram: true,
           },
           ...flatMap(dataset.extraFieldsSchema, (collection, category) =>
             map(collection, ({ type }, field) => extrafieldToFacet(dataset, type, field, category)),

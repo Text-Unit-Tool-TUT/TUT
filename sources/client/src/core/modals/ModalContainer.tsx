@@ -1,7 +1,7 @@
+import { useClickOutside } from '@ouestware/hooks';
 import cx from 'classnames';
 import { FC, useContext, useRef } from 'react';
 
-import { useClickOutside } from '../../hooks/useClickOutside';
 import { ModalContext } from './context';
 
 export const ModalContainer: FC = () => {
