@@ -35,13 +35,16 @@ export const TextUnitBadges: FC<TextUnitProps> = ({
               link: !noLinks ? getDocumentURL(datasetSlug, textUnit.document.id) : undefined,
             },
           ]),
-      ...(noCollectionBadge
+      ...(noCollectionBadge || !textUnit.collection
         ? []
         : [
             {
               label: translate('Collection'),
               value: textUnit.collection.label || textUnit.collection.id,
-              link: !noLinks ? getCollectionURL(datasetSlug, textUnit.collection.id) : undefined,
+              link:
+                !noLinks && textUnit.collection.id
+                  ? getCollectionURL(datasetSlug, textUnit.collection.id)
+                  : undefined,
             },
           ]),
     ],
@@ -51,8 +54,7 @@ export const TextUnitBadges: FC<TextUnitProps> = ({
       textUnit.source,
       textUnit.document.label,
       textUnit.document.id,
-      textUnit.collection.label,
-      textUnit.collection.id,
+      textUnit.collection,
       noLinks,
       datasetSlug,
       noDocumentBadge,

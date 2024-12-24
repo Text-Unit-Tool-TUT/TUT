@@ -8,8 +8,8 @@ import { getModelESMappings } from './elasticMappings';
 import { mediaManyToManyTableNames } from './mediaManyToMany';
 
 abstract class AbstractDataManager<
-  T extends { id: string; label: string } = { id: string; label: string },
-  ES extends { id: string; label: string } = T,
+  T extends { id: string; label?: string } = { id: string; label?: string },
+  ES extends { id: string; label?: string } = T,
 > {
   /**
    * Model name

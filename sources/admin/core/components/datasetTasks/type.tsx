@@ -1,4 +1,4 @@
-import { DataSetInDataTasks } from '../../../admin/pages/data-tasks';
+import { DataSet } from '../DatasetSelector';
 
 /**
  * Definition of an action
@@ -9,19 +9,19 @@ export type DatasetTaskType<ID = any, T = unknown> = {
   // Name of the action
   label: string;
   // A description of what the action does
-  description?: JSX.Element | ((dataset: DataSetInDataTasks) => JSX.Element);
+  description?: JSX.Element | ((dataset: DataSet) => JSX.Element);
   // Is a dangerous task ? (if true, we ask for a confirmation)
   isDangerous?: boolean;
   // If the task is disabled or not
-  isDisabled: (dataset: DataSetInDataTasks) => boolean;
+  isDisabled: (dataset: DataSet) => boolean;
   // The execution of the action
-  action: (dataset: DataSetInDataTasks) => Promise<T> | T;
+  action: (dataset: DataSet) => Promise<T> | T;
   // What to display in case of success data
-  parseSuccessData?: (dataset: DataSetInDataTasks, data: unknown) => JSX.Element;
+  parseSuccessData?: (dataset: DataSet, data: unknown) => JSX.Element;
   // What to display in case of in progress data
-  parseInProgressData?: (dataset: DataSetInDataTasks, data: unknown) => JSX.Element;
+  parseInProgressData?: (dataset: DataSet, data: unknown) => JSX.Element;
   // What to display in case of in progress data
-  parseErrorData?: (dataset: DataSetInDataTasks, data: unknown) => JSX.Element;
+  parseErrorData?: (dataset: DataSet, data: unknown) => JSX.Element;
   // Some options for success part, when displaying notice & toast
   opts?: {
     toast?: { title?: string; text?: string; tone?: 'positive' | 'negative' | 'warning' | 'help' };

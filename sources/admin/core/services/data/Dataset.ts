@@ -1,4 +1,3 @@
-import { file } from '@keystone-6/core/fields';
 import { cp, rm } from 'fs/promises';
 import { isArray, isNil, isString, merge, omit } from 'lodash';
 import xlsx from 'node-xlsx';
@@ -20,7 +19,7 @@ import {
   TEXTUNIT_FIELD_GENERATED,
 } from '../../types';
 import { taskInSeries } from '../../utils/async';
-import { folderExists, rename, saveBuffer, zipFolder } from '../../utils/filesystem';
+import { folderExists, saveBuffer, zipFolder } from '../../utils/filesystem';
 import { ElasticSearch } from '../db/Elasticsearch';
 import { Postgres } from '../db/Postgres';
 import { computeExtraFieldsFromOriginalFile } from '../tabularData/computeExtraFieldsFromOriginalFile';
@@ -83,7 +82,7 @@ export class DatasetManager {
     this.dataManagers = {
       Collection: this.collectionManager,
       Document: this.documentManager,
-      TextUnit: this.textunitManager,
+      TextUnit: this.textunitManager as AbstractDataManager,
       Source: this.sourceManager,
       Media: this.mediaManager,
     };

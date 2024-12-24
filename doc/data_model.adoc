@@ -3,7 +3,7 @@ These specifications are provisional. It might change in near future.
 
 Version: 2014-10-09
 
-=== Five concepts, five CSV files
+== Five concepts, five CSV files
 
 The dataset is structured with five main concepts:
 
@@ -17,7 +17,7 @@ For each concept, one CSV file describing corresponding data with mandatory colu
 
 The Media binary files are stored in separate files (see Media)
 
-=== Mandatory metadata
+== Mandatory metadata
 
 Those fields must be present as a column in the dataset.
 But only the fields marked as mandatory must have a value.
@@ -65,7 +65,7 @@ NOTE: FK: Foreign Key
 
 image::doc/data-model.svg[title="Data model schema"]
 
-=== Optional metadata
+== Optional metadata
 
 Optional column should include a type tag in format `column name:${type}([])?`.
 The order of the columns will be used for ordering filters in the search User interface.
@@ -89,7 +89,7 @@ Metadata possible types:
 If the column is date or datetime, the format in the CSV must follow the **ISO 8601** format.
 Exemple: 2024-03-08, 2024-03-08T13:26:44Z
 
-=== Physical format
+== Physical format
 
 Concretely TUT dataset must be a zip archive.
 It must contain tabular data and media binary files.
@@ -105,3 +105,28 @@ For instance, you could create a `images` folder and add a `image1.png` in it.
 The zip file must contain this `images` folder and the media table must contain a line where `filepath` value is `images/image1.png`.
 
 Tut does not yet support CSV nor tar.gz archive formats.
+
+== Development types definition
+
+Data model is in someway stores in postgres (ie. prisma), the admin graphql API (ie. keystone), the admin typescript, server (ie. typescript & openAPI), elasticsearch and in the client (ie. react).
+
+So we need a way to sync the data model between all those parts.
+
+* Prisma & graphQL API is already in sync by keystone.
+* The client is using openAPI to sync its type with the server.
+* Server is using the package `@tut/admin` to sync its type with the admin (and mainly uses the ES ones)
+* Admin declares its type in the `core/types` file.
+
+The admin is responsible to : 
+- Generate the keystone datamodel. You can check the file `./schema.ts` with the call to `getDatasetTasksFields`. Then keystone will use it for its prisma & graphql schema.
+- Generate the ES indices and indexing the data. You can check the `elasticMapping.ts` file and the `AbstractDataManager` class which takes two Attributs: the dataset model and the one for ES.
+- optional: generate a zipped dataset from a CSV
+
+Elastic types are differents than the prisma ones, because we inline some foreign data. 
+For example on a textUnit we inline the collection, document, source and media.
+
+To summarize : 
+- all types come from the `admin` and are  sync with the other parts 
+- if you want to modify the data model, you should do it in the `admin` in `core/types`, `elasticMapping.ts` and `schema.ts` files, and then apply the changes to the other parts.
+
+

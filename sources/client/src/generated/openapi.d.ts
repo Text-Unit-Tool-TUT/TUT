@@ -62,12 +62,12 @@ export interface components {
     /** @description From T, pick a set of properties whose keys are in the union K */
     "Pick_TextUnit.Exclude_keyofTextUnit.document-or-collection-or-source-or-medias-or-parent__": {
       id: string;
-      label: string;
+      label?: string;
       content: string;
-      vector: number[];
+      vector?: number[];
       tags: string[];
       /** Format: double */
-      indexInDocument: number;
+      indexInDocument?: number;
     };
     /** @description Construct a type with the properties of T except for those in type K. */
     "Omit_TextUnit.document-or-collection-or-source-or-medias-or-parent_": components["schemas"]["Pick_TextUnit.Exclude_keyofTextUnit.document-or-collection-or-source-or-medias-or-parent__"];
@@ -105,16 +105,16 @@ export interface components {
     WithExtraFields_Media_: components["schemas"]["Media"] & components["schemas"]["Record_Exclude_string.keyofMedia_.ProcessedDataTypes_"];
     TextUnit: {
       id: string;
-      label: string;
+      label?: string;
       content: string;
-      vector: number[];
+      vector?: number[];
       document: string;
       source: string;
       parent: string;
       medias: string[];
       tags: string[];
       /** Format: double */
-      indexInDocument: number;
+      indexInDocument?: number;
     };
     /** @description Construct a type with a set of properties K of type T */
     "Record_Exclude_string.keyofTextUnit_.ProcessedDataTypes_": Record<string, never>;
@@ -123,7 +123,7 @@ export interface components {
       parent?: components["schemas"]["WithExtraFields_TextUnit_"];
       medias: components["schemas"]["WithExtraFields_Media_"][];
       source?: components["schemas"]["WithExtraFields_Source_"];
-      collection: components["schemas"]["WithExtraFields_Collection_"];
+      collection?: components["schemas"]["WithExtraFields_Collection_"];
       document: components["schemas"]["WithExtraFields_Document_"];
     };
     NumberFilter: {
@@ -182,7 +182,7 @@ export interface components {
     "Omit_Document.collection-or-medias_": components["schemas"]["Pick_Document.Exclude_keyofDocument.collection-or-medias__"];
     DocumentEs: components["schemas"]["Omit_Document.collection-or-medias_"] & {
       medias: components["schemas"]["WithExtraFields_Media_"][];
-      collection: components["schemas"]["WithExtraFields_Collection_"];
+      collection?: components["schemas"]["WithExtraFields_Collection_"];
     };
     FullDocument: {
       document: components["schemas"]["DocumentEs"];

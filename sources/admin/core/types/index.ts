@@ -1,3 +1,5 @@
+import { values } from 'lodash';
+
 export * from './gql';
 export * from './gql/graphql';
 
@@ -65,15 +67,15 @@ export interface Document {
 
 export interface TextUnit {
   id: string;
-  label: string;
+  label?: string;
   content: string;
-  vector: number[];
+  vector?: number[];
   document: string;
   source: string;
   parent: string;
   medias: string[];
   tags: string[];
-  indexInDocument: number;
+  indexInDocument?: number;
 }
 
 export type WithExtraFields<T> = T & Record<Exclude<string, keyof T>, ProcessedDataTypes>;
@@ -95,14 +97,14 @@ export type TextUnitEs = Omit<
   'document' | 'collection' | 'source' | 'medias' | 'parent'
 > & {
   document: WithExtraFields<Document>;
-  collection: WithExtraFields<Collection>;
+  collection?: WithExtraFields<Collection>;
   source?: WithExtraFields<Source>;
   medias: WithExtraFields<Media>[];
   parent?: WithExtraFields<TextUnit>;
 };
 
 export type DocumentEs = Omit<Document, 'collection' | 'medias'> & {
-  collection: WithExtraFields<Collection>;
+  collection?: WithExtraFields<Collection>;
   medias: WithExtraFields<Media>[];
 };
 
@@ -160,26 +162,6 @@ export const MODEL_NAMES = ['Media', 'Collection', 'Source', 'Document', 'TextUn
 export const MODEL_NAMES_STR = MODEL_NAMES as unknown as string[];
 export type ModelNameType = (typeof MODEL_NAMES)[number]; //TODO: mode models
 
-// Original Data Mandatory Headers
-export const MANDATORY_MODEL_FIELDS: Record<ModelNameType, string[]> = {
-  TextUnit: [
-    'id',
-    'label',
-    'content',
-    'tags',
-    'indexInDocument',
-    // those Foreign Key fields will be renamed without the '_id' suffix to meet Keystone schema
-    'document_id',
-    'source_id',
-    'parent_id',
-    'media_ids',
-  ],
-  Document: ['id', 'collection_id', 'label', 'media_ids'],
-  Collection: ['id', 'label', 'media_ids'],
-  Source: ['id', 'label', 'media_ids'],
-  Media: ['id', 'label', 'alt', 'filepath', 'type'],
-};
-
 export type ColumnDef = { dbName: string; exportName: string };
 export const TEXTUNIT_FIELD_GENERATED: Array<ColumnDef & { field: FieldType }> = [
   { dbName: 'vector', exportName: 'vector:json', field: { type: 'json' } },
@@ -191,3 +173,175 @@ export const TEXTUNIT_FIELD_GENERATED: Array<ColumnDef & { field: FieldType }> =
     field: { type: 'float' },
   },
 ];
+
+//
+// Types for Dataprep fields
+// ~~~~~~~~~~~~~~~~~~~~~~~~
+//
+interface DataprepFieldTypeGeneric {
+  id: string;
+  // if defined, then the field is a multi value field
+  separator?: string;
+  optional?: boolean;
+}
+interface DataprepFieldString extends DataprepFieldTypeGeneric {
+  type: 'text';
+}
+interface DataprepFieldInteger extends DataprepFieldTypeGeneric {
+  type: 'integer';
+}
+interface DataprepFieldFloat extends DataprepFieldTypeGeneric {
+  type: 'float';
+}
+interface DataprepFieldBoolean extends DataprepFieldTypeGeneric {
+  type: 'boolean';
+}
+interface DataprepFieldDate extends DataprepFieldTypeGeneric {
+  type: 'date';
+  format: string;
+}
+interface DataprepFieldDatetime extends DataprepFieldTypeGeneric {
+  type: 'datetime';
+  format: string;
+}
+interface DataprepFieldKeywords extends DataprepFieldTypeGeneric {
+  type: 'content';
+}
+interface DataprepFieldUrl extends DataprepFieldTypeGeneric {
+  type: 'url';
+}
+
+export type DataprepFieldType =
+  | DataprepFieldBoolean
+  | DataprepFieldString
+  | DataprepFieldDate
+  | DataprepFieldDatetime
+  | DataprepFieldInteger
+  | DataprepFieldFloat
+  | DataprepFieldKeywords
+  | DataprepFieldUrl;
+
+export type Option<T> = { value: T; label: string };
+export const FIELD_TYPE_OPTIONS_INDEX: Record<
+  DataprepFieldType['type'],
+  Option<DataprepFieldType['type']>
+> = {
+  text: { value: 'text', label: 'Strings' },
+  content: { value: 'content', label: 'Text content' },
+  url: { value: 'url', label: 'Hypertext links' },
+  datetime: { value: 'datetime', label: 'Dates with time' },
+  date: { value: 'date', label: 'Dates' },
+  float: { value: 'float', label: 'Float numbers' },
+  integer: { value: 'integer', label: 'Integers' },
+  boolean: { value: 'boolean', label: 'Booleans' },
+};
+
+export const FIELD_TYPE_OPTIONS = values(FIELD_TYPE_OPTIONS_INDEX);
+
+export const DEFAULT_FIELD_OPTIONS: Record<DataprepFieldType['type'], DataprepFieldType> = {
+  boolean: { id: '', type: 'boolean' },
+  text: { id: '', type: 'text' },
+  content: { id: '', type: 'content' },
+  datetime: { id: '', type: 'date', format: 'dd-MMM-yyyy hh:mm:ss' },
+  date: { id: '', type: 'date', format: 'dd-MMM-yyyy' },
+  float: { id: '', type: 'float' },
+  integer: { id: '', type: 'integer' },
+  url: { id: '', type: 'url' },
+};
+
+export type ModelTypeDefinition = {
+  id: ModelNameType;
+  label: string;
+  optional: boolean;
+  fields: Array<DataprepFieldType>;
+  foreignFields?: Array<DataprepFieldType>;
+};
+
+export const TUT_MODELS: ModelTypeDefinition[] = [
+  {
+    id: 'TextUnit',
+    label: 'Text Unit',
+    optional: false,
+    fields: [
+      { id: 'id', type: 'text', optional: false },
+      { id: 'content', type: 'content', optional: false },
+      { id: 'label', type: 'text', optional: true },
+      { id: 'indexInDocument', type: 'integer', optional: true },
+      { id: 'tags', type: 'text', optional: true, separator: '|' },
+    ],
+    foreignFields: [
+      { id: 'parent_id', type: 'text', optional: true },
+      { id: 'document_id', type: 'text', optional: false },
+      { id: 'source_id', type: 'text', optional: true },
+      { id: 'media_ids', type: 'text', optional: true, separator: '|' },
+    ],
+  },
+  {
+    id: 'Document',
+    label: 'Document',
+    optional: false,
+    fields: [
+      { id: 'id', type: 'text', optional: false },
+      { id: 'label', type: 'text', optional: true },
+    ],
+    foreignFields: [
+      { id: 'collection_id', type: 'text', optional: true },
+      { id: 'media_ids', type: 'text', optional: true, separator: '|' },
+    ],
+  },
+  {
+    id: 'Collection',
+    label: 'Collection',
+    optional: true,
+    fields: [
+      { id: 'id', type: 'text', optional: false },
+      { id: 'label', type: 'text', optional: true },
+    ],
+  },
+  {
+    id: 'Source',
+    label: 'Source',
+    optional: true,
+    fields: [
+      { id: 'id', type: 'text', optional: false },
+      { id: 'label', type: 'text', optional: true },
+    ],
+    foreignFields: [{ id: 'media_ids', type: 'text', optional: true, separator: '|' }],
+  },
+  {
+    id: 'Media',
+    label: 'Media',
+    optional: true,
+    fields: [
+      { id: 'id', type: 'text', optional: false },
+      { id: 'label', type: 'text', optional: false },
+      { id: 'filepath', type: 'text', optional: false },
+    ],
+  },
+];
+
+export type DocumentCsv = Document;
+export type CollectionCsv = Collection;
+export type SourceCsv = Source;
+export type MediaCsv = Media;
+export type TextUnitCsv = Omit<TextUnit, 'vector' | 'document' | 'source' | 'parent' | 'medias'> & {
+  document_id: string;
+  parent_id?: string;
+  source_id?: string;
+  media_ids?: string[];
+};
+
+function getMandatoryFields(modelDef: ModelTypeDefinition): string[] {
+  return [
+    ...(modelDef.fields.map((f) => f.id) ?? []),
+    ...(modelDef.foreignFields?.map((f) => f.id) ?? []),
+  ];
+}
+// Original Data Mandatory Headers
+export const MANDATORY_MODEL_FIELDS: Record<ModelNameType, string[]> = {
+  TextUnit: getMandatoryFields(TUT_MODELS.find((m) => m.id === 'TextUnit')!),
+  Document: getMandatoryFields(TUT_MODELS.find((m) => m.id === 'Document')!),
+  Collection: getMandatoryFields(TUT_MODELS.find((m) => m.id === 'Collection')!),
+  Source: getMandatoryFields(TUT_MODELS.find((m) => m.id === 'Source')!),
+  Media: getMandatoryFields(TUT_MODELS.find((m) => m.id === 'Media')!),
+};

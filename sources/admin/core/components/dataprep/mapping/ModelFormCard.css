@@ -1,0 +1,11 @@
+.card-group>.card.entity {
+    border: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color);
+}
+
+.card-group>.card.entity.filled {
+    border: 1px solid #000;
+}
+
+.card-group>.card.entity.error {
+    border: 1px solid var(--bs-danger);
+}

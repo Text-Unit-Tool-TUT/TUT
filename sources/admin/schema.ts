@@ -19,7 +19,7 @@ import GraphQLJSON from 'graphql-type-json';
 import { omit, toPairs } from 'lodash';
 
 import { isAnyAdmin, isServerAdmin } from './core/auth';
-import { getDatasetTasksField } from './core/components/datasetTasks/utils';
+import { getDatasetTasksFields } from './core/components/datasetTasks/utils';
 import { generateDataSetsSchemas } from './core/schema.dataset';
 import dataSetManager from './core/services/data/Dataset';
 import { DataSet, DataSetInSession } from './core/types';
@@ -135,7 +135,7 @@ export const lists: Lists = {
       }),
       isPublic: checkbox({ defaultValue: true }),
       originalData: file({ storage: 'originalData' }),
-      ...getDatasetTasksField(),
+      ...getDatasetTasksFields(),
       extraFieldsSchema: json({
         ui: {
           ...readOnlyFieldUI,

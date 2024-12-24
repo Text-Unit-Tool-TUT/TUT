@@ -3,7 +3,7 @@ import { json, select } from '@keystone-6/core/fields';
 import { BaseListTypeInfo } from '@keystone-6/core/types';
 import { isArray, isObject } from 'lodash';
 
-import { DataSetInDataTasks } from '../../../admin/pages/data-tasks';
+import { DataSet } from '../../../core/components/DatasetSelector';
 import { hiddenFieldUI } from '../../utils/ui';
 import { datasetTasks } from './collection';
 import { DatasetTaskType, TaskStatusEnum } from './type';
@@ -28,7 +28,7 @@ const defaultTaskField = {
 /**
  * Produce the keystone schema fields for the given dataset task list.
  */
-export function getDatasetTasksField(): BaseFields<BaseListTypeInfo> {
+export function getDatasetTasksFields(): BaseFields<BaseListTypeInfo> {
   return datasetTasks.reduce(
     (acc, curr) => ({
       ...acc,
@@ -106,7 +106,7 @@ export function isJson(str: string): boolean {
  * If the data parameter is omitted, we take the data in the `dataset.taskLogs[task.id]`.
  */
 export function getTaskNoteByStatus<T = any>(
-  dataset: DataSetInDataTasks,
+  dataset: DataSet,
   task: DatasetTaskType,
   status: TaskStatusEnum,
   data?: T,

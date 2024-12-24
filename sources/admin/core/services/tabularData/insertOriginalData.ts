@@ -14,6 +14,9 @@ import { taskInSeries } from '../../utils/async';
 import { castFieldKey, castFieldValue } from './dataSetFields';
 import { extractMediaFile, readOriginalFile } from './readOriginalFile';
 
+function isNillOrEmpty(value: unknown): boolean {
+  return isNil(value) || `${value}`.trim() === '';
+}
 export async function insertOriginalDataFile(
   datasetId: string,
   extraFields: ExtraFieldSchema,
@@ -51,8 +54,14 @@ export async function insertOriginalDataFile(
         }> = [];
         await taskInSeries(
           sheet.map((row, rowIndex) => async () => {
+            // if row is empty, skip
+            if (Object.keys(row).every((key) => isNillOrEmpty(row[key]))) return;
+
+            // log the progress
             if (rowIndex % 100 === 0)
               logProgress(`Importing ${rowIndex} on ${sheet.length} ${modelName}s ...`);
+
+            // insert the item
             const dataToInsert = fromPairs(
               toPairs(row)
                 .map(([key, value]): [string, ProcessedDataTypes] | null => {
@@ -60,13 +69,13 @@ export async function insertOriginalDataFile(
                   if (MANDATORY_MODEL_FIELDS[modelName].includes(key)) {
                     switch (key) {
                       case 'source_id':
-                        return ['source', isNil(value) ? null : `${value}`];
+                        return ['source', isNillOrEmpty(value) ? null : `${value}`];
                       case 'document_id':
-                        return ['document', isNil(value) ? null : `${value}`];
+                        return ['document', isNillOrEmpty(value) ? null : `${value}`];
                       case 'collection_id':
-                        return ['collection', isNil(value) ? null : `${value}`];
+                        return ['collection', isNillOrEmpty(value) ? null : `${value}`];
                       case 'parent_id':
-                        return ['parent', isNil(value) ? null : `${value}`];
+                        return ['parent', isNillOrEmpty(value) ? null : `${value}`];
                       case 'media_ids':
                         return [
                           'medias',
@@ -95,7 +104,7 @@ export async function insertOriginalDataFile(
                           ),
                         ];
                       default:
-                        return [key, isNil(value) ? null : `${value}`];
+                        return [key, isNillOrEmpty(value) ? null : `${value}`];
                     }
                   }
                   const extraField = castFieldKey(key);

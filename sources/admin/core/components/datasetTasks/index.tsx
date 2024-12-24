@@ -3,14 +3,14 @@ import { Stack } from '@keystone-ui/core';
 import { useToasts } from '@keystone-ui/toast';
 import { FC, useCallback, useEffect, useState } from 'react';
 
-import { DataSetInDataTasks } from '../../../admin/pages/data-tasks';
 import { DataSetImportLogQuery, DataSetImportLogQueryVariables } from '../../types';
+import { DataSet } from '../DatasetSelector';
 import { Loader } from '../Loader';
 import { datasetTasks } from './collection';
 import './style.css';
 import { DatasetTask } from './task';
 
-export const ImportOriginalData: FC<{ dataSet: DataSetInDataTasks }> = ({ dataSet }) => {
+export const ImportOriginalData: FC<{ dataSet: DataSet }> = ({ dataSet }) => {
   const [isKeystoneReady, setKeystoneReady] = useState(true);
   const { addToast } = useToasts();
 

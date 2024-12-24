@@ -6,7 +6,7 @@ import { useToasts } from '@keystone-ui/toast';
 import { isFunction } from 'lodash';
 import { FC, useCallback, useMemo, useState } from 'react';
 
-import { DataSetInDataTasks } from '../../../admin/pages/data-tasks';
+import { DataSet } from '../DatasetSelector';
 import { DatasetTaskType, TaskStatusEnum } from './type';
 import { getTaskNoteByStatus } from './utils';
 
@@ -30,10 +30,7 @@ const TaskStatus: FC<{ status?: string }> = ({ status }) => {
 /**
  * Main component
  */
-export const DatasetTask: FC<{ dataset: DataSetInDataTasks; task: DatasetTaskType }> = ({
-  dataset,
-  task,
-}) => {
+export const DatasetTask: FC<{ dataset: DataSet; task: DatasetTaskType }> = ({ dataset, task }) => {
   const { addToast } = useToasts();
   const [loading, setLoading] = useState(false);
   const [isConfirmationOpened, setConfirmationOpened] = useState(false);

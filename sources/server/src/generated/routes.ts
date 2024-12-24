@@ -23,7 +23,7 @@ import type { Request as ExRequest, Response as ExResponse, RequestHandler, Rout
 const models: TsoaRoute.Models = {
     "Pick_TextUnit.Exclude_keyofTextUnit.document-or-collection-or-source-or-medias-or-parent__": {
         "dataType": "refAlias",
-        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"id":{"dataType":"string","required":true},"label":{"dataType":"string","required":true},"content":{"dataType":"string","required":true},"vector":{"dataType":"array","array":{"dataType":"double"},"required":true},"tags":{"dataType":"array","array":{"dataType":"string"},"required":true},"indexInDocument":{"dataType":"double","required":true}},"validators":{}},
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"id":{"dataType":"string","required":true},"label":{"dataType":"string"},"content":{"dataType":"string","required":true},"vector":{"dataType":"array","array":{"dataType":"double"}},"tags":{"dataType":"array","array":{"dataType":"string"},"required":true},"indexInDocument":{"dataType":"double"}},"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "Omit_TextUnit.document-or-collection-or-source-or-medias-or-parent_": {
@@ -115,15 +115,15 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "id": {"dataType":"string","required":true},
-            "label": {"dataType":"string","required":true},
+            "label": {"dataType":"string"},
             "content": {"dataType":"string","required":true},
-            "vector": {"dataType":"array","array":{"dataType":"double"},"required":true},
+            "vector": {"dataType":"array","array":{"dataType":"double"}},
             "document": {"dataType":"string","required":true},
             "source": {"dataType":"string","required":true},
             "parent": {"dataType":"string","required":true},
             "medias": {"dataType":"array","array":{"dataType":"string"},"required":true},
             "tags": {"dataType":"array","array":{"dataType":"string"},"required":true},
-            "indexInDocument": {"dataType":"double","required":true},
+            "indexInDocument": {"dataType":"double"},
         },
         "additionalProperties": false,
     },
@@ -140,7 +140,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TextUnitEs": {
         "dataType": "refAlias",
-        "type": {"dataType":"intersection","subSchemas":[{"ref":"Omit_TextUnit.document-or-collection-or-source-or-medias-or-parent_"},{"dataType":"nestedObjectLiteral","nestedProperties":{"parent":{"ref":"WithExtraFields_TextUnit_"},"medias":{"dataType":"array","array":{"dataType":"refAlias","ref":"WithExtraFields_Media_"},"required":true},"source":{"ref":"WithExtraFields_Source_"},"collection":{"ref":"WithExtraFields_Collection_","required":true},"document":{"ref":"WithExtraFields_Document_","required":true}}}],"validators":{}},
+        "type": {"dataType":"intersection","subSchemas":[{"ref":"Omit_TextUnit.document-or-collection-or-source-or-medias-or-parent_"},{"dataType":"nestedObjectLiteral","nestedProperties":{"parent":{"ref":"WithExtraFields_TextUnit_"},"medias":{"dataType":"array","array":{"dataType":"refAlias","ref":"WithExtraFields_Media_"},"required":true},"source":{"ref":"WithExtraFields_Source_"},"collection":{"ref":"WithExtraFields_Collection_"},"document":{"ref":"WithExtraFields_Document_","required":true}}}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "NumberFilter": {
@@ -200,7 +200,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "DocumentEs": {
         "dataType": "refAlias",
-        "type": {"dataType":"intersection","subSchemas":[{"ref":"Omit_Document.collection-or-medias_"},{"dataType":"nestedObjectLiteral","nestedProperties":{"medias":{"dataType":"array","array":{"dataType":"refAlias","ref":"WithExtraFields_Media_"},"required":true},"collection":{"ref":"WithExtraFields_Collection_","required":true}}}],"validators":{}},
+        "type": {"dataType":"intersection","subSchemas":[{"ref":"Omit_Document.collection-or-medias_"},{"dataType":"nestedObjectLiteral","nestedProperties":{"medias":{"dataType":"array","array":{"dataType":"refAlias","ref":"WithExtraFields_Media_"},"required":true},"collection":{"ref":"WithExtraFields_Collection_"}}}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "FullDocument": {
