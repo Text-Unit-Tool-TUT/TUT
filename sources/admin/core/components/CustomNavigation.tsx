@@ -5,9 +5,9 @@ export function CustomNavigation({ lists, authenticatedItem }: NavigationProps) 
   return (
     <NavigationContainer authenticatedItem={authenticatedItem}>
       <NavItem href="/">Dashboard</NavItem>
-      <NavItem href="/table-to-tut">Dataprep</NavItem>
       <NavItem href="/data-tasks">Tasks</NavItem>
       <ListNavItems lists={lists} />
+      <NavItem href="/table-to-tut">Prepare CSV</NavItem>
     </NavigationContainer>
   );
 }
