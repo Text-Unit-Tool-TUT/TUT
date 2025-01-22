@@ -33,6 +33,7 @@ export const AddFieldModal: FC<AddFieldModalProps> = ({ fields, entity, onSubmit
       <form
         onSubmit={(e) => {
           e.preventDefault();
+          e.stopPropagation();
           if (field) onSubmit(field);
         }}
       >
