@@ -94,7 +94,7 @@ export const MappingForm: FC<MappingFormProps> = ({ fields, mapping, onSubmit })
       </div>
 
       <div className="card-group gap-3">
-        {TUT_MODELS.map((entity) => (
+        {TUT_MODELS.filter((t) => t.id !== 'Media').map((entity) => (
           <ModelFormCard
             key={entity.id}
             entity={entity}
