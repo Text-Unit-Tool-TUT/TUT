@@ -3,6 +3,7 @@ import { useToasts } from '@keystone-ui/toast';
 import { parse } from 'papaparse';
 import { FC, useCallback, useState } from 'react';
 import { FileWithPath, useDropzone } from 'react-dropzone';
+import { FaRegTrashAlt } from 'react-icons/fa';
 
 async function checkFileHeaders(files: readonly FileWithPath[]): Promise<undefined> {
   const headers = await Promise.all(
@@ -102,8 +103,20 @@ export const UploadForm: FC<{
         {draftFiles.length > 0 && (
           <ul>
             {draftFiles.map((file: FileWithPath) => (
-              <li key={file.path}>
-                {file.name} - {file.size} bytes
+              <li key={file.path} className="d-flex align-items-center">
+                <span>
+                  {file.name} - {file.size} bytes{' '}
+                </span>
+                <button
+                  className="btn btn-link text-danger"
+                  title="Remove file"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setDraftFiles((prev) => prev.filter((f) => f.path !== file.path));
+                  }}
+                >
+                  <FaRegTrashAlt size={'1.2em'} />
+                </button>
               </li>
             ))}
           </ul>
