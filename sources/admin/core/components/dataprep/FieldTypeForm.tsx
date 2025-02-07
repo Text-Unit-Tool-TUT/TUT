@@ -22,13 +22,51 @@ const FieldInput: FC<{
       <div className="card h-100">
         <div className="card-body small">
           <h5 className="card-title">
-            <strong>{field.id}</strong>
+            {field.id === '' ? (
+              <span className="fst-italic">empty</span>
+            ) : (
+              <strong>{field.id}</strong>
+            )}
           </h5>
 
           <div className="row mb-2">
             <fieldset className="col-7">
               <label htmlFor={`field-${field.id}-type`} className="form-label">
-                Field type
+                Field type{' '}
+                <Tooltip attachment={['bottom', 'center']} targetAttachment={['top', 'center']}>
+                  <MdHelp />
+                  <div>
+                    <ul className="list-unstyled text-start fst-italic">
+                      <li>
+                        <strong>Strings:</strong> filterable values by select and exact match. Used
+                        for IDs.
+                      </li>
+                      <li>
+                        <strong>Text content:</strong> text content searchable as text but not
+                        filterable. Mainly used for text unit.
+                      </li>
+                      <li>
+                        <strong>Hyperlinks:</strong> will be rendered as links, are searchable but
+                        not filterable
+                      </li>
+                      <li>
+                        <strong>Integers:</strong> filterable values by range filtering
+                      </li>
+                      <li>
+                        <strong>Floats:</strong> filterable values by range filtering
+                      </li>
+                      <li>
+                        <strong>Booleans:</strong> filterable values
+                      </li>
+                      <li>
+                        <strong>Dates:</strong> filterable values by range filtering
+                      </li>
+                      <li>
+                        <strong>Dates with time:</strong> filterable values by range filtering
+                      </li>
+                    </ul>
+                  </div>
+                </Tooltip>
               </label>
               <Select
                 id={`field-${field.id}-type`}

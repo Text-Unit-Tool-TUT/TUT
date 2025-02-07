@@ -28,7 +28,7 @@ function getFieldOptions(
       }
       return field.type === f.type;
     })
-    .map((f) => ({ label: f.id, value: f.id }));
+    .map((f) => ({ label: f.id === '' ? '<empty>' : f.id, value: f.id }));
 }
 
 interface ModelCardProps extends Pick<TableToTUTState, 'fields'> {
@@ -57,7 +57,7 @@ export const ModelFormCard: FC<ModelCardProps> = ({
       ...Array.from(additionalFields).map((name) => ({
         id: name,
         optional: true,
-        type: 'additional' as 'additional',
+        type: 'additional' as const,
       })),
     ];
   }, [additionalFields, entity.fields]);

@@ -46,7 +46,9 @@ export const MappingForm: FC<MappingFormProps> = ({ fields, mapping, onSubmit })
         usedField.add(field);
       });
     });
-    const availableFields = new Set(fields.map((field) => field.id));
+    const availableFields = new Set(
+      fields.map((field) => (field.id === '' ? '<empty>' : field.id)),
+    );
     setUnusedFields(new Set(Array.from(availableFields).filter((f) => !usedField.has(f))));
   }, [draftMapping, fields]);
 
