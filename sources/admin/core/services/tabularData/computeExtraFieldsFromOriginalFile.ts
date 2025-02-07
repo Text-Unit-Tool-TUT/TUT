@@ -57,7 +57,7 @@ export const computeExtraFieldsFromOriginalFile = async (dataFileName: string) =
           extraFields.forEach((ef) => {
             // parse extraField
             try {
-              const extraField = castFieldKey(ef);
+              const extraField = castFieldKey(ef, MANDATORY_MODEL_FIELDS[model_name]);
               report.extraFields[model_name][extraField.fieldName] = extraField.fieldType;
             } catch (error) {
               if (error instanceof Error)

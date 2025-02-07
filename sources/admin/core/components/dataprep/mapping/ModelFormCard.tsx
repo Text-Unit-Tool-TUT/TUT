@@ -111,6 +111,7 @@ export const ModelFormCard: FC<ModelCardProps> = ({
                         const list = Array.from(prev).filter((f) => f !== field.id);
                         return new Set(list);
                       });
+                      onChange(entity.id, field.id, null);
                     }}
                   >
                     <GoTrash />
@@ -125,6 +126,8 @@ export const ModelFormCard: FC<ModelCardProps> = ({
           <button
             type="button"
             className="btn btn-sm btn-success"
+            title={'Add an extra field'}
+            disabled={unused.size === 0}
             onClick={() => setOpenAddField(true)}
           >
             <GoPlusCircle size="1.5em" className="me-1" />

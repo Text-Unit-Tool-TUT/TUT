@@ -54,7 +54,7 @@ export default function Table2TUT() {
           ...state,
           step: 'types',
           files: files.map((file) => file),
-          fields,
+          fields: fields.filter((f) => f.id !== ''),
         }));
       } finally {
         setLoading(false);

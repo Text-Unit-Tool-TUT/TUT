@@ -77,11 +77,16 @@ export function castFieldValue(value: unknown, spec: FieldType): ProcessedDataTy
   return isNil(result) ? null : result;
 }
 
-export function castFieldKey(key: string): { fieldName: string; fieldType: FieldType } {
+export function castFieldKey(
+  key: string,
+  forbiddenNames?: string[],
+): { fieldName: string; fieldType: FieldType } {
   // parse extraField type
   const r = key.match(/^(.*?):(.*?)(\[\])?$/);
   if (r) {
     const [, fieldname, fieldType, fieldIsMultiple] = r;
+    if (forbiddenNames && forbiddenNames.includes(slugify(fieldname)))
+      throw new Error(`Extra field can't be named ${fieldname}, it is a reserved name`);
     if (EXTRA_FIELD_TYPES_STR.includes(fieldType)) {
       return {
         fieldName: slugify(fieldname),
@@ -92,6 +97,9 @@ export function castFieldKey(key: string): { fieldName: string; fieldType: Field
       };
     }
   }
+
+  if (forbiddenNames && forbiddenNames.includes(slugify(key)))
+    throw new Error(`Extra field can't be named ${key}, it is a reserved name`);
   return {
     fieldName: slugify(key),
     fieldType: {
