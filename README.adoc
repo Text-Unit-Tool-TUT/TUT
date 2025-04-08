@@ -1,6 +1,5 @@
-
-
 = TUT
+:toc:
 
 A web platform to analyze datasets of verbatim through embeddings and visual exploration.
 
@@ -11,14 +10,16 @@ A web platform to analyze datasets of verbatim through embeddings and visual exp
 - https://www.man.dtu.dk/om-instituttet/organisation/divisioner/technology-and-business-studies/human-centred-innovation[ECHO Lab, Technical University of Denmark]
 - https://agora.as/en/home/[Agora]
 
-== How to use?
-
-_Deployment instructions to be written._
-
 == Data model
 
-include::{docdir}/doc/data_model.adoc[]
+include::./doc/data_model.adoc[leveloffset=+2]
 
-== Infrastructure
+== Import workflow
 
-image::{docdir}/doc/import-workflow.svg[Import workflow]
+image::./doc/import-workflow.svg[Import workflow]
+
+== Server 
+
+include::./doc/installation.adoc[leveloffset=+2]
+
+include::./doc/backup.adoc[leveloffset=+2]
