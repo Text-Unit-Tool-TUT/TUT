@@ -293,7 +293,7 @@ $> pm2 start server.js --name api
 
 ```bash
 $> cd /op/tut/project/sources/admin
-$> npm start
+$> pm2 start "npm run start:task" --name keystone
 ```
 
 * Create systemd script for **pm2**
@@ -310,7 +310,7 @@ $> sudo snap install --classic certbot
 $> sudo ln -s /snap/bin/certbot /usr/bin/certbot
 ```
 
-* Create the file `/etc/nginx/site-available/tut` with this content :
+* Create the file `/etc/nginx/sites-available/tut` with this content :
 
 ```bash
 upstream elasticsearch {
