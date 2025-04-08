@@ -118,6 +118,7 @@ export class DatasetsService {
 
       // if private and no user => 401
       if (!user) throw Boom.unauthorized();
+
       // if user is not linked to a dataset and it's not an admin => 403
       if (!user.datasets.map((d) => d.id).includes(dataset.id) && user.role !== 'serverAdmin')
         throw Boom.forbidden();
@@ -128,9 +129,9 @@ export class DatasetsService {
         if (userAclLevel > neededAclLevel) throw Boom.forbidden();
       }
     } else {
-      const user = await this.user.whoami(token);
-      if (!user) throw Boom.unauthorized();
       if (role) {
+        const user = await this.user.whoami(token);
+        if (!user) throw Boom.unauthorized();
         const neededAclLevel = USER_ROLES.indexOf(role) || USER_ROLES.length;
         const userAclLevel = USER_ROLES.findIndex((r) => r === user.role);
         if (userAclLevel > neededAclLevel) throw Boom.forbidden();
