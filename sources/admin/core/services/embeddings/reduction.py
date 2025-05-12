@@ -173,13 +173,6 @@ def reduce_dimensions(dataSet_id):
                         ),
                     )
 
-                    # store temporary model exploration
-                    umap.plot.output_file(
-                        f"{data_folder}/media/{dataSet_id}/umap_plot.html"
-                    )
-                    p = umap.plot.interactive(mapper, clusterer.labels_)
-                    save(p)
-
                     set_task_status(
                         connection, dataSet_id, "taskReductionClustering", "success", ""
                     )

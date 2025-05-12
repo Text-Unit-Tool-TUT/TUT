@@ -128,16 +128,6 @@ export const datasetTasks = [
       const resp = await axios.get(`/admin/api/rest/embeddings-reduce/${dataset.id}`);
       return resp.data;
     },
-    parseSuccessData: (dataset, _d) => {
-      return (
-        <IFrame
-          width="100%"
-          height="500px"
-          hideOnError={true}
-          src={`/data/media/${dataset.id}/umap_plot.html`}
-        />
-      );
-    },
   } as DatasetTaskType<'taskReductionClustering', any>,
   {
     id: 'taskIndexation',
