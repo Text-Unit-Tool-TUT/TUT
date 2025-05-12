@@ -3,6 +3,7 @@ import { config } from '@keystone-6/core';
 // authentication is configured separately here too, but you might move this elsewhere
 // when you write your list-level access control functions, as they typically rely on session data
 import { initializeAdminUser, session, withAuth } from './core/auth';
+import { config as appConfig } from './core/config';
 import { hasRestAPIAccess } from './core/rest/checkAuth';
 import { checkOriginalData } from './core/rest/checkOriginalData';
 import { generateEmbeddings, getEmbeddingsProcessStatus } from './core/rest/embeddings';
@@ -11,6 +12,7 @@ import { importOriginalData } from './core/rest/import';
 import { indexDataSet } from './core/rest/indexDataSet';
 import { reduceEmbeddings } from './core/rest/reduction';
 import { resetDataSet } from './core/rest/reset';
+import dataSetManager from './core/services/data/Dataset';
 import { extendGraphqlSchema, lists } from './schema';
 // to keep this file tidy, we define our schema in a different file
 import type { Context } from '.keystone/types';
@@ -22,7 +24,23 @@ export default withAuth(
       url: process.env.POSTGRES_URL || 'postgres://postgres:postgres@localhost:5432/keystone',
       enableLogging: true,
       onConnect: async (context: Context) => {
+        // init admin user
         await initializeAdminUser(context);
+
+        // if private dataset only, check that all datasets are private
+        // otherwise, set all datasets to private
+        if (appConfig.onlyPrivateDatasets) {
+          const datasets = await dataSetManager.listAllPublic();
+          if (datasets.length > 0) {
+            await context.prisma.dataSet.updateMany({
+              where: { isPublic: true },
+              data: { isPublic: false },
+            });
+            for (let dataset of datasets) {
+              await dataSetManager.index(dataset.slug, false);
+            }
+          }
+        }
       },
     },
     ui: {

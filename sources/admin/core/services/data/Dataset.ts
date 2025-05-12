@@ -298,8 +298,25 @@ export class DatasetManager {
    * Retrieve all datasets at once, no pagination.
    */
   async listAll(): Promise<DataSet[]> {
-    // TODO: limit and pagination or stream
-    const datasets = await this.postgres.sql<DataSet[]>`SELECT * from "DataSet"`;
+    const datasets = await this.postgres.sql<DataSet[]>`
+    SELECT 
+    * 
+    FROM 
+    "DataSet"
+    `;
+    return datasets;
+  }
+
+  /**
+   * Retrieve all public datasets at once, no pagination.
+   */
+  async listAllPublic(): Promise<DataSet[]> {
+    const datasets = await this.postgres.sql<DataSet[]>`
+    SELECT 
+    * 
+    FROM 
+    "DataSet"
+    WHERE "isPublic" = true`;
     return datasets;
   }
 
