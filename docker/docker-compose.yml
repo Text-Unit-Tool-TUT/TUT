@@ -41,6 +41,7 @@ services:
       - ADMIN_EMAIL=${ADMIN_EMAIL}
       - SERVER_PORT=${SERVER_PORT}
       - SESSION_SECRET=${SESSION_SECRET}
+      - ONLY_PRIVATE_DATASETS=${ONLY_PRIVATE_DATASETS}
       - MODE=${MODE}
   tut:
     image: nginx:${NGINX_VERSION}

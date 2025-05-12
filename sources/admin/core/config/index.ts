@@ -1,4 +1,5 @@
 export const config = {
+  onlyPrivateDatasets: process.env.ONLY_PRIVATE_DATASETS === 'true',
   defaultAdmin: {
     name: process.env.ADMIN_USERNAME || 'admin',
     email: process.env.ADMIN_USERNAME || 'admin@tut.org',

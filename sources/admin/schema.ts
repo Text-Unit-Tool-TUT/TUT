@@ -20,6 +20,7 @@ import { omit, toPairs } from 'lodash';
 
 import { isAnyAdmin, isServerAdmin } from './core/auth';
 import { getDatasetTasksFields } from './core/components/datasetTasks/utils';
+import { config } from './core/config';
 import { generateDataSetsSchemas } from './core/schema.dataset';
 import dataSetManager from './core/services/data/Dataset';
 import { DataSet, DataSetInSession } from './core/types';
@@ -133,7 +134,18 @@ export const lists: Lists = {
           },
         },
       }),
-      isPublic: checkbox({ defaultValue: false }),
+      isPublic: checkbox({
+        defaultValue: false,
+        ui: { itemView: { fieldMode: config.onlyPrivateDatasets ? 'hidden' : 'edit' } },
+        hooks: {
+          resolveInput: async ({ resolvedData, fieldKey }) => {
+            if (config.onlyPrivateDatasets) {
+              return false;
+            }
+            return resolvedData[fieldKey];
+          },
+        },
+      }),
       originalData: file({ storage: 'originalData' }),
       ...getDatasetTasksFields(),
       extraFieldsSchema: json({
