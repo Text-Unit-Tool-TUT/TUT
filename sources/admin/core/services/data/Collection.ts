@@ -18,7 +18,10 @@ export class CollectionManager extends AbstractDataManager<Collection> {
   /**
    * ES data payload
    */
-  protected async getElasticPayload(slug: string, id?: string): Promise<CollectionEs[]> {
+  protected async getElasticPayload(
+    slug: string,
+    opts?: { id?: string; skip?: number; limit?: number },
+  ): Promise<CollectionEs[]> {
     const modelManyToManyField = 'Media' < this.modelName ? 'B' : 'A';
     const mediaManyToManyField = 'Media' < this.modelName ? 'A' : 'B';
     const datasetId = await this.getDataSetId(slug);
@@ -34,8 +37,10 @@ export class CollectionManager extends AbstractDataManager<Collection> {
       FROM ${this.getPgName(slug)} collection
         LEFT JOIN ${this.postgres.sql(mediaManyToManyTableNames['Collection'].getTableName(slug))} _media ON ${this.postgres.sql(`_media.${modelManyToManyField}`)} = collection.id
         LEFT JOIN ${this.postgres.sql(`${slug}_Media`)} _medias ON _medias.id = ${this.postgres.sql(`_media.${mediaManyToManyField}`)}
-      ${id !== undefined ? this.postgres.sql` WHERE document.id = ${id} LIMIT 1` : this.postgres.sql``}
-      GROUP BY collection.*`;
+      ${opts?.id !== undefined ? this.postgres.sql` WHERE document.id = ${opts?.id} LIMIT 1` : this.postgres.sql``}
+      GROUP BY collection.*
+      ${opts?.skip !== undefined ? this.postgres.sql`OFFSET ${opts.skip}` : this.postgres.sql``}
+      ${opts?.limit !== undefined ? this.postgres.sql`LIMIT ${opts.limit}` : this.postgres.sql``}`;
 
     const collectionEs = _collectionEs.map((tu) => ({
       ...tu._collection,

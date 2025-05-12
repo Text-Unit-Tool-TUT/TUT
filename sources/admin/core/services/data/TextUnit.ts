@@ -29,7 +29,10 @@ export class TextUnitManager extends AbstractDataManager<TextUnit, TextUnitEs> {
    * @param slug Slug of the dataset
    * @param id ID of the textunit to index. If not specify, we index everything
    */
-  protected async getElasticPayload(slug: string, id?: string): Promise<TextUnitEs[]> {
+  protected async getElasticPayload(
+    slug: string,
+    opts?: { id?: string; skip?: number; limit?: number },
+  ): Promise<TextUnitEs[]> {
     const modelManyToManyField = 'Media' < this.modelName ? 'B' : 'A';
     const mediaManyToManyField = 'Media' < this.modelName ? 'A' : 'B';
 
@@ -59,8 +62,10 @@ export class TextUnitManager extends AbstractDataManager<TextUnit, TextUnitEs> {
         LEFT JOIN ${this.postgres.sql(mediaManyToManyTableNames['TextUnit'].getTableName(slug))} _media ON ${this.postgres.sql(`_media.${modelManyToManyField}`)} = textunit.id
         LEFT JOIN ${this.postgres.sql(`${slug}_Media`)} _medias ON _medias.id = ${this.postgres.sql(`_media.${mediaManyToManyField}`)}
     
-      ${id !== undefined ? this.postgres.sql` WHERE textunit.id = ${id}` : this.postgres.sql``}
-      GROUP BY textunit.*, _document.*, _source.*, _collection.*, _parent.* `;
+      ${opts?.id !== undefined ? this.postgres.sql` WHERE textunit.id = ${opts.id}` : this.postgres.sql``}
+      GROUP BY textunit.*, _document.*, _source.*, _collection.*, _parent.* 
+      ${opts?.skip !== undefined ? this.postgres.sql`OFFSET ${opts.skip}` : this.postgres.sql``}
+      ${opts?.limit !== undefined ? this.postgres.sql`LIMIT ${opts.limit}` : this.postgres.sql``}`;
 
     const textUnitEs = _textUnitsEs.map((tu) => {
       return {

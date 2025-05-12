@@ -1,8 +1,9 @@
 import { merge, omit } from 'lodash';
 
+import { config } from '../../config';
 import { defaultIndexConfig } from '../../config/elastic-default-indices';
 import { DataSet, Media, ModelNameType, ProcessedDataTypes } from '../../types';
-import { ElasticSearch } from '../db/Elasticsearch';
+import { type BulkError, ElasticSearch } from '../db/Elasticsearch';
 import { Postgres } from '../db/Postgres';
 import { getModelESMappings } from './elasticMappings';
 import { mediaManyToManyTableNames } from './mediaManyToMany';
@@ -54,35 +55,36 @@ abstract class AbstractDataManager<
       }
     };
 
-    const config = await getModelESMappings(datasetId, this.modelName);
-
-    await this.elastic.createIndex(indexName, merge(defaultIndexConfig, config));
+    // Create the index
+    const esConfig = await getModelESMappings(datasetId, this.modelName);
+    await this.elastic.createIndex(indexName, merge(defaultIndexConfig, esConfig));
 
     // Data import in ES
     // Check if the pg table exist before.This can happen at dataset creation
     const tableExist = await this.postgres.isTableExist(this.getPgName(slug));
     if (tableExist) {
-      const result = await this.getElasticPayload(slug);
-      if (result.length > 0) {
+      let page = 0;
+      let hasMore = true;
+      let errors: BulkError[] = [];
+      while (hasMore) {
+        // Retrieve next data
+        const result: ES[] = await this.getElasticPayload(slug, {
+          skip: page * config.elasticsearch.batchSize,
+          limit: config.elasticsearch.batchSize,
+        });
+
+        // Import it in ES
         const report = await this.elastic.bulkImport<ES>(indexName, result);
-        if (report.length > 0) {
-          // there were errors
-          console.log(JSON.stringify(report, null, 2));
-          // if all document failed we abort
-          if (report.length === result.length) {
-            // abort
-            await this.elastic.deleteIndex(indexName);
-          } else {
-            // we keep what we could index
-            await switchToNewIndex();
-          }
-          throw new Error(JSON.stringify(report, null, 2));
-        } else {
-          await switchToNewIndex();
-        }
+        errors = [...errors, ...report];
+
+        // Prepare next step
+        page += 1;
+        hasMore = result.length === config.elasticsearch.batchSize;
       }
-    } else {
-      throw new Error(`Table ${this.getPgName(slug)} not found in database`);
+
+      await switchToNewIndex();
+
+      if (errors.length > 0) throw new Error(JSON.stringify(errors, null, 2));
     }
   }
 
@@ -95,7 +97,7 @@ abstract class AbstractDataManager<
    */
   async index(slug: string, id: string): Promise<void> {
     // Get the data
-    const [element] = await this.getElasticPayload(slug, id);
+    const [element] = await this.getElasticPayload(slug, { id });
     if (!element) throw new Error('Not found');
 
     // Index the data in ES
@@ -195,11 +197,18 @@ abstract class AbstractDataManager<
   /**
    * ES data payload
    */
-  protected getElasticPayload(slug: string, id?: string): Promise<ES[]> {
+  protected getElasticPayload(
+    slug: string,
+    opts?: { id?: string; skip?: number; limit?: number },
+  ): Promise<ES[]> {
     // by default return the postgres version
-    return this.postgres.sql<
-      ES[]
-    >`SELECT * FROM ${this.getPgName(slug)} ${id !== undefined ? this.postgres.sql` WHERE id = ${id} LIMIT 1` : this.postgres.sql``}`;
+    return this.postgres.sql<ES[]>`SELECT 
+      * 
+      FROM ${this.getPgName(slug)} 
+      ${opts?.id !== undefined ? this.postgres.sql`WHERE id = ${opts.id}` : this.postgres.sql``}
+      ${opts?.skip !== undefined ? this.postgres.sql`OFFSET ${opts.skip}` : this.postgres.sql``}
+      ${opts?.limit !== undefined ? this.postgres.sql`LIMIT ${opts.limit}` : this.postgres.sql``}
+      `;
   }
 
   /**

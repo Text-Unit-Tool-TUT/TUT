@@ -18,7 +18,10 @@ export class SourceManager extends AbstractDataManager<Source> {
   /**
    * ES data payload
    */
-  protected async getElasticPayload(slug: string, id?: string): Promise<SourceEs[]> {
+  protected async getElasticPayload(
+    slug: string,
+    opts?: { id?: string; skip?: number; limit?: number },
+  ): Promise<SourceEs[]> {
     const modelManyToManyField = 'Media' < this.modelName ? 'B' : 'A';
     const mediaManyToManyField = 'Media' < this.modelName ? 'A' : 'B';
     const datasetId = await this.getDataSetId(slug);
@@ -34,8 +37,10 @@ export class SourceManager extends AbstractDataManager<Source> {
       FROM ${this.getPgName(slug)} source
         LEFT JOIN ${this.postgres.sql(mediaManyToManyTableNames['Source'].getTableName(slug))} _media ON ${this.postgres.sql(`_media.${modelManyToManyField}`)} = source.id
         LEFT JOIN ${this.postgres.sql(`${slug}_Media`)} _medias ON _medias.id = ${this.postgres.sql(`_media.${mediaManyToManyField}`)}
-      ${id !== undefined ? this.postgres.sql` WHERE document.id = ${id} LIMIT 1` : this.postgres.sql``}
-      GROUP BY source.*`;
+      ${opts?.id !== undefined ? this.postgres.sql` WHERE document.id = ${opts.id} LIMIT 1` : this.postgres.sql``}
+      GROUP BY source.*
+      ${opts?.skip !== undefined ? this.postgres.sql`OFFSET ${opts.skip}` : this.postgres.sql``}
+      ${opts?.limit !== undefined ? this.postgres.sql`LIMIT ${opts.limit}` : this.postgres.sql``}`;
 
     const sourceEs = _sourceEs.map((tu) => ({
       ...tu._source,
