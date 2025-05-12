@@ -133,7 +133,7 @@ export const lists: Lists = {
           },
         },
       }),
-      isPublic: checkbox({ defaultValue: true }),
+      isPublic: checkbox({ defaultValue: false }),
       originalData: file({ storage: 'originalData' }),
       ...getDatasetTasksFields(),
       extraFieldsSchema: json({
