@@ -138,7 +138,14 @@ export class DatasetManager {
           TaskStatusEnum.InProgress,
           'Indexing documents...',
         );
-        await this.documentManager.indexAll(dataset.slug);
+        await this.documentManager.indexAll(dataset.slug, (msg: string) =>
+          dataSetManager.updateTaskStatus(
+            dataset.id,
+            'taskIndexation',
+            TaskStatusEnum.InProgress,
+            msg,
+          ),
+        );
 
         // Text Unit
         await dataSetManager.updateTaskStatus(
@@ -147,7 +154,14 @@ export class DatasetManager {
           TaskStatusEnum.InProgress,
           'Indexing text units...',
         );
-        await this.textunitManager.indexAll(dataset.slug);
+        await this.textunitManager.indexAll(dataset.slug, (msg: string) =>
+          dataSetManager.updateTaskStatus(
+            dataset.id,
+            'taskIndexation',
+            TaskStatusEnum.InProgress,
+            msg,
+          ),
+        );
 
         // Source
         await dataSetManager.updateTaskStatus(
@@ -156,7 +170,14 @@ export class DatasetManager {
           TaskStatusEnum.InProgress,
           'Indexing sources...',
         );
-        await this.sourceManager.indexAll(dataset.slug);
+        await this.sourceManager.indexAll(dataset.slug, (msg: string) =>
+          dataSetManager.updateTaskStatus(
+            dataset.id,
+            'taskIndexation',
+            TaskStatusEnum.InProgress,
+            msg,
+          ),
+        );
 
         // Medias
         await dataSetManager.updateTaskStatus(
@@ -165,7 +186,14 @@ export class DatasetManager {
           TaskStatusEnum.InProgress,
           'Indexing medias...',
         );
-        await this.mediaManager.indexAll(dataset.slug);
+        await this.mediaManager.indexAll(dataset.slug, (msg: string) =>
+          dataSetManager.updateTaskStatus(
+            dataset.id,
+            'taskIndexation',
+            TaskStatusEnum.InProgress,
+            msg,
+          ),
+        );
       }
 
       await dataSetManager.updateTaskStatus(dataset.id, 'taskIndexation', TaskStatusEnum.Success);

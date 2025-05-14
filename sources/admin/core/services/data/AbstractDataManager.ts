@@ -42,7 +42,7 @@ abstract class AbstractDataManager<
    *
    * @param slug Slug of the dataset
    */
-  async indexAll(slug: string): Promise<void> {
+  async indexAll(slug: string, progressCallback?: (msg: string) => Promise<void>): Promise<void> {
     const datasetId = await this.getDataSetId(slug);
     // Create the new index
     const aliasName = this.getEsName(slug);
@@ -73,9 +73,15 @@ abstract class AbstractDataManager<
           limit: config.elasticsearch.batchSize,
         });
 
-        // Import it in ES
-        const report = await this.elastic.bulkImport<ES>(indexName, result);
-        errors = [...errors, ...report];
+        if (result.length > 0) {
+          // Import it in ES
+          const report = await this.elastic.bulkImport<ES>(indexName, result);
+          errors = [...errors, ...report];
+        }
+
+        progressCallback?.(
+          `Indexing ${this.modelName}... ${page * config.elasticsearch.batchSize}`,
+        );
 
         // Prepare next step
         page += 1;
