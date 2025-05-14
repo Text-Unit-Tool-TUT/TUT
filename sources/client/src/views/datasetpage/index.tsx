@@ -79,7 +79,7 @@ const DatasetPage: FC = () => {
           </div>
         );
       },
-    [dataset.slug],
+    [dataset.slug, timeoutIdRef],
   );
 
   const TopSearchElement = useMemo(

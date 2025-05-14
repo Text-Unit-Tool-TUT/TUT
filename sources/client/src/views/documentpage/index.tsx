@@ -44,7 +44,7 @@ const DocumentPage: FC = () => {
         setFocusedTextUnit(id);
       }, 150);
     }
-  }, []);
+  }, [timeoutIdRef]);
 
   useEffect(() => {
     if (unitId && unitRefs.current[unitId]) {
