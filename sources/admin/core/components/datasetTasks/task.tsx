@@ -63,27 +63,36 @@ export const DatasetTask: FC<{ dataset: DataSet; task: DatasetTaskType }> = ({ d
     }
   }, [task, dataset, addToast, resetState]);
 
+  const description = useMemo(() => {
+    return isFunction(task.description) ? task.description(dataset) : task.description;
+  }, [task, dataset]);
+
+  const status = useMemo(() => dataset[task.id as 'taskReset'], [dataset, task.id]);
+  const errorNote = useMemo(
+    () => getTaskNoteByStatus(dataset, task, TaskStatusEnum.Error),
+    [dataset, task],
+  );
+  const successNote = useMemo(
+    () => getTaskNoteByStatus(dataset, task, TaskStatusEnum.Success),
+    [dataset, task],
+  );
+  const inprogressNote = useMemo(
+    () => getTaskNoteByStatus(dataset, task, TaskStatusEnum.InProgress),
+    [dataset, task],
+  );
+
   /**
    * Action when you click on the button
    * - exec the task
    * - display a confirmation modale
    */
   const onButtonClick = useCallback(() => {
-    if (task.isDangerous) {
+    if (task.isDangerous || status === TaskStatusEnum.InProgress) {
       setConfirmationOpened(true);
     } else {
       taskExec();
     }
-  }, [taskExec, task]);
-
-  const description = useMemo(() => {
-    return isFunction(task.description) ? task.description(dataset) : task.description;
-  }, [task, dataset]);
-
-  const status = dataset[task.id as 'taskReset'];
-  const errorNote = getTaskNoteByStatus(dataset, task, TaskStatusEnum.Error);
-  const successNote = getTaskNoteByStatus(dataset, task, TaskStatusEnum.Success);
-  const inprogressNote = getTaskNoteByStatus(dataset, task, TaskStatusEnum.InProgress);
+  }, [taskExec, task, status]);
 
   return (
     <div className={`task ${isDisabled ? 'disabled' : ''} ${task.isDangerous ? 'danger' : ''}`}>
@@ -142,7 +151,13 @@ export const DatasetTask: FC<{ dataset: DataSet; task: DatasetTaskType }> = ({ d
           },
         }}
       >
-        Are you sure you want to continue ?
+        {status === TaskStatusEnum.InProgress ? (
+          <p>This task is already running. Are you sure you want to continue ?</p>
+        ) : (
+          <p>
+            This action is dangerous and may cause data loss. Are you sure you want to continue ?
+          </p>
+        )}
       </AlertDialog>
     </div>
   );
