@@ -3,7 +3,7 @@ import { Facet, FacetsRoot, searchToState, stateToSearch } from '@ouestware/face
 import { getAsyncMemoData, useAsyncMemo } from '@ouestware/hooks';
 import { InfiniteScroll } from '@ouestware/infinite-scroll';
 import { isNil, omit } from 'lodash';
-import { FC, ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { FC, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FaHome } from 'react-icons/fa';
 import { VscGraphScatter } from 'react-icons/vsc';
 import { useLocation, useNavigate } from 'react-router';
@@ -25,6 +25,7 @@ const DatasetPage: FC = () => {
   const { dataset, facets, positionsState } = useDatasetContext();
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
+  const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
 
   const [state, setState] = useState(searchToState(new URLSearchParams(search), facets));
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
@@ -63,8 +64,16 @@ const DatasetPage: FC = () => {
       function ListElement({ data }: { data: TextUnitEs }) {
         return (
           <div
-            onMouseEnter={() => setHoveredItem(data.id)}
-            onMouseLeave={() => setHoveredItem(null)}
+            onMouseEnter={() => {
+              if (timeoutIdRef.current) clearTimeout(timeoutIdRef.current);
+              timeoutIdRef.current = setTimeout(() => {
+                setHoveredItem(data.id);
+              }, 150);
+            }}
+            onMouseLeave={() => {
+              if (timeoutIdRef.current) clearTimeout(timeoutIdRef.current);
+              setHoveredItem(null);
+            }}
           >
             <TextUnit className="mb-4" datasetSlug={dataset.slug} textUnit={data} />
           </div>

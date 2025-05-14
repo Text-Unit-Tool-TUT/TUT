@@ -21,6 +21,7 @@ const DocumentPage: FC = () => {
   const { dataset } = useDatasetContext();
   const { unitId } = useParams();
   const unitRefs = useRef<Record<string, HTMLDivElement>>({});
+  const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
   const [focusedTextUnit, setFocusedTextUnit] = useState<string | undefined>(undefined);
   const {
     document: { document: doc, textUnits },
@@ -37,7 +38,12 @@ const DocumentPage: FC = () => {
       return !notVisible;
     });
 
-    if (id) setFocusedTextUnit(id);
+    if (id) {
+      if (timeoutIdRef.current) clearTimeout(timeoutIdRef.current);
+      timeoutIdRef.current = setTimeout(() => {
+        setFocusedTextUnit(id);
+      }, 150);
+    }
   }, []);
 
   useEffect(() => {
