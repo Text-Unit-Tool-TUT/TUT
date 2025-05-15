@@ -136,7 +136,10 @@ export const lists: Lists = {
       }),
       isPublic: checkbox({
         defaultValue: false,
-        ui: { itemView: { fieldMode: config.onlyPrivateDatasets ? 'hidden' : 'edit' } },
+        ui: {
+          createView: { fieldMode: config.onlyPrivateDatasets ? 'hidden' : 'edit' },
+          itemView: { fieldMode: config.onlyPrivateDatasets ? 'hidden' : 'edit' },
+        },
         hooks: {
           resolveInput: async ({ resolvedData, fieldKey }) => {
             if (config.onlyPrivateDatasets) {
