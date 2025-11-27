@@ -1,7 +1,4 @@
-import {
-  AggregationsValueCountAggregate,
-  MsearchResponseItem,
-} from '@elastic/elasticsearch/lib/api/types';
+import { estypes } from '@elastic/elasticsearch';
 import Boom from '@hapi/boom';
 import { isNumber } from 'lodash';
 
@@ -44,8 +41,8 @@ export class SourcesService {
     });
 
     const [sourceResp, unitsResp] = responses as [
-      MsearchResponseItem<SourceEs>,
-      MsearchResponseItem<TextUnitEs>,
+      estypes.MsearchResponseItem<SourceEs>,
+      estypes.MsearchResponseItem<TextUnitEs>,
     ];
 
     if ('error' in sourceResp) throw new Error(sourceResp.error.type);
@@ -66,7 +63,8 @@ export class SourcesService {
         values: unitsResp.hits.hits.map((hit) => hit._source as TextUnitEs),
         counts: {
           textunits: nbTextUnit,
-          documents: (unitsResp.aggregations?.document as AggregationsValueCountAggregate).value,
+          documents: (unitsResp.aggregations?.document as estypes.AggregationsValueCountAggregate)
+            .value,
         },
       },
     };

@@ -1,8 +1,4 @@
-import { errors } from '@elastic/elasticsearch';
-import {
-  AggregationsCardinalityAggregate,
-  AggregationsTermsAggregateBase,
-} from '@elastic/elasticsearch/lib/api/types';
+import { errors, estypes } from '@elastic/elasticsearch';
 import Boom from '@hapi/boom';
 import { Filter } from '@ouestware/facets';
 import {
@@ -69,7 +65,7 @@ export class TextUnitsService {
     return {
       total: (typeof hits.total === 'number' ? hits.total : hits.total?.value) ?? hits.hits.length,
       results: onlyIDs
-        ? hits.hits.map((hit) => hit._id)
+        ? hits.hits.map((hit) => `${hit._id}`)
         : hits.hits.map((hit) => hit._source as TextUnitEs),
       scrollId: _scroll_id,
     };
@@ -91,7 +87,7 @@ export class TextUnitsService {
       scrollId: _scroll_id,
       total: (typeof hits.total === 'number' ? hits.total : hits.total?.value) ?? hits.hits.length,
       results: onlyIDs
-        ? hits.hits.map((hit) => hit._id)
+        ? hits.hits.map((hit) => `${hit._id}`)
         : hits.hits.map((hit) => hit._source as TextUnitEs),
     };
   }
@@ -115,8 +111,8 @@ export class TextUnitsService {
     const { aggregations } = await this.elastic.search<
       unknown,
       {
-        autocomplete: AggregationsTermsAggregateBase<EsAggreagationItem>;
-        total: AggregationsCardinalityAggregate;
+        autocomplete: estypes.AggregationsTermsAggregateBase<EsAggreagationItem>;
+        total: estypes.AggregationsCardinalityAggregate;
       }
     >({
       ...request,
@@ -184,7 +180,7 @@ export class TextUnitsService {
   async searchTags(datasetSlug: string, search?: string): Promise<string[]> {
     const response = await this.elastic.search<
       TextUnitEs,
-      { tags: AggregationsTermsAggregateBase<EsAggreagationItem> }
+      { tags: estypes.AggregationsTermsAggregateBase<EsAggreagationItem> }
     >({
       index: `tut_${datasetSlug}_textunit`,
       size: 0,

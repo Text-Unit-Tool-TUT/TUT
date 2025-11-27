@@ -3,6 +3,7 @@ import { createBrowserRouter } from 'react-router-dom';
 import { Error } from '../components/error';
 import AboutPage from '../views/aboutpage';
 import { aboutPageLoader } from '../views/aboutpage/aboutPageLoader';
+import { ChatPage } from '../views/chatpage';
 import CollectionPage from '../views/collectionpage';
 import { collectionPageLoader } from '../views/collectionpage/collectionPageLoader';
 import { datasetLoader } from '../views/datasetpage/datasetLoader';
@@ -19,6 +20,9 @@ export function getDatasetURL(datasetSlug: string, search?: string) {
   return `/${datasetSlug}${search ? `?${search}` : ''}`;
 }
 
+export function getDatasetChatbotURL(datasetSlug: string) {
+  return `/${datasetSlug}/chatbot`;
+}
 export function getDocumentURL(dataset: string, document: string) {
   return `/${dataset}/document/${document}`;
 }
@@ -58,6 +62,15 @@ export function getRouter() {
         {
           path: getDatasetURL(':datasetSlug'),
           element: <DatasetPage />,
+        },
+        {
+          path: getDatasetChatbotURL(':datasetSlug'),
+          element: <ChatPage />,
+        },
+        {
+          path: getDatasetURL(':datasetSlug'),
+          element: <CollectionPage />,
+          loader: collectionPageLoader,
         },
         {
           path: getDocumentURL(':datasetSlug', ':documentId'),

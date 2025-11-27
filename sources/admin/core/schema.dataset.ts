@@ -39,6 +39,11 @@ export function generateDataSetsSchemas(): ListSchemaConfig {
         label: text({ db: { isNullable: true } }),
         content: text({ validation: { isRequired: true }, ui: { displayMode: 'textarea' } }),
         indexInDocument: integer({ validation: { isRequired: true } }),
+        vector_nodes: json({
+          ui: {
+            ...readOnlyFieldUI,
+          },
+        }),
         vector: json({
           ui: {
             ...readOnlyFieldUI,

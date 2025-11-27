@@ -21,8 +21,8 @@
   },
   "dependencies": {
     "@elastic/elasticsearch": "^8.13.1",
-    "@keystone-6/auth": "^7.0.0",
-    "@keystone-6/core": "^5.0.0",
+    "@keystone-6/auth": "^7.0.3",
+    "@keystone-6/core": "^5.8.0",
     "@keystone-6/fields-document": "^7.0.0",
     "@ouestware/tooltip": "^0.0.1-alpha.3",
     "@ouestware/type-utils": "^0.0.1-alpha.1",

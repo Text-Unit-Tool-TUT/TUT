@@ -22,3 +22,4 @@ sources/admin/.keystone
 sources/admin/schema.prisma
 sources/admin/schema.graphql
 docker/project/data
+docker/ollama/

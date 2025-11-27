@@ -10,4 +10,8 @@ export default {
   keystone: {
     graphql: process.env.KEYSTONE_GRAPHQL_ENDPOINT || 'http://localhost:3000/admin/api/graphql',
   },
+  ollama: {
+    url: process.env.OLLAMA_URL || 'http://localhost:11434',
+    model: process.env.OLLAMA_MODEL || 'llama3',
+  },
 };

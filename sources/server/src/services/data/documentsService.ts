@@ -1,4 +1,4 @@
-import { MsearchResponseItem } from '@elastic/elasticsearch/lib/api/types';
+import { estypes } from '@elastic/elasticsearch';
 import Boom from '@hapi/boom';
 import { serial as taskInSeries } from '@ouestware/async';
 import { isNumber, sortBy } from 'lodash';
@@ -34,8 +34,8 @@ export class DocumentsService {
     });
 
     const [docResp, unitsResp] = responses as [
-      MsearchResponseItem<DocumentEs>,
-      MsearchResponseItem<TextUnitEs>,
+      estypes.MsearchResponseItem<DocumentEs>,
+      estypes.MsearchResponseItem<TextUnitEs>,
     ];
     if ('error' in docResp) throw new Error(docResp.error.type);
     if ('error' in unitsResp) throw new Error(unitsResp.error.type);

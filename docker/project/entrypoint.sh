@@ -15,6 +15,7 @@ echo " ~"
 echo " ~ Install dependencies"
 echo " ~"
 echo
+
 # install python deps
 cd /sources/admin/core/services/embeddings
 python3 -m venv .venv
@@ -22,6 +23,10 @@ python3 -m venv .venv
 
 cd /sources
 npm install
+
+cd admin
+npx prisma generate
+cd ..
 
 if [ "$MODE" = "dev" ]; then
   echo

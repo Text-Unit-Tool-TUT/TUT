@@ -43,3 +43,7 @@
     -webkit-box-orient: vertical;
   }
 }
+
+textarea.no-resize {
+  resize: none;
+}

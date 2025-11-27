@@ -345,3 +345,10 @@ export const MANDATORY_MODEL_FIELDS: Record<ModelNameType, string[]> = {
   Source: getMandatoryFields(TUT_MODELS.find((m) => m.id === 'Source')!),
   Media: getMandatoryFields(TUT_MODELS.find((m) => m.id === 'Media')!),
 };
+
+export type LlamaTextNode = {
+  id: string;
+  content: string;
+  metadata: unknown;
+  vector: number[];
+};

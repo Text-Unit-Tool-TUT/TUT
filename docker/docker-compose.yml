@@ -6,6 +6,8 @@ services:
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/
   elasticsearch:
     image: elasticsearch:${ELASTICSEARCH_VERSION}
     restart: ${RESTART_POLICY}
@@ -14,6 +16,32 @@ services:
       - ES_JAVA_OPTS=${ELASTICSEARCH_JVM_OPTS}
       - discovery.type=single-node
       - xpack.security.enabled=false
+  ollama:
+    image: ollama/ollama:latest
+    restart: ${RESTART_POLICY}
+    healthcheck:
+      test: ["CMD", "ollama", "list"]  
+      interval: 10s                    
+      timeout: 30s                     
+      retries: 5                       
+      start_period: 10s 
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    volumes:
+      - ${PROJECT_PATH}/docker/ollama:/root/.ollama
+  ollama-models-pull:
+    container_name: ollama-models-pull
+    image: curlimages/curl:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    command: >
+      curl -X POST ollama:11434/api/pull -d '{"name":"${OLLAMA_MODEL}:latest"}'
   project:
     build:
       context: ./project
@@ -24,11 +52,21 @@ services:
     depends_on:
       - postgres
       - elasticsearch
+      - ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
     volumes:
       - ${PROJECT_PATH}/docker/project/entrypoint.sh:/entrypoint.sh
       - ${PROJECT_PATH}/sources:/sources
       - ${PROJECT_PATH}/docker/project/data:${DATA_FOLDER}
     environment:
+      - OLLAMA_MODEL=${OLLAMA_MODEL}
+      - OLLAMA_URL=${OLLAMA_URL}
       - POSTGRES_URL=${POSTGRES_URL}
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER}
@@ -52,3 +90,6 @@ services:
     volumes:
       - ${PROJECT_PATH}/docker/nginx.site.conf:/etc/nginx/conf.d/default.conf
       - ${PROJECT_PATH}/docker/project/data:/data
+
+volumes:
+  pgdata:

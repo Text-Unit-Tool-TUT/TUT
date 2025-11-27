@@ -27,14 +27,6 @@ def reduce_dimensions(dataSet_id):
                 with connection.cursor(
                     cursor_factory=RealDictCursor
                 ) as read_cursor, connection.cursor() as write_cursor:
-                    # get DataSet configuration
-                    read_cursor.execute(
-                        SQL("SELECT * FROM {} WHERE id=%s").format(dataSet_table),
-                        [dataSet_id],
-                    )
-
-                    dataSet = list(read_cursor)[0]
-
                     set_task_status(
                         connection,
                         dataSet_id,
@@ -43,15 +35,18 @@ def reduce_dimensions(dataSet_id):
                         "Starting embeddings reduction...",
                     )
 
-                    textUnit_table = Identifier(f"{dataSet['slug']}_TextUnit")
-                    # TODO load existing reducer form disk ?
-                    reducer = umap.UMAP(
-                        n_neighbors=dataSet["embeddingsUmapNNeighboors"],
-                        min_dist=dataSet["embeddingsUmapMinDist"],
-                        n_components=2,
-                        metric=dataSet["embeddingsUmapMetric"],
+                    #
+                    # Get dataset
+                    #
+                    read_cursor.execute(
+                        SQL("SELECT * FROM {} WHERE id=%s").format(dataSet_table),
+                        [dataSet_id],
                     )
+                    dataSet = list(read_cursor)[0]
 
+                    #
+                    # Get data from PG
+                    #
                     set_task_status(
                         connection,
                         dataSet_id,
@@ -59,6 +54,7 @@ def reduce_dimensions(dataSet_id):
                         "running",
                         "Retrieving data from database...",
                     )
+                    textUnit_table = Identifier(f"{dataSet['slug']}_TextUnit")
                     read_cursor.execute(
                         SQL(
                             "SELECT id, vector FROM {} WHERE vector is not null"
@@ -68,6 +64,10 @@ def reduce_dimensions(dataSet_id):
                     vectors = [tu["vector"] for tu in textUnits]
                     embeddings_vectors = numpy.array(vectors, numpy.int8)
 
+
+                    #
+                    # Compute the reduction
+                    #
                     set_task_status(
                         connection,
                         dataSet_id,
@@ -75,9 +75,19 @@ def reduce_dimensions(dataSet_id):
                         "running",
                         "Computing reduction...",
                     )
+                    reducer = umap.UMAP(
+                        n_neighbors=dataSet["embeddingsUmapNNeighboors"],
+                        min_dist=dataSet["embeddingsUmapMinDist"],
+                        n_components=2,
+                        metric=dataSet["embeddingsUmapMetric"],
+                    )
                     mapper = reducer.fit(embeddings_vectors)
                     embeddings = mapper.embedding_
 
+
+                    #
+                    # Compute the clustering
+                    #
                     set_task_status(
                         connection,
                         dataSet_id,
@@ -97,6 +107,9 @@ def reduce_dimensions(dataSet_id):
                         # TODO: add prediction_data=True to be able to predict cluster for new point
                     ).fit(embeddings)
 
+                    #
+                    # Write the result in DB
+                    #
                     set_task_status(
                         connection,
                         dataSet_id,
@@ -164,15 +177,9 @@ def reduce_dimensions(dataSet_id):
                             )
                         )
 
-                    # store model
-                    pickle.dump(
-                        reducer,
-                        open(
-                            f"{data_folder}/file/{dataSet_id}/umap.bin",
-                            "wb",
-                        ),
-                    )
-
+                    #
+                    # Updating task status
+                    #
                     set_task_status(
                         connection, dataSet_id, "taskReductionClustering", "success", ""
                     )

@@ -9,3 +9,10 @@ tqdm
 pynndescent
 umap-learn[plot]
 hdbscan
+
+# LLM
+llama-index 
+llama-index-embeddings-ollama
+llama-index-llms-ollama
+llama-index-vector-stores-elasticsearch
+llama-index-embeddings-huggingface
