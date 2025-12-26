@@ -14,8 +14,11 @@ import {
 import { type FC, Fragment, useEffect } from 'react';
 import { FaArrowsRotate, FaRobot, FaStop } from 'react-icons/fa6';
 
+import { useMessageCitation } from './useCitationMessage';
+
 export const CustomChatMessages: FC = () => {
   const { messages, isLoading, status } = useChatUI();
+  const parseMessage = useMessageCitation();
 
   useEffect(() => {
     let intervalId: number | null = null;
@@ -37,20 +40,22 @@ export const CustomChatMessages: FC = () => {
 
   return (
     <div className="p-2">
-      {messages.map((msg, index) => (
-        <Fragment key={msg.id}>
-          <ChatMessage className="p-0" message={msg} isLast={index === messages.length - 1}>
-            {msg.role === 'user' ? (
-              <UserChatMessage message={msg} />
-            ) : (
-              <SystemChatMessage
-                message={msg}
-                loading={isLoading && index === messages.length - 1}
-              />
-            )}
-          </ChatMessage>
-        </Fragment>
-      ))}
+      {messages
+        .map((m) => parseMessage(m))
+        .map((msg, index) => (
+          <Fragment key={msg.id}>
+            <ChatMessage className="p-0" message={msg} isLast={index === messages.length - 1}>
+              {msg.role === 'user' ? (
+                <UserChatMessage message={msg} />
+              ) : (
+                <SystemChatMessage
+                  message={msg}
+                  loading={isLoading && index === messages.length - 1}
+                />
+              )}
+            </ChatMessage>
+          </Fragment>
+        ))}
       {status === 'submitted' && (
         <div className="d-flex align-items-center">
           <div className="spinner-grow spinner-grow-sm me-1" role="status">
@@ -69,6 +74,7 @@ const SystemChatMessage: FC<{ message?: Message; loading?: boolean }> = ({
   loading = false,
 }) => {
   const { regenerate, stop } = useChatUI();
+
   return (
     <div className="d-flex gap-3 p-2" style={{ maxWidth: '80%' }}>
       <div
@@ -84,10 +90,10 @@ const SystemChatMessage: FC<{ message?: Message; loading?: boolean }> = ({
               <ChatPartProvider key={index} value={{ part }}>
                 <FilePartUI />
                 <EventPartUI />
-                <MarkdownPartUI />
                 <ArtifactPartUI />
                 <SourcesPartUI />
                 <SuggestionPartUI />
+                <MarkdownPartUI />
               </ChatPartProvider>
             ))}
           </div>

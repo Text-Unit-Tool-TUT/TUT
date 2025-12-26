@@ -35,7 +35,12 @@ export class DatasetsController extends Controller {
   public async chatbot(
     @Request() request: ExpressRequest,
     @Path() datasetSlug: string,
-    @Body() body: { query: string; history?: ChatMessage[] },
+    @Body()
+    body: {
+      query: string;
+      history?: ChatMessage[];
+      textUnitIds?: string[];
+    },
   ) {
     // Checking dataset
     await this.dataset.getAndcheckDatasetAclBySlug(
@@ -44,8 +49,12 @@ export class DatasetsController extends Controller {
     );
 
     // Calling the LLM
-    const chat = await Chatbot.getInstance(datasetSlug);
-    const llmResponse = await chat.sendMessage(body.query, body.history);
+    const chat = await Chatbot.getInstance({
+      datasetSlug,
+      textUnitIds: body.textUnitIds,
+      chatHistory: body.history,
+    });
+    const llmResponse = await chat.sendMessage(body.query);
 
     // Give correct headers
     const response = request.res!;

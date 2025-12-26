@@ -1695,6 +1695,12 @@
 						"application/json": {
 							"schema": {
 								"properties": {
+									"textUnitIds": {
+										"items": {
+											"type": "string"
+										},
+										"type": "array"
+									},
 									"history": {
 										"items": {
 											"$ref": "#/components/schemas/ChatMessage"

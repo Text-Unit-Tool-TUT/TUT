@@ -5,8 +5,10 @@ import { InfiniteScroll } from '@ouestware/infinite-scroll';
 import { isNil, omit } from 'lodash';
 import { FC, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FaHome } from 'react-icons/fa';
+import { LuBotMessageSquare } from 'react-icons/lu';
 import { VscGraphScatter } from 'react-icons/vsc';
 import { useLocation, useNavigate } from 'react-router';
+import { Link } from 'react-router-dom';
 
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { Facets } from '../../components/dataset/Facets';
@@ -88,16 +90,25 @@ const DatasetPage: FC = () => {
         return (
           <>
             {!isNil(total) && total > 0 && (
-              <p className="fs-5">
-                {total}{' '}
-                {(total > 1 ? dataset.textUnitLabelPlural : dataset.textUnitLabel).toLowerCase()}
-              </p>
+              <>
+                <p className="fs-5 mb-0">
+                  {total}{' '}
+                  {(total > 1 ? dataset.textUnitLabelPlural : dataset.textUnitLabel).toLowerCase()}
+                </p>
+                <Link
+                  to={`/${dataset.slug}/chatbot${search}`}
+                  className="fst-italic text-end d-block sticky-top bg-body mb-5"
+                >
+                  <LuBotMessageSquare size="1.5rem" className="me-1" />
+                  Ask questions about those documents
+                </Link>
+              </>
             )}
             {!isNil(total) && total === 0 && <p>No result</p>}
           </>
         );
       },
-    [dataset],
+    [dataset, search],
   );
 
   // Infinite list loader:

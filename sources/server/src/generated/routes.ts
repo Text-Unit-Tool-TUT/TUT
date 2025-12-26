@@ -725,7 +725,7 @@ export function RegisterRoutes(app: Router) {
             const args: Record<string, TsoaRoute.ParameterSchema> = {
                     request: {"in":"request","name":"request","required":true,"dataType":"object"},
                     datasetSlug: {"in":"path","name":"datasetSlug","required":true,"dataType":"string"},
-                    body: {"in":"body","name":"body","required":true,"dataType":"nestedObjectLiteral","nestedProperties":{"history":{"dataType":"array","array":{"dataType":"refAlias","ref":"ChatMessage"}},"query":{"dataType":"string","required":true}}},
+                    body: {"in":"body","name":"body","required":true,"dataType":"nestedObjectLiteral","nestedProperties":{"textUnitIds":{"dataType":"array","array":{"dataType":"string"}},"history":{"dataType":"array","array":{"dataType":"refAlias","ref":"ChatMessage"}},"query":{"dataType":"string","required":true}}},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa

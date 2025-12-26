@@ -10,15 +10,17 @@
     "codegen": "graphql-codegen --config codegen.ts",
     "start": "npm run build && pm2 start 'node build/server.js' --name server && pm2 log server",
     "postinstall": "npm run tsoa",
-    "pm2": "pm2"
+    "pm2": "pm2",
+    "test": "tsx src/services/ai/workflow/searchTextUnit.ts"
   },
   "dependencies": {
     "@elastic/elasticsearch": "^8.13.1",
     "@hapi/boom": "^10.0.1",
+    "@llamaindex/core": "^0.6.22",
     "@llamaindex/elastic-search": "^0.1.22",
     "@llamaindex/ollama": "^0.1.23",
     "@llamaindex/server": "^0.4.1",
-    "@llamaindex/workflow": "^1.1.24",
+    "@llamaindex/tools": "^0.2.0",
     "@ouestware/async": "^0.0.1-alpha.1",
     "@ouestware/facets": "^0.0.1-alpha.2",
     "@ouestware/facets-server": "^0.0.1-alpha.3",
@@ -29,7 +31,8 @@
     "pg": "^8.11.5",
     "swagger-ui-express": "^5.0.0",
     "tsoa": "^6.2.1",
-    "urql": "^4.1.0"
+    "urql": "^4.1.0",
+    "zod-to-json-schema": "^3.25.0"
   },
   "devDependencies": {
     "@graphql-codegen/cli": "5.0.2",

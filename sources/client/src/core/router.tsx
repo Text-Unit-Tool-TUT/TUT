@@ -1,6 +1,6 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, redirect } from 'react-router-dom';
 
-import { Error } from '../components/error';
+import { Error as ErrorComponent } from '../components/error';
 import AboutPage from '../views/aboutpage';
 import { aboutPageLoader } from '../views/aboutpage/aboutPageLoader';
 import { ChatPage } from '../views/chatpage';
@@ -15,6 +15,7 @@ import HomePage from '../views/homepage';
 import { homePageLoader } from '../views/homepage/homePageLoader';
 import SourcePage from '../views/sourcepage';
 import { sourcePageLoader } from '../views/sourcepage/sourcePageLoader';
+import { loadTextUnit } from './api';
 
 export function getDatasetURL(datasetSlug: string, search?: string) {
   return `/${datasetSlug}${search ? `?${search}` : ''}`;
@@ -30,6 +31,9 @@ export function getDocumentURL(dataset: string, document: string) {
 export function getTextUnitURL(dataset: string, document: string, unitId?: string) {
   return `${getDocumentURL(dataset, document)}/textunit/${unitId}`;
 }
+export function getTextUnitRedirectURL(dataset: string, unitId?: string) {
+  return `/${dataset}/textunit/${unitId}`;
+}
 
 export function getSourceURL(dataset: string, source: string) {
   return `/${dataset}/source/${source}`;
@@ -44,19 +48,19 @@ export function getRouter() {
     {
       path: '/',
       loader: homePageLoader,
-      errorElement: <Error />,
+      errorElement: <ErrorComponent />,
       element: <HomePage />,
     },
     {
       path: '/about',
       loader: aboutPageLoader,
-      errorElement: <Error />,
+      errorElement: <ErrorComponent />,
       element: <AboutPage />,
     },
     {
       path: getDatasetURL(':datasetSlug'),
       loader: datasetLoader,
-      errorElement: <Error />,
+      errorElement: <ErrorComponent />,
       element: <DatasetLayout />,
       children: [
         {
@@ -76,6 +80,19 @@ export function getRouter() {
           path: getDocumentURL(':datasetSlug', ':documentId'),
           element: <DocumentPage />,
           loader: documentPageLoader,
+        },
+        {
+          path: getTextUnitRedirectURL(':datasetSlug', ':textUnitId'),
+          loader: async ({ params: { datasetSlug, textUnitId } }) => {
+            if (!datasetSlug) throw new Error('Required dataset slug is missing');
+            if (!textUnitId) throw new Error('Required textunit ID is missing');
+            const textUnit = await loadTextUnit({ datasetSlug, textUnitId });
+            console.log(
+              'redirect to',
+              getTextUnitURL(datasetSlug, textUnit.document.id, textUnitId),
+            );
+            return redirect(getTextUnitURL(datasetSlug, textUnit.document.id, textUnitId));
+          },
         },
         {
           path: getTextUnitURL(':datasetSlug', ':documentId', ':unitId'),

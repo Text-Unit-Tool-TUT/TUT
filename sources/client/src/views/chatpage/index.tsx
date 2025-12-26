@@ -1,19 +1,42 @@
 import { useChat } from '@ai-sdk/react';
 import { ChatInput, ChatSection } from '@llamaindex/chat-ui';
+import { searchToState } from '@ouestware/facets-client';
+import { useAsyncMemo } from '@ouestware/hooks';
+import { LoaderFill } from '@ouestware/loaders';
 import { DefaultChatTransport, type TextUIPart } from 'ai';
 import { last, take } from 'lodash';
-import { type FC } from 'react';
+import { type FC, useMemo } from 'react';
 import { FaHome, FaPlay } from 'react-icons/fa';
+import { LuBotMessageSquare } from 'react-icons/lu';
+import { useLocation } from 'react-router';
+import { Link } from 'react-router-dom';
 
 import { Breadcrumb } from '../../components/Breadcrumb';
 import NavBar from '../../components/layout/NavBar';
+import { getAllTextUnitsIDs } from '../../core/api';
 import { useDatasetContext } from '../../core/context';
 import { getDatasetURL } from '../../core/router';
 import { getDatasetLabel } from '../../utils/translate';
 import { CustomChatMessages } from './CustomMessage';
 
 export const ChatPage: FC = () => {
-  const { dataset } = useDatasetContext();
+  const { search } = useLocation();
+  const { dataset, facets } = useDatasetContext();
+  const searchParams = useMemo(
+    () => searchToState(new URLSearchParams(search), facets),
+    [facets, search],
+  );
+
+  const textUnitIds = useAsyncMemo(async () => {
+    if (!searchParams.query && !searchParams.filters) return undefined;
+    const { ids } = await getAllTextUnitsIDs({
+      datasetSlug: dataset.slug,
+      query: searchParams.query,
+      filters: searchParams.filters,
+    });
+    return ids;
+  }, [dataset.slug, searchParams.filters, searchParams.query]);
+
   const handler = useChat({
     messages: [],
     transport: new DefaultChatTransport({
@@ -34,7 +57,11 @@ export const ChatPage: FC = () => {
           api,
           credentials,
           headers,
-          body: { query: last(history)!.content, history: take(history, history.length - 1) },
+          body: {
+            query: last(history)!.content,
+            history: take(history, history.length - 1),
+            textUnitIds: textUnitIds.type === 'ready' ? textUnitIds.data : undefined,
+          },
         };
       },
     }),
@@ -44,7 +71,7 @@ export const ChatPage: FC = () => {
     <>
       <NavBar fluid currentPage="datasets" />
 
-      <header className="container-fluid my-4">
+      <header className="container my-4">
         <Breadcrumb
           items={[
             { url: '/', content: <FaHome />, title: 'TUT Welcome' },
@@ -55,7 +82,24 @@ export const ChatPage: FC = () => {
       </header>
 
       <header className="container my-4">
-        <h1>{getDatasetLabel(dataset, 'Chatbot')}</h1>
+        <h1>
+          <LuBotMessageSquare /> {getDatasetLabel(dataset, 'Chatbot')}
+        </h1>
+        {textUnitIds.type === 'ready' && (
+          <>
+            {textUnitIds.data && textUnitIds.data.length > 0 ? (
+              <h2 className="text-body-secondary fs-5">
+                Ask any questions related to the{' '}
+                <Link to={`/${dataset.slug}${search}`}>
+                  {textUnitIds.data.length}{' '}
+                  {getDatasetLabel(dataset, 'TextUnit', textUnitIds.data.length > 1)}
+                </Link>
+              </h2>
+            ) : (
+              <h2 className="text-body-secondary fs-5">Ask any questions related to the dataset</h2>
+            )}
+          </>
+        )}
       </header>
 
       <main className="container">
@@ -80,6 +124,7 @@ export const ChatPage: FC = () => {
               </ChatInput.Form>
             </ChatInput>
           </ChatSection>
+          {textUnitIds.type === 'loading' && <LoaderFill />}
         </section>
       </main>
     </>
