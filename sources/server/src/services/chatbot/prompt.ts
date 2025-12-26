@@ -56,7 +56,7 @@ export const DEFAULT_SUMMARY_PROMPT_TEMPLATE = new PromptTemplate<['context', 'q
     ## Reference format
 
     You must follow this format for references : "(id: <ID OF DOCUMENT>)", Don't add anything else.
-    Example: "(id: f806572a-a1a7-476f-8146-765daf950716)
+    Example: "(id: f806572a-a1a7-476f-8146-765daf950716)"
 
     Now you can respond to the query: {query}
     Answer:`,
@@ -82,7 +82,7 @@ export const DEFAULT_QA_PROMPT_TEMPLATE = new PromptTemplate<['context', 'query'
     ## Reference format
 
     You must follow this format for references : "(id: <ID OF DOCUMENT>)", Don't add anything else.
-    Example: "(id: f806572a-a1a7-476f-8146-765daf950716)
+    Example: "(id: f806572a-a1a7-476f-8146-765daf950716)"
 
     Now you can respond to the query: : {query}
     Answer:`,

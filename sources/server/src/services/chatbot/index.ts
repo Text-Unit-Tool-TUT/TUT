@@ -61,6 +61,7 @@ export class Chatbot {
   private constructor({
     vectorStoreIndex,
     chatHistory,
+    textUnitIds,
   }: {
     vectorStoreIndex: VectorStoreIndex;
     chatHistory: ChatMessage[];
@@ -69,6 +70,8 @@ export class Chatbot {
     this.chatEngine = new TutChatEngine({
       vectorStoreIndex,
       chatHistory,
+      skipCondense: true,
+      textUnitIds,
     });
   }
 
