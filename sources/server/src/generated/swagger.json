@@ -689,6 +689,9 @@
 					},
 					"collectionLabelPlural": {
 						"type": "string"
+					},
+					"ragFeature": {
+						"type": "boolean"
 					}
 				},
 				"required": [

@@ -12,6 +12,7 @@ import { useLocation } from 'react-router';
 import { Link } from 'react-router-dom';
 
 import { Breadcrumb } from '../../components/Breadcrumb';
+import { NotFound } from '../../components/error/404';
 import NavBar from '../../components/layout/NavBar';
 import { getAllTextUnitsIDs } from '../../core/api';
 import { useDatasetContext } from '../../core/context';
@@ -67,7 +68,7 @@ export const ChatPage: FC = () => {
     }),
   });
 
-  return (
+  return dataset.ragFeature ? (
     <>
       <NavBar fluid currentPage="datasets" />
 
@@ -128,5 +129,7 @@ export const ChatPage: FC = () => {
         </section>
       </main>
     </>
+  ) : (
+    <NotFound message={`RAG feature is not enabled on dataset ${dataset.name}`} />
   );
 };

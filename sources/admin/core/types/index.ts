@@ -38,6 +38,7 @@ export interface DataSet {
   sourceLabelPlural: string;
   collectionLabel: string;
   collectionLabelPlural: string;
+  ragFeature?: boolean;
 }
 
 export type DataSetEs = Omit<

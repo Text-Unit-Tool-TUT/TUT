@@ -95,13 +95,15 @@ const DatasetPage: FC = () => {
                   {total}{' '}
                   {(total > 1 ? dataset.textUnitLabelPlural : dataset.textUnitLabel).toLowerCase()}
                 </p>
-                <Link
-                  to={`/${dataset.slug}/chatbot${search}`}
-                  className="fst-italic text-end d-block sticky-top bg-body mb-5"
-                >
-                  <LuBotMessageSquare size="1.5rem" className="me-1" />
-                  Ask questions about those documents
-                </Link>
+                {dataset.ragFeature && (
+                  <Link
+                    to={`/${dataset.slug}/chatbot${search}`}
+                    className="fst-italic text-end d-block sticky-top bg-body mb-5"
+                  >
+                    <LuBotMessageSquare size="1.5rem" className="me-1" />
+                    Ask questions about those documents
+                  </Link>
+                )}
               </>
             )}
             {!isNil(total) && total === 0 && <p>No result</p>}

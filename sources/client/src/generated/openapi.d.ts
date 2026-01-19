@@ -41,6 +41,9 @@ export interface paths {
   "/api/datasets/{datasetSlug}": {
     get: operations["GetDataset"];
   };
+  "/api/datasets/{datasetSlug}/chatbot": {
+    post: operations["Chatbot"];
+  };
   "/api/datasets/{datasetSlug}/collections/{collectionId}": {
     get: operations["GetCollection"];
   };
@@ -236,10 +239,59 @@ export interface components {
       sourceLabelPlural: string;
       collectionLabel: string;
       collectionLabelPlural: string;
+      ragFeature?: boolean;
     };
     /** @description Construct a type with the properties of T except for those in type K. */
     "Omit_DataSet.taskLogs-or-originalData_filename-or-originalData_filesize-or-taskReset-or-taskCheckFormat-or-taskDataImport-or-taskEmbeddings-or-taskReductionClustering-or-taskIndexation_": components["schemas"]["Pick_DataSet.Exclude_keyofDataSet.taskLogs-or-originalData_filename-or-originalData_filesize-or-taskReset-or-taskCheckFormat-or-taskDataImport-or-taskEmbeddings-or-taskReductionClustering-or-taskIndexation__"];
     DataSetEs: components["schemas"]["Omit_DataSet.taskLogs-or-originalData_filename-or-originalData_filesize-or-taskReset-or-taskCheckFormat-or-taskDataImport-or-taskEmbeddings-or-taskReductionClustering-or-taskIndexation_"];
+    MessageContentTextDetail: {
+      text: string;
+      /** @enum {string} */
+      type: "text";
+    };
+    MessageContentImageDetail: {
+      /** @enum {string} */
+      detail?: "high" | "low" | "auto";
+      image_url: {
+        url: string;
+      };
+      /** @enum {string} */
+      type: "image_url";
+    };
+    MessageContentAudioDetail: {
+      mimeType: string;
+      data: string;
+      /** @enum {string} */
+      type: "audio";
+    };
+    MessageContentVideoDetail: {
+      mimeType: string;
+      data: string;
+      /** @enum {string} */
+      type: "video";
+    };
+    MessageContentImageDataDetail: {
+      mimeType: string;
+      data: string;
+      /** @enum {string} */
+      type: "image";
+    };
+    MessageContentFileDetail: {
+      mimeType: string;
+      data: string;
+      /** @enum {string} */
+      type: "file";
+    };
+    MessageContentDetail: components["schemas"]["MessageContentTextDetail"] | components["schemas"]["MessageContentImageDetail"] | components["schemas"]["MessageContentAudioDetail"] | components["schemas"]["MessageContentVideoDetail"] | components["schemas"]["MessageContentImageDataDetail"] | components["schemas"]["MessageContentFileDetail"];
+    /** @description Extended type for the content of a message that allows for multi-modal messages. */
+    MessageContent: string | components["schemas"]["MessageContentDetail"][];
+    /** @enum {string} */
+    MessageType: "user" | "assistant" | "system" | "memory" | "developer";
+    ChatMessage: {
+      options?: Record<string, never>;
+      role: components["schemas"]["MessageType"];
+      content: components["schemas"]["MessageContent"];
+    };
     CollectionEs: components["schemas"]["Collection"] & {
       medias: components["schemas"]["WithExtraFields_Media_"][];
     };
@@ -533,6 +585,28 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["DataSetEs"];
         };
+      };
+    };
+  };
+  Chatbot: {
+    parameters: {
+      path: {
+        datasetSlug: string;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          textUnitIds?: string[];
+          history?: components["schemas"]["ChatMessage"][];
+          query: string;
+        };
+      };
+    };
+    responses: {
+      /** @description No content */
+      204: {
+        content: never;
       };
     };
   };

@@ -200,10 +200,22 @@ export const lists: Lists = {
         description:
           'Tune the way this dataset will be analyzed through embeddings method. See https://umap-learn.readthedocs.io/en/latest/parameters.html for Umap and https://hdbscan.readthedocs.io/en/latest/parameter_selection.html for HDBSCAN',
         fields: {
+          ragFeature: checkbox({
+            label: 'Enable RAG feature',
+            ui: {
+              description:
+                'By using the RAG feature, you can ask questions about the dataset to a chatbot.',
+            },
+            defaultValue: false,
+          }),
           embeddingsModel: select({
             options: embeddingsModels.map((m) => ({ value: m, label: m })),
             defaultValue: 'all-mpnet-base-v2',
             validation: { isRequired: true },
+            ui: {
+              description:
+                'When the RAG feature is enabled, the embeddings model cannot be configured.',
+            },
           }),
           //TODO: add precision?
           embeddingsUmapNNeighboors: integer({

@@ -1,3 +1,4 @@
+import Boom from '@hapi/boom';
 import { Request as ExpressRequest } from 'express';
 import { type ChatMessage } from 'llamaindex';
 import { Body, Controller, Get, Path, Post, Produces, Request, Route } from 'tsoa';
@@ -43,10 +44,12 @@ export class DatasetsController extends Controller {
     },
   ) {
     // Checking dataset
-    await this.dataset.getAndcheckDatasetAclBySlug(
+    const dataset = await this.dataset.getAndcheckDatasetAclBySlug(
       datasetSlug,
       request.cookies[config.sessionCookieName],
     );
+    if (dataset.ragFeature !== true)
+      throw Boom.notFound(`RAG feature is not eanbled for dataset ${dataset.name}`);
 
     // Calling the LLM
     const chat = await Chatbot.getInstance({
