@@ -1,11 +1,11 @@
 import argparse
 import numpy
+from sentence_transformers import SentenceTransformer
 import psycopg2
 from psycopg2.sql import SQL, Identifier
 from psycopg2.extras import Json, RealDictCursor
 import traceback
 from utils import get_pg, set_task_status
-# from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 import os
 
 # LLM imports
@@ -39,44 +39,6 @@ def generate_embeddings(dataSet_slug):
             dataset_id = dataSet["id"]
             
             #
-            # Embedding model 
-            #
-            set_task_status(
-                connection,
-                dataset_id,
-                "taskEmbeddings",
-                "running",
-                "Loading embeddings model",
-            )
-            # model_name = (
-            #     dataSet["embeddingsModel"]
-            #     if "embeddingsModel" in dataSet
-            #     else "all-mpnet-base-v2"
-            # )
-            # embed_model = HuggingFaceEmbedding(model_name)
-            embed_model = OllamaEmbedding(
-                model_name=os.environ["OLLAMA_MODEL"],
-                base_url=os.environ["OLLAMA_URL"],
-            )
-            
-            #
-            # Create Llama pipeline
-            #
-            set_task_status(
-                connection,
-                dataset_id,
-                "taskEmbeddings",
-                "running",
-                "Create embeddings pipeline",
-            )
-            pipeline = IngestionPipeline(
-                transformations=[
-                    SentenceSplitter(chunk_size=350, chunk_overlap=50),
-                    embed_model,
-                ],
-            )
-
-            #
             # Get number of document to index
             #
             read_cursor.execute(
@@ -92,11 +54,10 @@ def generate_embeddings(dataSet_slug):
                 "running",
                 "Found {} text units without vector".format(total),
             )
-
-
+            
             #
-            # Index each document
-            #
+            # Prepare indexing each document
+            # 
             index = 0
             progressNote = "Compute vector {} on {}"
             read_cursor.execute(
@@ -104,33 +65,123 @@ def generate_embeddings(dataSet_slug):
                     textUnit_table
                 )
             )
-            for row in read_cursor:
-                index += 1
+            
+            #
+            # Embedding model 
+            #
+            set_task_status(
+                connection,
+                dataset_id,
+                "taskEmbeddings",
+                "running",
+                "Loading embeddings model",
+            )
+            
+            rag_enabled = model_name = (
+                dataSet["ragFeature"]
+                if "ragFeature" in dataSet
+                else False
+            )
+            
+            #
+            # RAG EMBEDDINGS
+            #
+            if rag_enabled:
+                embed_model = OllamaEmbedding(
+                    model_name=os.environ["OLLAMA_MODEL"],
+                    base_url=os.environ["OLLAMA_URL"],
+                )
+                
+                #
+                # Create Llama pipeline
+                #
                 set_task_status(
                     connection,
                     dataset_id,
                     "taskEmbeddings",
                     "running",
-                    progressNote.format(index, total),
+                    "Create embeddings pipeline",
                 )
-                
-                # Compute vectors
-                result = pipeline.run(documents=[Document(text=row["content"], metadata={"id": row["id"]})])
-                nodes = []
-                for node in result:
-                    nodes.append({
-                        "id": node.node_id,
-                        "content": node.get_content(metadata_mode=MetadataMode.NONE),
-                        "metadata": node_to_metadata_dict(node, remove_text=True),
-                        "vector": node.get_embedding()
-                    })    
+                pipeline = IngestionPipeline(
+                    transformations=[
+                        SentenceSplitter(chunk_size=350, chunk_overlap=50),
+                        embed_model,
+                    ],
+                )
+                #
+                # Index each document
+                #
+                for row in read_cursor:
+                    index += 1
+                    set_task_status(
+                        connection,
+                        dataset_id,
+                        "taskEmbeddings",
+                        "running",
+                        progressNote.format(index, total),
+                    )
                     
-                # Write it into PG
-                write_cursor.execute(
-                    SQL("UPDATE {} SET vector_nodes=%s, vector=%s WHERE id=%s").format(textUnit_table),
-                    [Json(nodes), Json(nodes[0]["vector"]), row["id"]],
-                )
+                    # Compute vectors
+                    result = pipeline.run(documents=[Document(text=row["content"], metadata={"id": row["id"]})])
+                    nodes = []
+                    for node in result:
+                        nodes.append({
+                            "id": node.node_id,
+                            "content": node.get_content(metadata_mode=MetadataMode.NONE),
+                            "metadata": node_to_metadata_dict(node, remove_text=True),
+                            "vector": node.get_embedding()
+                        })
+                    vector_list = list(map(lambda n: n["vector"], nodes))
+                    mean_vector = numpy.mean(vector_list, axis=0).tolist()  
+                    # Write it into PG
+                    write_cursor.execute(
+                        SQL("UPDATE {} SET vector_nodes=%s, vector=%s WHERE id=%s").format(textUnit_table),
+                        [Json(nodes), Json(mean_vector), row["id"]],
+                    )
                 
+            else:
+                #
+                # HUGGING FACE EMBEDDINGS
+                #
+                model_name = (
+                    dataSet["embeddingsModel"]
+                    if "embeddingsModel" in dataSet
+                    else "all-mpnet-base-v2"
+                )
+                set_task_status(
+                    connection,
+                    dataset_id,
+                    "taskEmbeddings",
+                    "running",
+                    "Loading/downloading model {} from HuggingFace".format(model_name),
+                )
+                model = SentenceTransformer(model_name)
+                
+                #
+                # Index each document
+                #
+                for row in read_cursor:
+                    index += 1
+                    set_task_status(
+                        connection,
+                        dataset_id,
+                        "taskEmbeddings",
+                        "running",
+                        progressNote.format(index, total),
+                    )
+                    embeddings = model.encode(
+                        row["content"],
+                        precision="binary",
+                    )
+                    serialiazable_vector = (
+                        embeddings.tolist()
+                        if isinstance(embeddings, numpy.ndarray)
+                        else embeddings
+                    )
+                    write_cursor.execute(
+                        SQL("UPDATE {} SET vector=%s WHERE id=%s").format(textUnit_table),
+                        [Json(serialiazable_vector), row["id"]],
+                    )
 
             set_task_status(connection, dataset_id, "taskEmbeddings", "success", "")
 
