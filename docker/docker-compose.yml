@@ -20,11 +20,11 @@ services:
     image: ollama/ollama:latest
     restart: ${RESTART_POLICY}
     healthcheck:
-      test: ["CMD", "ollama", "list"]  
-      interval: 10s                    
-      timeout: 30s                     
-      retries: 5                       
-      start_period: 10s 
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 30s
+      retries: 5
+      start_period: 10s
     deploy:
       resources:
         reservations:
@@ -80,6 +80,7 @@ services:
       - SERVER_PORT=${SERVER_PORT}
       - SESSION_SECRET=${SESSION_SECRET}
       - ONLY_PRIVATE_DATASETS=${ONLY_PRIVATE_DATASETS}
+      - ENABLE_RAG_FEATURE=${ENABLE_RAG_FEATURE}
       - MODE=${MODE}
   tut:
     image: nginx:${NGINX_VERSION}

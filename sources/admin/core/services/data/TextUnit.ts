@@ -29,7 +29,7 @@ export class TextUnitManager extends AbstractDataManager<TextUnit, TextUnitEs> {
 
   async indexAll(slug: string, progressCallback?: (msg: string) => Promise<void>): Promise<void> {
     // Index TU as usual
-    super.indexAll(slug, progressCallback);
+    await super.indexAll(slug, progressCallback);
 
     // Create index for nodes vector
     const aliasName = `${this.getEsName(slug)}_nodes_vector`;
@@ -43,8 +43,7 @@ export class TextUnitManager extends AbstractDataManager<TextUnit, TextUnitEs> {
     };
 
     // Create the index
-    // const esConfig = await getModelESMappings(datasetId, this.modelName);
-    await this.elastic.createIndex(indexName); //merge(defaultIndexConfig, esConfig));
+    await this.elastic.createIndex(indexName);
 
     // Data import in ES
     // Check if the pg table exist before.This can happen at dataset creation
@@ -67,7 +66,7 @@ export class TextUnitManager extends AbstractDataManager<TextUnit, TextUnitEs> {
         }
 
         progressCallback?.(
-          `Indexing ${this.modelName} vectors... ${page * config.elasticsearch.batchSize}`,
+          `Indexing ${this.modelName} vectors... ${(page + 1) * config.elasticsearch.batchSize}`,
         );
 
         // Prepare next step
@@ -124,23 +123,23 @@ export class TextUnitManager extends AbstractDataManager<TextUnit, TextUnitEs> {
       ${opts?.skip !== undefined ? this.postgres.sql`OFFSET ${opts.skip}` : this.postgres.sql``}
       ${opts?.limit !== undefined ? this.postgres.sql`LIMIT ${opts.limit}` : this.postgres.sql``}`;
 
-    const textUnitEs = _textUnitsEs.map((tu) => {
-      return {
-        ...omit(tu._textunit, ['vector_nodes']),
-        // replace FK id by the join results
-        document: tu._document,
-        source: tu._source,
-        collection: tu._collection,
-        parent: omit(tu._parent, ['vector_nodes']),
-        medias: (isNil(tu._medias) ? [] : tu._medias)
-          .filter((m) => !isNil(m))
-          .map((m) => ({
-            ...m,
-            filepath: `/data/media/${datasetId}/${m.filepath}`,
-          })),
-      };
-    });
-    return textUnitEs;
+    return _textUnitsEs.map(
+      (tu) =>
+        ({
+          ...omit(tu._textunit, ['vector_nodes']),
+          // replace FK id by the join results
+          document: tu._document,
+          source: tu._source,
+          collection: tu._collection,
+          parent: omit(tu._parent, ['vector_nodes']),
+          medias: (isNil(tu._medias) ? [] : tu._medias)
+            .filter((m) => !isNil(m))
+            .map((m) => ({
+              ...m,
+              filepath: `/data/media/${datasetId}/${m.filepath}`,
+            })),
+        }) as TextUnitEs,
+    );
   }
 
   /**
@@ -158,7 +157,7 @@ export class TextUnitManager extends AbstractDataManager<TextUnit, TextUnitEs> {
       ${opts?.skip !== undefined ? this.postgres.sql`OFFSET ${opts.skip}` : this.postgres.sql``}
       ${opts?.limit !== undefined ? this.postgres.sql`LIMIT ${opts.limit}` : this.postgres.sql``}`;
 
-    return rowsOfVectors.flatMap((row) => row.vectors);
+    return rowsOfVectors.flatMap((row) => row.vectors).filter((e) => !isNil(e));
   }
 
   async partOfSameDocument(slug: string, ids: string[]): Promise<boolean> {
@@ -172,6 +171,6 @@ export class TextUnitManager extends AbstractDataManager<TextUnit, TextUnitEs> {
    * Clean the embeddings
    */
   async cleanEmbeddings(slug: string) {
-    await this.postgres.sql`UPDATE ${this.getPgName(slug)} SET vector = NULL`;
+    await this.postgres.sql`UPDATE ${this.getPgName(slug)} SET vector = NULL, vector_nodes = NULL`;
   }
 }

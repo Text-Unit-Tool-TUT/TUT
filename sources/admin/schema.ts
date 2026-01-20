@@ -205,6 +205,8 @@ export const lists: Lists = {
             ui: {
               description:
                 'By using the RAG feature, you can ask questions about the dataset to a chatbot.',
+              createView: { fieldMode: config.enabledRagFeature ? 'edit' : 'hidden' },
+              itemView: { fieldMode: config.enabledRagFeature ? 'edit' : 'hidden' },
             },
             defaultValue: false,
           }),
@@ -213,8 +215,9 @@ export const lists: Lists = {
             defaultValue: 'all-mpnet-base-v2',
             validation: { isRequired: true },
             ui: {
-              description:
-                'When the RAG feature is enabled, the embeddings model cannot be configured.',
+              description: config.enabledRagFeature
+                ? 'When the RAG feature is enabled, the embeddings model cannot be configured'
+                : undefined,
             },
           }),
           //TODO: add precision?

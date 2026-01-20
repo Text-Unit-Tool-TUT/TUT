@@ -1,0 +1,39 @@
+= RAG Feature
+
+This feature allows users to chat with a bot (a LLM) which has the knowledge of the dataset (the retrieval-augmented generation). 
+
+== Technical requirements
+
+This feature introduces a new technical architecture, by adding a LLM server which requires GPU.
+On this server we use https://ollama.com/[Ollama] which allows us to use LLM models with a uniq API.
+
+Once this server is deployed, you have to configure it on the TUT task by adding those environment variable: 
+
+```
+OLLAMA_URL=http://ollama:11434/
+OLLAMA_MODEL=llama3
+ENABLE_RAG_FEATURE=true
+```
+
+The default model is `llama3`, at the time I am writing these lines, it's one of the model that give the best RAG responses. 
+
+NOTE: On the ollama server you have to downlaod the model you choose, by running the following command for `llama3` for example : `ollama pull llama3`
+
+== How to use it ?
+
+=== On the admin part
+
+When the RAG feature is enabled on the server side, while you want to create a dataset (or edit it), should see a checkbox named `Enable RAG feature` inside the `Embeddings Settings` section.
+
+By checked it, you will enable the feature. Then you *MUST* recompute the embeddings and do the elasticsearch indexation. 
+
+NOTE: When you enabled the feature, the embedding computation model is pre-defined. So the `Embeddings Model` settings is useless.
+
+
+=== On the frontend application
+
+When the RAG feature is enabled on tyour dataset, you can explore it on the frontend application. 
+On the search result page, just under the serahc input, you should see a link on the right named `Ask questions about those documents`.
+By clicking on it, you will be redirected to a chat page where you can ask question to the LLM. 
+
+NOTE: the context retrieval by the LLM is based on your search filter. So you can ask questions on a subset of your dataset.
