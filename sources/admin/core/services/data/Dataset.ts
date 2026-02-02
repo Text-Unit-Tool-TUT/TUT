@@ -529,7 +529,11 @@ export class DatasetManager {
                 exportName: `${extraField}:${extraFieldDef.type}${extraFieldDef.multiple === true ? '[]' : ''}`,
               };
             }),
-            ...TEXTUNIT_FIELD_GENERATED,
+            // When RAG feature is enabled, vector column is too huge for excel cell size,
+            // so we filter it
+            ...TEXTUNIT_FIELD_GENERATED.filter((f) =>
+              dataset.ragFeature ? f.dbName !== 'vector' : true,
+            ),
           ],
           getData: async (columns) => {
             const many2many = mediaManyToManyTableNames['TextUnit'];
@@ -655,6 +659,7 @@ export class DatasetManager {
         },
       ];
 
+      console.log('****************************', JSON.stringify(exportDef, null, 2));
       const excelData = await taskInSeries(
         exportDef.map((def) => {
           return async () => {

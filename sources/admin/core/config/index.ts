@@ -12,7 +12,7 @@ export const config = {
   },
   elasticsearch: {
     url: process.env.ELASTICSEARCH_URL || 'http://localhost:9200',
-    batchSize: 1000,
+    batchSize: 500,
   },
   postgres: {
     url: process.env.POSTGRES_URL || 'postgres://postgres:postgres@localhost:5432/tut',
