@@ -42,9 +42,9 @@ npm run build
 echo "Moving react application into ${WWW_APP_FOLDER}"
 sudo mv ./client/dist ${WWW_APP_FOLDER}/${DATETIME}
 
-echo "Keeping last 5 folders in ${WWW_APP_FOLDER}"
 cd $WWW_APP_FOLDER
-sudo ls -1trd */ | head -n -5 | cut -f1 -d'/' | xargs -d '\n' rm -rf --
+#echo "Keeping last 5 folders in ${WWW_APP_FOLDER}"
+#sudo ls -1trd */ | head -n -5 | cut -f1 -d'/' | xargs -d '\n' rm -rf --
 
 echo "Changing HTML link"
 sudo ln -sfn ${WWW_APP_FOLDER}/${DATETIME} ${WWW_HTML_LINK}

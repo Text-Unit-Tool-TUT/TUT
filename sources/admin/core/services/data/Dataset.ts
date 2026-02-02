@@ -659,7 +659,6 @@ export class DatasetManager {
         },
       ];
 
-      console.log('****************************', JSON.stringify(exportDef, null, 2));
       const excelData = await taskInSeries(
         exportDef.map((def) => {
           return async () => {
